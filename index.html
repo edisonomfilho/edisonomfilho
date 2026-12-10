@@ -795,9 +795,10 @@ st.ativos.forEach(a => {
 const fmt = v => (+v || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const fmtPct = v => (v >= 0 ? "+" : "") + (+v || 0).toFixed(2).replace(".", ",") + "%";
 
+const STORAGE_KEY = "edison_wealth_v7";
 let _timerAutoDrive = null;
 function salvarLocal() {
-  localStorage.setItem(CHAVE_STORAGE, JSON.stringify(st));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
   clearTimeout(_timerAutoDrive);
   _timerAutoDrive = setTimeout(() => {
     if (typeof salvarNoDrive === "function") salvarNoDrive(true);
@@ -1340,15 +1341,15 @@ function importarJSON(ev) {
 
 async function salvarNoDrive(silencioso = false) {
   try {
-    localStorage.setItem(CHAVE_STORAGE, JSON.stringify(st));
-    const res = await fetch(URL_GOOGLE_COTACOES, {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+    await fetch(URL_GOOGLE_COTACOES, {
       method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ token: HASH_SENHA_WEB, dados: st })
     });
-    const r = await res.json();
     if (!silencioso) {
-      if (r.ok) alert("✅ Backup salvo na pasta 'Backup Edison Wealth' do Google Drive!");
-      else alert("⚠️ Erro ao salvar: " + (r.erro || "verifique a implantação do Apps Script"));
+      alert("✅ Backup enviado para a pasta 'Backup Edison Wealth' no Google Drive!");
     }
   } catch (e) {
     if (!silencioso) alert("⚠️ Falha de conexão ao salvar no Google Drive.");
@@ -1362,13 +1363,11 @@ async function carregarDoDrive(silencioso = false) {
     const dados = await res.json();
     if (dados && dados.ativos) {
       st = dados;
-      salvarLocal();
-      if (!silencioso) location.reload();
-      else {
-        renderReserva(); renderRV(); renderTabela();
-        sincronizarCaixaProventos(); calcular(true);
-        renderAba3(); renderOrcamento(); renderAba5();
-      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+      renderReserva(); renderRV(); renderTabela();
+      sincronizarCaixaProventos(); calcular(true);
+      renderAba3(); renderOrcamento(); renderAba5();
+      if (!silencioso) alert("✅ Dados carregados com sucesso do Google Drive!");
     } else if (!silencioso) {
       alert("⚠️ Nenhum backup válido encontrado no Google Drive.");
     }
