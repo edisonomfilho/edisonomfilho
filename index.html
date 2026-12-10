@@ -931,15 +931,37 @@ function renderTabela() {
   const tbAc = document.getElementById("tbodyAcoes"); tbAc.innerHTML = "";
   const tbRF = document.getElementById("tbodyRF"); tbRF.innerHTML = "";
   const cores = {BBSE3:"#0038a8",CXSE3:"#005ca9",CMIG4:"#008751",ALOS3:"#ff6f00",CPFE3:"#1b5e20",PETR4:"#008542",ITSA4:"#ec7000",BBDC3:"#cc092f"};
+  const dominiosMap = {
+    BBSE3: "bbseguridaderi.com.br",
+    CXSE3: "caixaseguridade.com.br",
+    CMIG4: "cemig.com.br",
+    ALOS3: "allos.co",
+    CPFE3: "cpfl.com.br",
+    PETR4: "petrobras.com.br",
+    ITSA4: "itausa.com.br",
+    BBDC3: "banco.bradesco",
+    BBAS3: "bb.com.br",
+    ITUB4: "itau.com.br",
+    TAEE11: "taesa.com.br",
+    EGIE3: "engie.com.br",
+    SAPR11: "sanepar.com.br",
+    SBSP3: "sabesp.com.br",
+    VIVT3: "telefonica.com.br"
+  };
   const besstLabel = { B:"Bancos", E:"Energia", S:"Seguros", T:"Telecom", N:"Outros" };
+
   st.ativos.forEach((a, idx) => {
     if (a.classe !== "RF") {
       const bg = cores[a.ticker] || "#37474f";
-      const badge = `<span style="display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:${bg};color:#fff;font-size:9px;font-weight:bold;margin-right:6px;vertical-align:middle">${a.ticker.slice(0,2)}</span>`;
-      const img = a.logo ? `<img src="${a.logo}" onerror="this.style.display='none'" style="width:20px;height:20px;vertical-align:middle;border-radius:50%;margin-right:6px;background:#fff">` : badge;
+      const dom = dominiosMap[a.ticker];
+      const logoUrl = dom ? ("https://www.google." + "com/s2/favicons?domain=" + dom + "&sz=64") : (a.logo || "");
+      const img = logoUrl
+        ? `<span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid #cfd8dc;margin-right:6px;vertical-align:middle;overflow:hidden"><img src="${logoUrl}" onerror="this.parentElement.style.background='${bg}';this.parentElement.style.color='#fff';this.parentElement.style.fontSize='9px';this.parentElement.style.fontWeight='bold';this.parentElement.textContent='${a.ticker.slice(0,2)}'" style="width:18px;height:18px;object-fit:contain"></span>`
+        : `<span style="display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:${bg};color:#fff;font-size:9px;font-weight:bold;margin-right:6px;vertical-align:middle">${a.ticker.slice(0,2)}</span>`;
       const bKey = (a.besst || "N").toUpperCase();
       const bCls = ["B","E","S","T"].includes(bKey) ? `besst-${bKey}` : "besst-N";
       const tagBesst = `<span class="tag-besst ${bCls}" title="Setor BESST: ${besstLabel[bKey] || 'Outros'}">${bKey === "N" ? "—" : bKey}</span>`;
+
       tbAc.innerHTML += `<tr>
         <td style="text-align:left;padding-left:10px;white-space:nowrap">${img}<b>${a.ticker}</b>${tagBesst} <button class="btn" style="background:#c62828;padding:1px 5px;font-size:9px;margin-left:4px;opacity:0.8" onclick="if(confirm('Remover ${a.ticker}?')){st.ativos.splice(${idx},1);renderTabela();calcular(false)}">✕</button></td>
         <td><input type="number" step="1" value="${a.qtd}" onchange="st.ativos[${idx}].qtd=+this.value;calcular(false)"></td>
