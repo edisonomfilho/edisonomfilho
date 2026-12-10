@@ -795,18 +795,15 @@ st.ativos.forEach(a => {
 const fmt = v => (+v || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const fmtPct = v => (v >= 0 ? "+" : "") + (+v || 0).toFixed(2).replace(".", ",") + "%";
 
+let _timerAutoDrive = null;
 function salvarLocal() {
-  st.real = +document.getElementById("real").value;
-  st.inf = +document.getElementById("inf").value;
-  st.pago = +document.getElementById("pago").value;
-  st.prov = +document.getElementById("prov").value;
-  st.yteto = +document.getElementById("yteto").value;
-  st.reserva.meta = +document.getElementById("resMeta").value || 0;
-  st.patMeta = +document.getElementById("patMetaInput").value || 1000000;
-  st.classes.Acoes = +document.getElementById("alvoAcoes").value || 0;
-  st.classes.RF = +document.getElementById("alvoRF").value || 0;
-  localStorage.setItem("edison_wealth_v7", JSON.stringify(st));
+  localStorage.setItem(CHAVE_STORAGE, JSON.stringify(st));
+  clearTimeout(_timerAutoDrive);
+  _timerAutoDrive = setTimeout(() => {
+    if (typeof salvarNoDrive === "function") salvarNoDrive(true);
+  }, 4000);
 }
+
 const salvarEstado = salvarLocal;
 
 function resetarCacheSeguro() {
@@ -1341,18 +1338,20 @@ function importarJSON(ev) {
   r.readAsText(f);
 }
 
-async function salvarNoDrive() {
+async function salvarNoDrive(silencioso = false) {
   try {
-    salvarLocal();
+    localStorage.setItem(CHAVE_STORAGE, JSON.stringify(st));
     const res = await fetch(URL_GOOGLE_COTACOES, {
       method: "POST",
       body: JSON.stringify({ token: HASH_SENHA_WEB, dados: st })
     });
     const r = await res.json();
-    if (r.ok) alert("✅ Backup salvo na pasta 'Backup Edison Wealth' do Google Drive!");
-    else alert("⚠️ Erro ao salvar: " + (r.erro || "verifique a implantação do Apps Script"));
+    if (!silencioso) {
+      if (r.ok) alert("✅ Backup salvo na pasta 'Backup Edison Wealth' do Google Drive!");
+      else alert("⚠️ Erro ao salvar: " + (r.erro || "verifique a implantação do Apps Script"));
+    }
   } catch (e) {
-    alert("⚠️ Falha de conexão ao salvar no Google Drive.");
+    if (!silencioso) alert("⚠️ Falha de conexão ao salvar no Google Drive.");
   }
 }
 
