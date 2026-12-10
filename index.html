@@ -523,8 +523,10 @@
       </div>
     </div>
   </div>
-  <div id="aba5" class="tab-pane">  
-      <div class="bar" style="justify-content:space-between;margin:10px 15px 0;border-radius:6px;border:1px solid #cfd8dc">
+  
+  
+    <div id="aba5" class="tab-pane">  
+    <div class="bar" style="justify-content:space-between;margin:10px 15px 0;border-radius:6px;border:1px solid #cfd8dc">
       <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12.5px">
         <span>🇧🇷 <b>IBOVESPA AO VIVO:</b> <b id="a5IbovPts" style="color:#1b365d;font-size:14px">— pts</b></span>
         <span>📊 <b>Hoje:</b> <b id="a5IbovDia" style="font-size:13px">—</b></span>
@@ -532,6 +534,8 @@
       </div>
       <button class="btn" style="background:#0277bd;padding:6px 11px" onclick="atualizarCotacoes()">🔄 ATUALIZAR IBOVESPA</button>
     </div>  
+
+    <!-- GRID DE 2 COLUNAS: TABELAS LADO A LADO -->
     <div style="display:grid;grid-template-columns:1.15fr 1.35fr;gap:14px;margin:12px 15px;align-items:start">
       <div class="card" style="border-left:5px solid #1b365d">
         <div class="card-title">
@@ -563,7 +567,7 @@
           <div style="display:flex;gap:5px">         
             <button class="btn" style="background:#00897b;padding:3px 8px" title="Projeta 2027–2038 a partir do realizado de 2026 (R$ 24.004,56)" onclick="recalcularMetasPorCagr(false, 2026)">⚡ BASE 2026</button>
             <button class="btn" style="background:#546e7a;padding:3px 8px" title="Projeta 2026–2038 a partir do realizado de 2025 (R$ 16.550,01)" onclick="recalcularMetasPorCagr(false, 2025)">📉 BASE 2025</button>
-              </div>
+          </div>
         </div>
         <div style="font-size:11px;color:#546e7a;margin-bottom:8px">
           * Edite o <b>Alvo Anual R$</b> de cada ano livremente. O Gráfico 1 e os KPIs da Aba 1 leem automaticamente o alvo do ano vigente desta tabela!
@@ -575,8 +579,8 @@
                 <th>Ano</th>
                 <th>Alvo Anual R$ (Editável)</th>
                 <th>Alvo Mensal R$</th>
-                   <th>Realizado / Previsto Anual</th>
-                   <th>Realizado Mensal R$</th>               
+                <th>Realizado / Previsto Anual</th>
+                <th>Realizado Mensal R$</th>               
                 <th>Diferença R$</th>
                 <th>% Atingido</th>
               </tr>
@@ -585,6 +589,28 @@
             <tfoot id="tfootMetasExpulsoria"></tfoot>
           </table>
         </div>
+      </div>
+    </div>
+
+    <!-- GRÁFICO EM LARGURA TOTAL LOGO ABAIXO DAS TABELAS -->
+    <div style="margin:0 15px 15px">
+      <div class="card" style="border-left:5px solid #1565c0">
+        <div class="card-title" style="flex-wrap:wrap;gap:8px">
+          <span>📈 RENTABILIDADE DESDE JAN/2022 (CARTEIRA × BENCHMARKS)</span>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:12px">
+            <label style="cursor:pointer;color:#1565c0;font-weight:bold"><input type="checkbox" id="chkGrafCart" checked onchange="renderAba5()"> Carteira</label>
+            <label style="cursor:pointer;color:#00897b;font-weight:bold"><input type="checkbox" id="chkGrafIdiv" checked onchange="renderAba5()"> IDIV</label>
+            <label style="cursor:pointer;color:#ef6c00;font-weight:bold"><input type="checkbox" id="chkGrafCdi" checked onchange="renderAba5()"> CDI</label>
+            <label style="cursor:pointer;color:#2e7d32;font-weight:bold"><input type="checkbox" id="chkGrafIbov" onchange="renderAba5()"> IBOV</label>
+            <label style="cursor:pointer;color:#d81b60;font-weight:bold"><input type="checkbox" id="chkGrafUsd" onchange="renderAba5()"> Dólar</label>
+            <label style="cursor:pointer;color:#8e24aa;font-weight:bold"><input type="checkbox" id="chkGrafIpca" onchange="renderAba5()"> IPCA</label>
+            <select id="modoGrafRentab" style="width:170px" onchange="renderAba5()">
+              <option value="ACUM" selected>📈 Acumulado (2022–2026)</option>
+              <option value="ANUAL">📊 Anual (Ano a Ano)</option>
+            </select>
+          </div>
+        </div>
+        <canvas id="cvRentabHist" style="width:100%;height:300px;display:block"></canvas>
       </div>
     </div>
   </div>
@@ -2611,6 +2637,142 @@ function addAnoMetaExpulsoria() {
   salvarLocal();
 }
 
+function desenharGraficoRentabHist(lista) {
+  const cv = document.getElementById("cvRentabHist");
+  lista = (lista || []).filter(r => (+r.ano) >= 2022);
+  if (!cv || !lista.length) return;
+  const ctx = cv.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  const rect = cv.getBoundingClientRect();
+  const W = Math.max(320, rect.width || 760);
+  const H = 300;
+  cv.width = W * dpr;
+  cv.height = H * dpr;
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, W, H);
+
+  const dark = document.body.classList.contains("dark");
+  const modo = document.getElementById("modoGrafRentab")?.value || "ACUM";
+  const anos = lista.map(r => String(r.ano));
+
+  const idivHist = { "2019": 45.16, "2020": -1.00, "2021": -6.41, "2022": 12.65, "2023": 26.84, "2024": -2.62, "2025": 29.99, "2026": 2.58 };
+  const usd2026 = (+st.usd > 0) ? (((+st.usd) / 5.4525) - 1) * 100 : 4.60;
+  const usdHist = { "2019": 4.02, "2020": 28.93, "2021": 7.39, "2022": -6.50, "2023": -7.21, "2024": 27.91, "2025": -11.18, "2026": +usd2026.toFixed(2) };
+
+  const montarSerie = (getter) => {
+    let fator = 1;
+    return lista.map(r => {
+      const v = (+getter(r) || 0) / 100;
+      if (modo === "ACUM") {
+        fator *= (1 + v);
+        return +((fator - 1) * 100).toFixed(2);
+      }
+      return +(v * 100).toFixed(2);
+    });
+  };
+
+  const todasSeries = [
+    { id: "chkGrafCart", nome: "Carteira", cor: "#1565c0", grossura: 3.2, dash: [], vals: montarSerie(r => r.port ?? r.cart ?? 0) },
+    { id: "chkGrafIdiv", nome: "IDIV",     cor: "#00897b", grossura: 2.3, dash: [], vals: montarSerie(r => r.idiv ?? idivHist[String(r.ano)] ?? 0) },
+    { id: "chkGrafCdi",  nome: "CDI",      cor: "#ef6c00", grossura: 2.1, dash: [], vals: montarSerie(r => r.cdi ?? 0) },
+    { id: "chkGrafIbov", nome: "IBOV",     cor: "#2e7d32", grossura: 2.1, dash: [], vals: montarSerie(r => r.ibov ?? 0) },
+    { id: "chkGrafUsd",  nome: "Dólar",    cor: "#d81b60", grossura: 2.0, dash: new Array(6, 3), vals: montarSerie(r => r.usd ?? usdHist[String(r.ano)] ?? 0) },
+    { id: "chkGrafIpca", nome: "IPCA",     cor: "#8e24aa", grossura: 1.9, dash: new Array(4, 4), vals: montarSerie(r => r.ipca ?? 0) }
+  ];
+
+  const series = todasSeries.filter(s => {
+    const el = document.getElementById(s.id);
+    return !el || el.checked;
+  });
+
+  if (!series.length) {
+    ctx.fillStyle = dark ? "#b0bec5" : "#546e7a";
+    ctx.font = "13px 'Segoe UI', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Marque pelo menos uma opção acima (Carteira, IDIV, CDI, IBOV, Dólar ou IPCA).", W / 2, H / 2);
+    return;
+  }
+
+  const todosVals = series.flatMap(s => s.vals).concat([0]);
+  const maxV = Math.max(...todosVals) * 1.12 || 10;
+  const minV = Math.min(...todosVals, 0) * 1.12;
+  const rangeV = Math.max(1, maxV - minV);
+
+  const padL = 56, padR = 26, padT = 36, padB = 34;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const getX = i => padL + (anos.length > 1 ? (i / (anos.length - 1)) * plotW : plotW / 2);
+  const getY = v => padT + ((maxV - v) / rangeV) * plotH;
+
+  ctx.font = "11px 'Segoe UI', sans-serif";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  for (let g = 0; g <= 4; g++) {
+    const val = minV + (rangeV * g) / 4;
+    const y = getY(val);
+    ctx.strokeStyle = dark ? "#2c3e50" : "#eceff1";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillStyle = dark ? "#b0bec5" : "#546e7a";
+    ctx.fillText(val.toFixed(0) + "%", padL - 6, y);
+  }
+
+  const y0 = getY(0);
+  ctx.strokeStyle = dark ? "#546e7a" : "#b0bec5";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(W - padR, y0); ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  anos.forEach((ano, i) => {
+    ctx.fillStyle = dark ? "#cfd8dc" : "#37474f";
+    ctx.fillText(ano, getX(i), H - padB + 8);
+  });
+
+  let lx = padL;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  series.forEach(s => {
+    const ult = s.vals[s.vals.length - 1];
+    const lbl = `${s.nome} (${ult >= 0 ? "+" : ""}${ult.toFixed(1).replace(".", ",")}%)`;
+    ctx.fillStyle = s.cor;
+    ctx.fillRect(lx, 14, 12, 4);
+    ctx.fillStyle = dark ? "#eceff1" : "#263238";
+    ctx.fillText(lbl, lx + 16, 16);
+    lx += ctx.measureText(lbl).width + 24;
+  });
+
+  series.forEach(s => {
+    ctx.save();
+    ctx.strokeStyle = s.cor;
+    ctx.lineWidth = s.grossura;
+    ctx.setLineDash(s.dash);
+    ctx.beginPath();
+    s.vals.forEach((v, i) => {
+      const x = getX(i), y = getY(v);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.restore();
+
+    s.vals.forEach((v, i) => {
+      const x = getX(i), y = getY(v);
+      ctx.fillStyle = s.cor;
+      ctx.beginPath();
+      ctx.arc(x, y, s.nome === "Carteira" ? 4 : 2.8, 0, Math.PI * 2);
+      ctx.fill();
+      if (s.nome === "Carteira" || series.length <= 2) {
+        ctx.fillStyle = dark ? "#eceff1" : s.cor;
+        ctx.font = "bold 10px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        const offsetY = (s.nome === "Carteira") ? -10 : 14;
+        ctx.fillText((v >= 0 ? "+" : "") + v.toFixed(1).replace(".", ",") + "%", x, y + offsetY);
+      }
+    });
+  });
+}
+
 function renderAba5() {
   const selic = typeof st.selicSharpe === "number" ? st.selicSharpe : 11.25;
   const inpSelic = document.getElementById("selicSharpeInp");
@@ -2734,6 +2896,8 @@ function renderAba5() {
 
     const alvo2038 = obterAlvoAnoVigente(2038);
     tfM.innerHTML = `<tr><td>META FINAL 2038</td><td>${fmt(alvo2038)}/ano</td><td>${fmt(alvo2038 / 12)}/mês</td><td colspan="4">Independência Previdenciária Compulsória</td></tr>`;
+    desenharGraficoRentabHist(st.benchmarking || []);
+
   }
 }
 
