@@ -157,8 +157,13 @@
         <option value="3">Até 3 ativos</option>
         <option value="4" selected>Até 4 ativos</option>
       </select>
+      
       <button class="btn" style="background:#00695c" onclick="calcular(true)">🔄 REFRESH</button>
       <button class="btn" style="background:#0277bd" onclick="atualizarCotacoes()">COTAÇÕES</button>
+      <button class="btn" style="background:#37474f" onclick="exportarJSON()">EXPORTAR JSON</button>
+      <button class="btn" style="background:#546e7a" onclick="document.getElementById('inpJson').click()">IMPORTAR JSON</button>
+      <button class="btn" style="background:#00695c" onclick="salvarNoDrive()">☁️ SALVAR DRIVE</button>
+      <button class="btn" style="background:#0277bd" onclick="carregarDoDrive()">📥 CARREGAR DRIVE</button>
       <button class="btn" style="background:#2e7d32" onclick="calcular(true)">SUGERIR</button>
       <button class="btn" style="background:#00838f" onclick="calcular(false)">SIMULAR</button>
       <button class="btn" style="background:#ef6c00" onclick="aplicar()">APLICAR</button>
@@ -607,6 +612,7 @@ async function verificarSenhaWeb() {
     document.getElementById("inpSenhaWeb").value = "";
     calcular(true);
     atualizarCotacoes(true);
+    carregarDoDrive(true);
   } else {
     document.getElementById("msgErroSenha").textContent = "Senha incorreta!";
     document.getElementById("inpSenhaWeb").select();
@@ -1334,6 +1340,44 @@ function importarJSON(ev) {
   };
   r.readAsText(f);
 }
+
+async function salvarNoDrive() {
+  try {
+    salvarLocal();
+    const res = await fetch(URL_GOOGLE_COTACOES, {
+      method: "POST",
+      body: JSON.stringify({ token: HASH_SENHA_WEB, dados: st })
+    });
+    const r = await res.json();
+    if (r.ok) alert("✅ Backup salvo na pasta 'Backup Edison Wealth' do Google Drive!");
+    else alert("⚠️ Erro ao salvar: " + (r.erro || "verifique a implantação do Apps Script"));
+  } catch (e) {
+    alert("⚠️ Falha de conexão ao salvar no Google Drive.");
+  }
+}
+
+async function carregarDoDrive(silencioso = false) {
+  if (!silencioso && !confirm("Substituir os dados atuais deste aparelho pelo último backup do Google Drive?")) return;
+  try {
+    const res = await fetch(`${URL_GOOGLE_COTACOES}?acao=ler_drive&token=${HASH_SENHA_WEB}`);
+    const dados = await res.json();
+    if (dados && dados.ativos) {
+      st = dados;
+      salvarLocal();
+      if (!silencioso) location.reload();
+      else {
+        renderReserva(); renderRV(); renderTabela();
+        sincronizarCaixaProventos(); calcular(true);
+        renderAba3(); renderOrcamento(); renderAba5();
+      }
+    } else if (!silencioso) {
+      alert("⚠️ Nenhum backup válido encontrado no Google Drive.");
+    }
+  } catch (e) {
+    if (!silencioso) alert("⚠️ Falha ao ler o arquivo do Google Drive.");
+  }
+}
+
 // =========================================================================
 // 5. COTAÇÕES AO VIVO (GOOGLE APPS SCRIPT) E GRÁFICOS DE ROSCA (ABA 2)
 // =========================================================================
