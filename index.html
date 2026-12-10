@@ -1,0 +1,2721 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EDISON WEALTH — Gestão Previdenciária & Portfólio</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f4f6f9; margin: 0; color: #212529; }
+  header { background: linear-gradient(90deg, #102a43, #1b365d); color: #fff; text-align: center; padding: 11px 16px; font-weight: bold; font-size: 15px; letter-spacing: 0.3px; }
+  .app-container { max-width: 1520px; margin: 0 auto; padding-bottom: 24px; }
+  .tabs-nav { display: flex; flex-wrap: wrap; gap: 6px; background: #e2e8f0; padding: 8px 15px 0; border-bottom: 2px solid #1b365d; }
+  .tab-btn { background: #cbd5e1; color: #1e293b; border: none; padding: 9px 15px; border-radius: 7px 7px 0 0; font-weight: bold; font-size: 12px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+  .tab-btn:hover { background: #94a3b8; color: #fff; }
+  .tab-btn.active { background: #1b365d; color: #fff; box-shadow: 0 -2px 6px rgba(0,0,0,0.12); }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+  .bar { background: #fff; padding: 9px 15px; display: flex; flex-wrap: wrap; gap: 7px; align-items: center; border-bottom: 1px solid #dee2e6; }
+  .bar label { font-size: 11.5px; font-weight: bold; }
+  .bar input, .bar select { padding: 4px 5px; border: 1px solid #ced4da; border-radius: 4px; width: 64px; text-align: center; font-weight: bold; font-size: 12px; }
+  .btn { border: none; color: #fff; padding: 6px 9px; border-radius: 4px; font-weight: bold; font-size: 11px; cursor: pointer; transition: opacity 0.15s; }
+  .btn:hover { opacity: 0.9; }
+  .grid-top { display: grid; grid-template-columns: 1fr 1fr 1.45fr; gap: 10px; margin: 10px 15px; }
+  @media (max-width: 1180px) { .grid-top { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 820px) { .grid-top { grid-template-columns: 1fr; } }
+  .card { background: #fff; padding: 10px 14px; border-radius: 6px; border: 1px solid #cfd8dc; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+  .card-title { font-size: 12px; font-weight: bold; color: #1b365d; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 4px; }
+  .res-inputs { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; font-weight: bold; margin-bottom: 8px; }
+  .res-inputs input { width: 85px; padding: 4px; border: 1px solid #ced4da; border-radius: 4px; text-align: center; font-weight: bold; }
+  .cls-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .cls-table th { background: #f1f3f5; padding: 4px; border: 1px solid #dee2e6; font-size: 11px; }
+  .cls-table td { padding: 4px; border: 1px solid #eee; text-align: center; font-weight: bold; }
+  .cls-table input { width: 52px; padding: 3px; border: 1px solid #ced4da; border-radius: 3px; text-align: center; font-weight: bold; }
+  .kpi { background: #e8eef5; margin: 0 15px 10px; padding: 10px 14px; border-radius: 6px; border: 1px solid #cfd8dc; }
+  .kpi div { font-weight: bold; font-size: 12.5px; margin-bottom: 4px; }
+  .pbar-bg { background: #546e7a; height: 22px; border-radius: 4px; position: relative; overflow: hidden; }
+  .pbar-fill { height: 100%; position: absolute; top: 0; left: 0; transition: width 0.3s; }
+  .pbar-txt { position: relative; z-index: 2; color: #fff; font-weight: bold; font-size: 11.5px; text-align: center; line-height: 22px; }
+  .wrap { margin: 0 15px; background: #fff; border-radius: 6px; overflow-x: auto; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  table.main { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.main th { background: #e9ecef; padding: 6px 4px; border: 1px solid #dee2e6; white-space: nowrap; }
+  table.main td { padding: 4px; border: 1px solid #eee; text-align: center; }
+  table.main td input { width: 62px; text-align: center; padding: 3px; border: 1px solid #ccc; border-radius: 3px; font-weight: bold; font-size: 11.5px; }
+  tfoot td { background: #dee2e6; font-weight: bold; color: #1b365d; padding: 6px; }
+  .gbox { margin: 12px 15px 15px; background: #1e1e1e; border-radius: 6px; padding: 12px; }
+  canvas#graf, canvas#grafCagr { width: 100%; height: 450px; display: block; border-radius: 8px; }
+  .grid-graf-triplo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 15px 18px; }
+  @media (max-width: 1280px) { .grid-graf-triplo { grid-template-columns: 1fr; } }
+  .tag-besst { display: inline-block; font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 3px; color: #fff; margin-left: 5px; vertical-align: middle; text-transform: uppercase; }
+  .besst-S { background: #0277bd; } .besst-E { background: #2e7d32; } .besst-B { background: #6a1b9a; } .besst-T { background: #00838f; } .besst-N { background: #546e7a; }
+  .live-badge { font-size: 10px; background: rgba(255,255,255,0.18); padding: 2px 8px; border-radius: 10px; font-weight: normal; margin-left: 8px; }
+  .sec-a3 { margin: 12px 15px; }
+  .kpi-row-a3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 15px; }
+  @media (max-width: 1050px) { .kpi-row-a3 { grid-template-columns: repeat(2, 1fr); } }
+  .kpi-mini { background: #fff; border: 1px solid #cfd8dc; border-left: 4px solid #1b365d; border-radius: 6px; padding: 10px 12px; }
+  .kpi-mini small { display: block; font-size: 11px; color: #607d8b; font-weight: bold; text-transform: uppercase; }
+  .kpi-mini b { display: block; font-size: 17px; color: #1b365d; margin-top: 3px; }
+  .kpi-mini span { font-size: 11px; color: #546e7a; }
+  .badge-st { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: bold; }
+  .st-pago { background: #e8f5e9; color: #1b5e20; border: 1px solid #81c784; }
+  .st-receber { background: #fff8e1; color: #e65100; border: 1px solid #ffb74d; }
+  .mdi-cell { font-weight: bold; font-size: 11px; width: 32px; cursor: pointer; user-select: none; }
+  .mdi-on { background: #e8f5e9; color: #1b5e20; }
+  .mdi-atual { outline: 2px solid #ff9800; outline-offset: -2px; }
+  .twr-pos { color: #2e7d32; font-weight: bold; }
+  .twr-neg { color: #c62828; font-weight: bold; }
+  .form-prov { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #f8fafc; padding: 8px 10px; border-radius: 5px; border: 1px solid #e2e8f0; margin-bottom: 10px; font-size: 11.5px; }
+  .form-prov input, .form-prov select { padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 11.5px; font-weight: bold; }
+  .resumo-aporte { background: #e8f5e9; border: 1px solid #81c784; border-left: 5px solid #2e7d32; margin: 10px 15px 0; padding: 10px 14px; border-radius: 6px; display: none; }
+  .resumo-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; border-bottom: 1px solid #c8e6c9; padding-bottom: 6px; font-weight: bold; font-size: 13px; color: #1b5e20; }
+  .resumo-cards { display: flex; flex-wrap: wrap; gap: 10px; }
+  .resumo-item { background: #fff; border: 1px solid #a5d6a7; border-radius: 5px; padding: 7px 12px; min-width: 175px; flex: 1; max-width: 260px; }
+  .radar-box { background: #e3f2fd; border: 1px solid #90caf9; border-left: 5px solid #1565c0; margin: 10px 15px 0; padding: 8px 14px; border-radius: 6px; }
+  tr.linha-sugerida { background: #e8f5e9 !important; }
+  body.dark { background: #121212 !important; color: #e0e0e0 !important; }
+  body.dark header { background: #0d1b2a !important; }
+  body.dark .tabs-nav { background: #182026 !important; border-color: #2c3e50 !important; }
+  body.dark .tab-btn { background: #263238 !important; color: #cfd8dc !important; }
+  body.dark .tab-btn.active { background: #1565c0 !important; color: #fff !important; }
+  body.dark .bar, body.dark .wrap, body.dark .card, body.dark .kpi-mini { background: #1e1e1e !important; border-color: #333 !important; color: #e0e0e0 !important; }
+  body.dark .card-title, body.dark .kpi-mini b { color: #90caf9 !important; border-color: #333 !important; }
+  body.dark .kpi-mini small, body.dark .kpi-mini span { color: #b0bec5 !important; }
+  body.dark input, body.dark select, body.dark textarea { background: #2c2c2c !important; color: #fff !important; border-color: #444 !important; }
+  body.dark .kpi { background: #1a2634 !important; border-color: #2c3e50 !important; }
+  body.dark #kpiRenda { color: #90caf9 !important; }
+  body.dark #kpiMeta { color: #81c784 !important; }
+  body.dark th, body.dark .cls-table th { background: #263238 !important; color: #eceff1 !important; border-color: #37474f !important; }
+  body.dark td, body.dark .cls-table td { border-color: #2c2c2c !important; }
+  body.dark tfoot td { background: #263238 !important; color: #90caf9 !important; }
+  body.dark .form-prov { background: #252525 !important; border-color: #333 !important; }
+  body.dark .mdi-on { background: #1b3b22 !important; color: #81c784 !important; }
+  body.dark .st-pago { background: #1b3b22 !important; color: #81c784 !important; border-color: #2e7d32 !important; }
+  body.dark .st-receber { background: #3e2723 !important; color: #ffb74d !important; border-color: #ef6c00 !important; }
+  body.dark .resumo-aporte { background: #162b1c !important; border-color: #2e7d32 !important; }
+  body.dark .radar-box { background: #152232 !important; border-color: #1565c0 !important; }
+  body.dark .resumo-header { color: #81c784 !important; border-color: #2e7d32 !important; }
+  body.dark .resumo-item { background: #1e1e1e !important; border-color: #2e7d32 !important; }
+  body.dark tr.linha-sugerida { background: #1b3320 !important; }
+</style>
+</head>
+<body>
+<div id="telaSenha" style="position:fixed;inset:0;background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);z-index:99999;display:flex;align-items:center;justify-content:center;font-family:'Segoe UI',sans-serif;">
+  <div style="background:#fff;padding:32px 28px;border-radius:12px;box-shadow:0 12px 35px rgba(0,0,0,0.45);width:320px;text-align:center;">
+    <div style="font-size:34px;margin-bottom:8px;">🔒</div>
+    <h2 style="margin:0 0 6px;color:#1b365d;font-size:18px;">Acesso Restrito</h2>
+    <p style="margin:0 0 18px;color:#546e7a;font-size:12px;">EDISON WEALTH — Gestão Previdenciária & Portfólio</p>
+    <input id="inpSenhaWeb" type="password" placeholder="Digite sua senha" onkeydown="if(event.key==='Enter')verificarSenhaWeb()" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #b0bec5;border-radius:6px;font-size:15px;text-align:center;margin-bottom:12px;outline:none;">
+    <button onclick="verificarSenhaWeb()" style="width:100%;padding:10px;background:#1b365d;color:#fff;border:none;border-radius:6px;font-size:14px;font-weight:bold;cursor:pointer;">ENTRAR</button>
+    <div id="msgErroSenha" style="color:#c62828;font-size:12px;font-weight:bold;margin-top:10px;min-height:16px;"></div>
+  </div>
+</div>
+
+<header>EDISON WEALTH — GESTÃO PREVIDENCIÁRIA & PORTFÓLIO</header>
+
+<div class="app-container">
+  <nav class="tabs-nav">
+    <button class="tab-btn active" onclick="abrirAba('aba1', this)">📊 1. Carteira & Aporte</button>
+    <button class="tab-btn" onclick="abrirAba('aba2', this)">📈 2. Gráficos & CAGR</button>
+    <button class="tab-btn" id="btnTab3" onclick="abrirAba('aba3', this)">🎯 3. AGF+, Proventos & IR</button>
+    <button class="tab-btn" onclick="abrirAba('aba4', this)">💰 4. Orçamento Mensal</button>
+    <button class="tab-btn" onclick="abrirAba('aba5', this)">🏆 5. Benchmarking & Metas</button>
+    <div style="margin-left:auto;display:flex;gap:6px;align-items:center;padding-bottom:6px">
+      <button id="btnTema" class="btn" style="background:#212529" onclick="toggleTema()">🌙 DARK</button>
+      <button class="btn" style="background:#455a64" onclick="bloquearTelaWeb()">🔒 BLOQUEAR</button>
+    </div>
+  </nav>
+
+  <div id="aba1" class="tab-pane active">
+    <div class="bar">
+      <label>Aporte R$: <input id="aporte" type="number" step="100" value="1000" onchange="calcular(true)" oninput="calcular(true)"></label>
+        <label>Meta:
+     <select id="cenarioCagr" style="width:132px" onchange="aplicarCenarioCagr()">
+       <option value="AGRESSIVO" selected>🚀 Agressivo (20+5)</option>
+       <option value="EQUILIBRADO">⚖️ Equilibrado (15+5)</option>
+       <option value="CONSERVADOR">🛡️ Conservador (10+5)</option>
+       <option value="MANUAL">✏️ Manual</option>
+     </select>
+   </label>
+   <label>Real %: <input id="real" type="number" step="0.5" value="20.0" onchange="document.getElementById('cenarioCagr').value='MANUAL';st.cenarioCagr='MANUAL';calcular(false)"></label>
+   <label>Inf %: <input id="inf" type="number" step="0.5" value="5.0" onchange="document.getElementById('cenarioCagr').value='MANUAL';st.cenarioCagr='MANUAL';calcular(false)"></label>
+      <label>Pago R$: <input id="pago" type="number" step="10" value="23668.38" onchange="st.pago=+this.value;calcular(false)"></label>
+      <label>Prov R$: <input id="prov" type="number" step="10" value="336.18" onchange="st.prov=+this.value;calcular(false)"></label>
+      <button class="btn" style="background:#00897b" onclick="abrirAba('aba3', document.getElementById('btnTab3')); setTimeout(()=>document.getElementById('cardMeusProventos').scrollIntoView({behavior:'smooth'}),100)">📒 PROVENTOS</button>
+      <label>Teto %: <input id="yteto" type="number" step="0.5" value="6.0" onchange="calcular(true)"></label>
+      <label><input id="trava" type="checkbox" checked style="width:auto" onchange="calcular(true)"> Trava Teto</label>
+            <label title="Regra Bastter: enquanto a Reserva de Emergência não atingir a meta, 100% do aporte vai para ela"><input id="travaRE" type="checkbox" checked style="width:auto" onchange="st.travaRE=this.checked;calcular(true)"> Priorizar RE</label>
+      <label>Cenário: 
+        <select id="cenarioRenda" style="width:138px" onchange="aplicarCenarioRenda()">
+          <option value="REALISTA" selected>🟢 Realista (AGF+)</option>
+          <option value="PESSIMISTA">🔴 Pessimista (5a)</option>
+          <option value="OTIMISTA">🔵 Otimista / Manual</option>
+        </select>
+      </label>
+      <select id="qtdAtivos" style="width:105px" onchange="calcular(true)">
+        <option value="1">1 ativo</option>
+        <option value="2">Até 2 ativos</option>
+        <option value="3">Até 3 ativos</option>
+        <option value="4" selected>Até 4 ativos</option>
+      </select>
+      <button class="btn" style="background:#00695c" onclick="calcular(true)">🔄 REFRESH</button>
+      <button class="btn" style="background:#0277bd" onclick="atualizarCotacoes()">COTAÇÕES</button>
+      <button class="btn" style="background:#2e7d32" onclick="calcular(true)">SUGERIR</button>
+      <button class="btn" style="background:#00838f" onclick="calcular(false)">SIMULAR</button>
+      <button class="btn" style="background:#ef6c00" onclick="aplicar()">APLICAR</button>
+      <button class="btn" style="background:#455a64" onclick="fecharAno()">FECHAR ANO</button>
+      <button class="btn" style="background:#1b365d" onclick="exportarJSON()">EXPORTAR JSON</button>
+      <button class="btn" style="background:#6a1b9a" onclick="document.getElementById('fileIn').click()">IMPORTAR JSON</button>
+      <button class="btn" style="background:#c62828" onclick="resetarCacheSeguro()">🧹 RESET CACHE</button>
+      <input id="fileIn" type="file" accept=".json" style="display:none" onchange="importarJSON(event)">
+    </div>
+    <div id="painelResumoAporte" class="resumo-aporte">
+      <div class="resumo-header">
+        <span id="resumoTitulo">🎯 PLANO DE APORTE SUGERIDO</span>
+        <span id="resumoDiag" style="font-size:11px"></span>
+      </div>
+      <div class="resumo-cards" id="resumoCards"></div>
+    </div>
+
+    <div id="radarOportunidades" class="radar-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <span style="font-weight:bold;font-size:12px;color:#1565c0">📡 RADAR DE OPORTUNIDADES (MAIOR MARGEM DE SEGURANÇA):</span>
+        <span id="radarLista" style="font-size:11.5px;font-weight:bold"></span>
+      </div>
+    </div>
+
+    <div class="grid-top">
+      <div class="card">
+        <div class="card-title"><span>🛡️ RESERVA DE EMERGÊNCIA</span><label style="font-size:11px;font-weight:normal;cursor:pointer"><input id="resContarPat" type="checkbox" style="width:auto;vertical-align:middle" onchange="toggleIncluirPat('RE',this.checked)"> Contar no Patrimônio</label><span id="resStatus" style="font-size:11px"></span></div>
+        <div class="res-inputs" style="justify-content:space-between;margin-bottom:6px">
+          <label>Meta R$: <input id="resMeta" type="number" step="500" style="width:85px" onchange="st.reserva.meta=+this.value;calcular(false)"></label>
+          <span style="background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7;padding:3px 8px;border-radius:4px;font-size:12px">Total: <b id="resSaldoBox">R$ 0,00</b></span>
+          <button class="btn" style="background:#00897b;padding:4px 8px" onclick="addItemReserva()">+ ITEM</button>
+        </div>
+        <div id="resLista" style="display:flex;flex-direction:column;gap:4px;margin-bottom:7px;max-height:115px;overflow-y:auto"></div>
+        <div class="pbar-bg" style="height:18px"><div id="resBar" class="pbar-fill" style="background:#00897b"></div><div id="resTxt" class="pbar-txt" style="line-height:18px;font-size:11px"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🪙 RESERVA DE VALOR</span><label style="font-size:11px;font-weight:normal;cursor:pointer"><input id="rvContarPat" type="checkbox" style="width:auto;vertical-align:middle" onchange="toggleIncluirPat('RV',this.checked)"> Contar no Patrimônio</label></div>
+        <div class="res-inputs" style="justify-content:space-between;margin-bottom:6px">
+          <span style="background:#fff8e1;color:#e65100;border:1px solid #ffe082;padding:3px 8px;border-radius:4px;font-size:12px">Total: <b id="rvSaldoBox">R$ 0,00</b></span>
+          <span id="rvUsdBox" style="font-size:11px;color:#555;font-weight:bold">US$ 0,00</span>
+          <button class="btn" style="background:#ef6c00;padding:4px 8px" onclick="addItemRV()">+ ITEM</button>
+        </div>
+        <div id="rvLista" style="display:flex;flex-direction:column;gap:4px;margin-bottom:6px;max-height:115px;overflow-y:auto"></div>
+        <div style="font-size:10px;color:#6c757d">* Moeda forte / Exterior (isolado das metas por classe).</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>⚖️ METAS POR CLASSE DE ATIVOS (EDITÁVEL)</span><span id="clsSomaAviso" style="font-size:11px"></span></div>
+        <table class="cls-table">
+          <thead><tr><th>Classe</th><th>Alvo %</th><th>Atual %</th><th>Valor Atual</th><th>Objetivo R$</th><th>Diferença</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>AÇÕES</td><td><input id="alvoAcoes" type="number" step="1" min="0" max="100" onchange="ajustarAlvoClasse('Acoes', +this.value)"> %</td><td id="pctAcoes">0,0%</td><td id="valAcoes">R$ 0,00</td><td id="objAcoes">R$ 0,00</td><td id="difAcoes">R$ 0,00</td><td id="stAcoes">—</td></tr>
+            <tr><td>RENDA FIXA</td><td><input id="alvoRF" type="number" step="1" min="0" max="100" onchange="ajustarAlvoClasse('RF', +this.value)"> %</td><td id="pctRF">0,0%</td><td id="valRF">R$ 0,00</td><td id="objRF">R$ 0,00</td><td id="difRF">R$ 0,00</td><td id="stRF">—</td></tr>
+          </tbody>
+          <tfoot><tr style="background:#e9ecef;font-weight:bold;color:#1b365d"><td>TOTAL GERAL</td><td id="clsTotAlvo">100%</td><td id="clsTotPct">100,0%</td><td id="clsTotVal" colspan="4" style="text-align:left;padding-left:10px">R$ 0,00</td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="kpi"><div id="kpiRenda" style="color:#1b365d"></div><div id="kpiMeta" style="color:#2e7d32"></div><div class="pbar-bg"><div id="barVerde" class="pbar-fill" style="background:#2e7d32"></div><div id="barAzul" class="pbar-fill" style="background:#0288d1"></div><div id="barPago" class="pbar-fill" style="background:#1b5e20"></div><div id="barTxt" class="pbar-txt"></div></div></div>
+
+    <div class="wrap" style="margin-bottom:12px">
+      <div style="background:#1565c0;color:#fff;padding:6px 12px;font-weight:bold;font-size:12px;display:flex;justify-content:space-between;align-items:center">
+        <span>📈 BLOCO 3 — AÇÕES (RENDA VARIÁVEL + ADVFN & BESST) <span id="lblLive60s" class="live-badge">⏱️ Ao vivo: 5m</span></span>
+        <button class="btn" style="background:#0d47a1;border:1px solid #90caf9;padding:3px 9px" onclick="addAtivo()">+ ITEM</button>
+      </div>
+      <table class="main">
+        <thead>
+          <tr><th>Ativo / BESST</th><th>Qtd</th><th>PM (ADVFN)</th><th>Cotação</th><th>Div/Ano</th><th>YoC %</th><th>Preço-Teto</th><th>Margem Seg.</th><th>Alvo %</th><th>Valor Atual</th><th>Lucro/Prej. Total</th><th>Lucro Hoje</th><th>% Classe</th><th>Progresso</th><th>Mov. (+/-)</th><th>Valor Oper.</th><th>Renda Anual</th></tr>
+        </thead>
+        <tbody id="tbodyAcoes"></tbody>
+        <tfoot>
+          <tr><td>TOTAL AÇÕES</td><td id="tQtdAc">0</td><td id="tPmAc">—</td><td>—</td><td>—</td><td id="tYocAc">0,00%</td><td>—</td><td>—</td><td id="tAlvoAc">100%</td><td id="tPatAc">R$ 0,00</td><td id="tLucroTotAc">R$ 0,00</td><td id="tLucroHojeAc">R$ 0,00</td><td>100,0%</td><td>Subtotal</td><td id="tMovAc">0</td><td id="tOperAc">R$ 0,00</td><td id="tRendaAc">R$ 0,00</td></tr>
+        </tfoot>
+      </table>
+    </div>
+    <div class="wrap" style="margin-bottom:12px">
+      <div style="background:#2e7d32;color:#fff;padding:6px 12px;font-weight:bold;font-size:12px;display:flex;justify-content:space-between;align-items:center"><span>🏛️ BLOCO 4 — RENDA FIXA (TESOURO DIRETO / PÓS / IPCA+ / PREFIXADO)</span><button class="btn" style="background:#1b5e20;border:1px solid #a5d6a7;padding:3px 9px" onclick="addTesouro()">+ ITEM</button></div>
+      <table class="main">
+        <thead><tr><th>Título Público</th><th>Qtd Títulos</th><th>Preço Resgate (PU)</th><th>Preço Compra</th><th>Cupom/Renda Ano</th><th>Alvo na Classe %</th><th>Valor Atual</th><th>% na Classe</th><th>Progresso</th><th>Mov. (+/-)</th><th>Valor Oper.</th><th>Renda Anual</th></tr></thead>
+        <tbody id="tbodyRF"></tbody>
+        <tfoot><tr><td>TOTAL RENDA FIXA</td><td id="tQtdRF">0,00</td><td>—</td><td>—</td><td>—</td><td id="tAlvoRF">100%</td><td id="tPatRF">R$ 0,00</td><td>100,0%</td><td>Subtotal Renda Fixa</td><td id="tMovRF">0,00</td><td id="tOperRF">R$ 0,00</td><td id="tRendaRF">R$ 0,00</td></tr></tfoot>
+      </table>
+    </div>
+
+    <div class="card" style="margin:0 15px">
+      <div class="card-title"><span>💰 BLOCO 5 — PATRIMÔNIO TOTAL CONSOLIDADO & META PATRIMONIAL</span><span id="patMetaStatus" style="font-size:12px"></span></div>
+      <div class="res-inputs" style="justify-content:space-between;margin-bottom:8px">
+        <label>Meta Patrimônio R$: <input id="patMetaInput" type="number" step="10000" style="width:115px" value="1000000" onchange="st.patMeta=+this.value;calcular(false)"></label>
+        <span style="background:#e8eef5;color:#1b365d;border:1px solid #90caf9;padding:4px 10px;border-radius:4px;font-size:12px">Consolidado: <b id="patTotBadge">R$ 0,00</b></span>
+      </div>
+      <div class="pbar-bg" style="height:20px;margin-bottom:8px"><div id="patBar" class="pbar-fill" style="background:#1565c0"></div><div id="patBarTxt" class="pbar-txt" style="line-height:20px;font-size:11px"></div></div>
+      <table class="cls-table">
+        <thead><tr><th>📈 Ações</th><th>🏛️ Renda Fixa</th><th>🛡️ Reserva Emergência <label style="font-weight:normal;cursor:pointer"><input id="chkIncRE" type="checkbox" style="width:auto;vertical-align:middle" onchange="toggleIncluirPat('RE',this.checked)"> Incluir</label></th><th>🪙 Reserva de Valor <label style="font-weight:normal;cursor:pointer"><input id="chkIncRV" type="checkbox" style="width:auto;vertical-align:middle" onchange="toggleIncluirPat('RV',this.checked)"> Incluir</label></th><th style="background:#1b365d;color:#fff">💰 PATRIMÔNIO TOTAL</th></tr></thead>
+        <tbody><tr><td id="ptAcVal" style="color:#1565c0">R$ 0,00 (0%)</td><td id="ptRfVal" style="color:#2e7d32">R$ 0,00 (0%)</td><td id="ptReVal" style="color:#00897b">R$ 0,00 (0%)</td><td id="ptRvVal" style="color:#ef6c00">R$ 0,00 (0%)</td><td id="ptGeralVal" style="font-size:14px;color:#1b365d;background:#e8eef5">R$ 0,00</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="aba2" class="tab-pane">
+    <div class="gbox">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
+        <span style="color:#ffd54f;font-size:11px;font-weight:bold">VISUALIZAR GRÁFICO 1:</span>
+        <select id="selGrafModo" style="width:270px;font-size:11px;padding:4px" onchange="calcular(false)">
+          <option value="DIV" selected>1. Curva de Dividendos & Cupons (Anual)</option>
+          <option value="PAT">2. Evolução Patrimônio Total (Ações + RF)</option>
+          <option value="RF">3. Evolução Renda Fixa + Reserva (Anual)</option>
+          <option value="RES">4. Reserva de Emergência (Acumulado vs. Falta)</option>
+        </select>
+        <button id="btnGraf" class="btn" style="background:#37474f" onclick="window.tipoGraf=window.tipoGraf==='linha'?'barras':'linha';this.textContent=window.tipoGraf==='linha'?'📊 BARRAS':'📈 LINHA';calcular(false)">📈 LINHA</button>
+      </div>
+      <canvas id="graf" width="1280" height="450"></canvas>
+    </div>
+
+    <div class="gbox">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap">
+        <span style="color:#ffd54f;font-size:11px;font-weight:bold">📈 GRÁFICO 2 — EVOLUÇÃO DO CAGR (PORTFÓLIO VS. CURVAS 30% A.A. E 60% A.A.)</span>
+        <span style="color:#b0bec5;font-size:11px">Atualizado automaticamente com o histórico e o ano corrente</span>
+      </div>
+      <canvas id="grafCagr" width="1280" height="450"></canvas>
+    </div>
+
+    <div class="grid-graf-triplo">
+      <div class="card">
+        <div class="card-title"><span>🍩 PATRIMÔNIO CONSOLIDADO</span><span style="font-size:11px;color:#666">Composição Geral</span></div>
+        <div style="display:flex;align-items:center;gap:14px;padding:6px 4px">
+          <canvas id="grafPizza" width="230" height="230" style="width:225px;height:225px;flex-shrink:0"></canvas>
+          <div id="pizzaLegenda" style="font-size:12px;display:flex;flex-direction:column;gap:8px;flex:1"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>📊 CARTEIRA DE AÇÕES</span><span style="font-size:11px;color:#666">Peso por Ativo</span></div>
+        <div style="display:flex;align-items:center;gap:14px;padding:6px 4px">
+          <canvas id="grafPizzaAc" width="230" height="230" style="width:225px;height:225px;flex-shrink:0"></canvas>
+          <div id="pizzaLegendaAc" style="font-size:11.5px;display:flex;flex-direction:column;gap:6px;flex:1"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>🛡️ PILARES BESST & CONCENTRAÇÃO</span><span id="alertaConcBesst" style="font-size:10.5px"></span></div>
+        <div style="display:flex;align-items:center;gap:14px;padding:6px 4px">
+          <canvas id="grafPizzaBesst" width="230" height="230" style="width:225px;height:225px;flex-shrink:0"></canvas>
+          <div id="pizzaLegendaBesst" style="font-size:12px;display:flex;flex-direction:column;gap:7px;flex:1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="aba3" class="tab-pane">
+    <div class="kpi-row-a3">
+      <div class="kpi-mini" style="border-left-color:#2e7d32"><small>Média Mensal (Últ. 12 Meses)</small><b id="a3Media12m">R$ 2.213,76</b><span id="a3Meta5kTxt">44,28% da Meta 1 (R$ 5.000/mês)</span></div>
+      <div class="kpi-mini" style="border-left-color:#1565c0"><small>Total Proventos (12 Meses / Acum.)</small><b id="a3Tot12m">R$ 26.565,13</b><span id="a3TotGeral">Acumulado 2022–2027: R$ 70.747,34</span></div>
+      <div class="kpi-mini" style="border-left-color:#6a1b9a"><small>Rentabilidade Histórica (TWR)</small><b id="a3TwrTotal">+157,22%</b><span id="a3TwrSub">12m: +10,47% | Último mês: -7,94%</span></div>
+      <div class="kpi-mini" style="border-left-color:#ef6c00"><small>Cobertura de Despesas Mensais</small><b id="a3CobPct">0,0%</b><span>Despesa base: R$ <input id="a3DespesaInp" type="number" step="500" value="12000" style="width:72px;padding:1px 4px;font-size:11px;font-weight:bold;border:1px solid #ccc;border-radius:3px" onchange="st.despesaMensal=+this.value;renderAba3()"></span></div>
+    </div>
+
+    <div class="card sec-a3" style="border-left:5px solid #00897b">
+      <div class="card-title"><span>🔔 PREVISÃO DE DATA COM (MAPA DO DIVIDENDO INTELIGENTE — MÊS ATUAL & PRÓXIMO)</span><span style="font-size:11px;color:#00897b">Baseado no histórico MDI</span></div>
+      <div id="bannerMdiAlerta" style="font-size:12px;line-height:1.6"></div>
+    </div>
+
+    <div class="card sec-a3">
+      <div class="card-title"><span>🌡️ TERMÔMETRO DE LIBERDADE FINANCEIRA (MARCOS R$ 5.000/MÊS E R$ 9.000/MÊS ATÉ 2038)</span><span id="a3Proj2038Txt" style="font-size:11.5px;color:#2e7d32"></span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:bold;margin-bottom:4px"><span>🥉 Marco 1: R$ 5.000,00 / mês (R$ 60.000/ano)</span><span id="a3Pct5k">0%</span></div>
+          <div class="pbar-bg" style="height:20px"><div id="a3Bar5k" class="pbar-fill" style="background:#00897b"></div><div id="a3Bar5kTxt" class="pbar-txt" style="line-height:20px;font-size:11px"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:bold;margin-bottom:4px"><span>🏆 Marco 2: R$ 9.000,00 / mês (R$ 108.000/ano — Alvo 2038)</span><span id="a3Pct9k">0%</span></div>
+          <div class="pbar-bg" style="height:20px"><div id="a3Bar9k" class="pbar-fill" style="background:#1565c0"></div><div id="a3Bar9kTxt" class="pbar-txt" style="line-height:20px;font-size:11px"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gbox" style="margin:12px 15px">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
+        <span style="color:#ffd54f;font-size:12px;font-weight:bold">📊 CURVA HISTÓRICA DE PROVENTOS (+ MÉDIA MÓVEL 12M):</span>
+        <select id="selModoProvGraf" style="width:275px;font-size:11.5px;padding:4px" onchange="desenharGraficoProventos()">
+          <option value="MENSAL_CONT" selected>1. Mensal Contínua (Desde o Início: 2019–2027)</option>
+          <option value="MENSAL_ANO">2. Mensal por Ano (Jan a Dez)</option>
+          <option value="TRIMESTRAL">3. Trimestral Histórica (1º Tri/2019 a 4º Tri/2027)</option>
+          <option value="ANUAL">4. Anual Consolidada (2019 a 2027 + YoY %)</option>
+        </select>
+        <select id="selAnoProvGraf" style="width:85px;font-size:11.5px;padding:4px" onchange="desenharGraficoProventos()"></select>
+        <button id="btnTipoProvGraf" class="btn" style="background:#37474f" onclick="window.tipoProvGraf=window.tipoProvGraf==='linha'?'barras':'linha';this.textContent=window.tipoProvGraf==='linha'?'📊 BARRAS':'📈 LINHA';desenharGraficoProventos()">📊 BARRAS</button>
+      </div>
+      <canvas id="grafProvA3" width="1360" height="330" style="width:100%;height:330px;display:block;border-radius:8px"></canvas>
+    </div>
+
+    <div class="card sec-a3" id="cardMeusProventos">
+      <div class="card-title"><span>📅 MEUS PROVENTOS — AGENDA DE PAGAMENTOS & BAIXA (SINCRONIZADA COM ABA 1)</span><span id="a3TotReceberBadge" style="font-size:12px;color:#e65100">A Receber: R$ 2.249,52</span></div>
+      <div class="form-prov" style="background:#e8f5e9;border-color:#a5d6a7;justify-content:space-between">
+        <div style="display:flex;gap:6px;align-items:center;flex:1;min-width:280px">
+          <b>📋 Investidor10 Pro:</b>
+          <textarea id="txtImpInv10" rows="1" placeholder="Abra Proventos no Investidor10, dê Ctrl+A, Ctrl+C e cole aqui (Ctrl+V)..." style="flex:1;padding:4px 6px;border:1px solid #81c784;border-radius:4px;font-size:11px;resize:vertical"></textarea>
+        </div>
+        <div style="display:flex;gap:5px">
+          <button class="btn" style="background:#1b5e20" onclick="importarTextoInvestidor10()">📥 IMPORTAR DO INVESTIDOR10</button>
+          <button class="btn" style="background:#546e7a" onclick="document.getElementById('txtImpInv10').value=''">LIMPAR</button>
+        </div>
+      </div>
+      <div class="form-prov">
+        <b>+ Novo Lançamento:</b>
+        <input id="npAtivo" type="text" placeholder="Ativo (ex: BBSE3)" style="width:95px;text-transform:uppercase">
+        <select id="npTipo"><option value="Dividendos">Dividendos</option><option value="JSCP">JSCP (Líquido)</option><option value="Cupom RF">Cupom RF</option></select>
+        <select id="npStatus"><option value="A Receber">A Receber (Provisionado)</option><option value="Pago">Pago (Recebido)</option></select>
+        <label>Data Com: <input id="npDataCom" type="date" style="width:120px"></label>
+        <label>Data Pagto: <input id="npDataPag" type="date" style="width:120px"></label>
+        <label>Qtd: <input id="npQtd" type="number" step="1" placeholder="Qtd" style="width:65px"></label>
+        <label>Líquido R$: <input id="npLiquido" type="number" step="0.01" placeholder="0,00" style="width:85px"></label>
+        <button class="btn" style="background:#2e7d32" onclick="adicionarProvento()">💾 SALVAR PROVENTO</button>
+        <div style="margin-left:auto;display:flex;gap:5px;align-items:center">
+          <select id="filtroProvStatus" onchange="renderTabelaProventos()">
+            <option value="TODOS">Todos os Status</option>
+            <option value="A Receber" selected>Somente A Receber</option>
+            <option value="Pago">Somente Pagos</option>
+          </select>
+          <input id="filtroProvAtivo" type="text" placeholder="Filtrar ativo..." style="width:95px" oninput="renderTabelaProventos()">
+        </div>
+      </div>
+      <div style="overflow-x:auto;max-height:290px">
+        <table class="main">
+          <thead><tr><th>Ativo</th><th>Status</th><th>Tipo</th><th>Data Com</th><th>Data Pagamento</th><th>Qtd</th><th>Valor/Ação</th><th>Bruto R$</th><th>Líquido R$</th><th>Ação Rápida</th></tr></thead>
+          <tbody id="tbodyMeusProventos"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card sec-a3">
+      <div class="card-title"><span>📆 HISTÓRICO MENSAL DE PROVENTOS (2019–2027 — EDITÁVEL POR CÉLULA)</span><button class="btn" style="background:#1b365d;padding:3px 8px" onclick="addAnoProvento()">+ NOVO ANO</button></div>
+      <div style="overflow-x:auto">
+        <table class="main">
+          <thead><tr><th>Ano</th><th>Jan</th><th>Fev</th><th>Mar</th><th>Abr</th><th>Mai</th><th>Jun</th><th>Jul</th><th>Ago</th><th>Set</th><th>Out</th><th>Nov</th><th>Dez</th><th style="background:#dbeafe;color:#1e3a8a">Média Mensal</th><th style="background:#dcfce7;color:#14532d">Total Anual</th></tr></thead>
+          <tbody id="tbodyHistMensal"></tbody>
+          <tfoot id="tfootHistMensal"></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="card sec-a3">
+      <div class="card-title"><span>🎯 AGF+ — METAS EM Nº DE AÇÕES, MAGIC NUMBER, LPA & MAPA DO DIVIDENDO INTELIGENTE (MDI)</span><span style="font-size:11px;color:#546e7a">* Clique nos meses do MDI para marcar/desmarcar</span></div>
+      <div style="overflow-x:auto">
+        <table class="main">
+          <thead><tr><th>Ativo</th><th>Qtd Atual</th><th>Meta Ações</th><th>Falta Comprar</th><th>% Meta</th><th>Magic Nº</th><th>Ações Grátis/Ano</th><th>LPA R$</th><th>Earning Yield</th><th>Renda Real 2026</th><th>Jan</th><th>Fev</th><th>Mar</th><th>Abr</th><th>Mai</th><th>Jun</th><th>Jul</th><th>Ago</th><th>Set</th><th>Out</th><th>Nov</th><th>Dez</th></tr></thead>
+          <tbody id="tbodyAgfMdi"></tbody>
+          <tfoot id="tfootAgfMdi"></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="card sec-a3">
+      <div class="card-title"><span>📈 RENTABILIDADE HISTÓRICA MENSAL TWR (%) — COMPARATIVO & ACUMULADO</span><span style="font-size:11px;color:#546e7a">* Células editáveis</span></div>
+      <div style="overflow-x:auto">
+        <table class="main">
+          <thead><tr><th>Ano</th><th>Jan</th><th>Fev</th><th>Mar</th><th>Abr</th><th>Mai</th><th>Jun</th><th>Jul</th><th>Ago</th><th>Set</th><th>Out</th><th>Nov</th><th>Dez</th><th>Retorno Anual</th><th>Acumulado</th></tr></thead>
+          <tbody id="tbodyTwr"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card sec-a3" style="border-left:5px solid #6a1b9a">
+      <div class="card-title"><span>🧾 RELATÓRIO CONSOLIDADO PARA IMPOSTO DE RENDA (BENS E DIREITOS — CUSTO DE AQUISIÇÃO)</span><span id="irAnoRefBadge" style="font-size:11px;color:#6a1b9a">Atualizado automaticamente pelo PM</span></div>
+      <div style="overflow-x:auto">
+        <table class="main">
+          <thead><tr><th>Ticker</th><th>Qtd Custodiada</th><th>Preço Médio (PM)</th><th>Custo Total (Bens e Direitos)</th><th>Valor de Mercado Atual</th><th>Lucro Latente (Isento até venda)</th><th>Proventos Recebidos (Agenda)</th></tr></thead>
+          <tbody id="tbodyIrRelatorio"></tbody>
+          <tfoot id="tfootIrRelatorio"></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="aba4" class="tab-pane">
+    <div class="bar" style="justify-content:space-between">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <label style="background:#e8eef5;padding:4px 8px;border-radius:4px;color:#1b365d">📅 Competência:
+          <select id="orcMesSel" style="width:118px" onchange="mudarMesOrc(this.value)">
+            <option value="2026-12" selected>Dez/2026 (13º)</option>
+            <option value="2027-01">Jan/2027</option><option value="2027-02">Fev/2027</option>
+            <option value="2027-03">Mar/2027</option><option value="2027-04">Abr/2027</option>
+            <option value="2027-05">Mai/2027</option><option value="2027-06">Jun/2027</option>
+            <option value="2027-07">Jul/2027</option><option value="2027-08">Ago/2027</option>
+            <option value="2027-09">Set/2027</option><option value="2027-10">Out/2027</option>
+            <option value="2027-11">Nov/2027</option><option value="2027-12">Dez/2027</option>
+          </select>
+        </label>
+        <span style="font-size:11.5px;background:#e8f5e9;color:#1b5e20;padding:4px 8px;border-radius:4px;border:1px solid #a5d6a7">🛡️ Reserva Emerg. (Aba 1): <b id="a4ResEmergSync">R$ 0,00</b></span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+        <button class="btn" style="background:#0277bd" onclick="clonarMesAnteriorOrc()">📋 CLONAR MÊS ANTERIOR</button>
+        <button class="btn" style="background:#00897b" onclick="carregarMesPadraoNormal()">📅 MÊS NORMAL (24,6k)</button>
+        <button class="btn" style="background:#455a64" onclick="zerarRealizadoOrc()">🔄 ZERAR REAL.</button>
+        <button class="btn" style="background:#2e7d32;padding:7px 11px" onclick="enviarAporteParaCarteira()">➡️ ENVIAR APORTES</button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.25fr 1fr 0.9fr;gap:10px;margin:10px 15px">
+      <div class="card">
+        <div class="card-title"><span>💵 RECEITA MENSAL (PROJETADA VS. REAL)</span><span style="font-size:10px;color:#607d8b">* Dízimo descontado</span></div>
+        <table class="cls-table">
+          <thead><tr><th style="text-align:left;padding-left:6px">Descrição</th><th>Projetada R$</th><th>Real R$</th></tr></thead>
+          <tbody>
+            <tr><td style="text-align:left;padding-left:6px">Salário Líquido</td><td><input id="orcSalProj" type="number" step="100" style="width:88px" onchange="atualizarReceitaOrc()"></td><td><input id="orcSalReal" type="number" step="100" style="width:88px;background:#fffde7" onchange="atualizarReceitaOrc()"></td></tr>
+            <tr><td style="text-align:left;padding-left:6px">Outros (Família / 13º / Extras)</td><td><input id="orcOutProj" type="number" step="100" style="width:88px" onchange="atualizarReceitaOrc()"></td><td><input id="orcOutReal" type="number" step="100" style="width:88px;background:#fffde7" onchange="atualizarReceitaOrc()"></td></tr>
+            <tr><td style="text-align:left;padding-left:6px;color:#6a1b9a">(-) Dízimo do Senhor</td><td><input id="orcDizProj" type="number" step="10" style="width:88px" onchange="atualizarReceitaOrc()"></td><td><input id="orcDizReal" type="number" step="10" style="width:88px;background:#fffde7" onchange="atualizarReceitaOrc()"></td></tr>
+            <tr><td style="text-align:left;padding-left:6px">(+) Aportes / Resgates</td><td><input id="orcApRecProj" type="number" step="10" style="width:88px" onchange="atualizarReceitaOrc()"></td><td><input id="orcApRecReal" type="number" step="10" style="width:88px;background:#fffde7" onchange="atualizarReceitaOrc()"></td></tr>
+          </tbody>
+          <tfoot><tr style="background:#e8eef5;font-weight:bold;color:#1b365d"><td style="text-align:left;padding-left:6px">RECEITA TOTAL LÍQUIDA</td><td id="a4RecTotProj">R$ 0,00</td><td id="a4RecTotReal">R$ 0,00</td></tr></tfoot>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>⚖️ SALDOS & PENDÊNCIAS DO MÊS</span><span id="a4StatusOrc" style="font-size:10.5px"></span></div>
+        <table class="cls-table">
+          <tbody>
+            <tr><td style="text-align:left;padding-left:6px">SALDO PROJ. <small style="font-weight:normal;color:#666">(Rec. Proj - Desp. Proj)</small></td><td id="a4SaldoProj" style="font-size:13px">R$ 0,00</td></tr>
+            <tr><td style="text-align:left;padding-left:6px">SALDO REAL <small style="font-weight:normal;color:#666">(Rec. Real - Desp. Pagas)</small></td><td id="a4SaldoReal" style="font-size:13px;color:#2e7d32">R$ 0,00</td></tr>
+            <tr style="background:#fff8e1"><td style="text-align:left;padding-left:6px;color:#e65100">DIFERENÇA <small style="font-weight:normal">(Despesas ainda a pagar)</small></td><td id="a4DifAPagar" style="font-size:13px;color:#e65100">R$ 0,00</td></tr>
+            <tr><td style="text-align:left;padding-left:6px">DESPESA TOTAL PROJETADA</td><td id="a4DespTotProj">R$ 0,00</td></tr>
+            <tr><td style="text-align:left;padding-left:6px">DESPESA TOTAL PAGA (REAL)</td><td id="a4DespTotReal" style="color:#1565c0">R$ 0,00</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🏦 CONCILIAÇÃO DE CAIXA ATUAL</span><span style="font-size:10px;color:#607d8b">Disponível</span></div>
+        <table class="cls-table">
+          <tbody>
+            <tr><td style="text-align:left;padding-left:6px">Cartões</td><td><input id="cxCartoes" type="number" step="1" style="width:82px" onchange="atualizarCaixaOrc()"></td></tr>
+            <tr><td style="text-align:left;padding-left:6px">Carteira (Espécie)</td><td><input id="cxCarteira" type="number" step="1" style="width:82px" onchange="atualizarCaixaOrc()"></td></tr>
+            <tr><td style="text-align:left;padding-left:6px">BB + Caixa</td><td><input id="cxBanco" type="number" step="1" style="width:82px" onchange="atualizarCaixaOrc()"></td></tr>
+          </tbody>
+          <tfoot><tr style="background:#e8f5e9;font-weight:bold;color:#1b5e20"><td style="text-align:left;padding-left:6px">TOTAL DISPONÍVEL</td><td id="cxTotalDisp" style="font-size:13px">R$ 0,00</td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.15fr 1.15fr 0.85fr;gap:10px;margin:0 15px 15px;align-items:start">
+      <div id="colOrcEsquerda" style="display:flex;flex-direction:column;gap:10px"></div>
+      <div id="colOrcCentro" style="display:flex;flex-direction:column;gap:10px"></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="card">
+          <div class="card-title"><span>📊 ESTRUTURA DE GASTOS PLANEJADA</span><span>% Rec.</span></div>
+          <table class="cls-table"><thead><tr><th style="text-align:left;padding-left:5px">Grupo</th><th>Valor R$</th><th>%</th></tr></thead><tbody id="tbodyEstPlanejada"></tbody><tfoot id="tfootEstPlanejada"></tfoot></table>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>📈 ESTRUTURA DE GASTOS REAL</span><span>% Rec.</span></div>
+          <table class="cls-table"><thead><tr><th style="text-align:left;padding-left:5px">Grupo</th><th>Valor R$</th><th>%</th></tr></thead><tbody id="tbodyEstReal"></tbody><tfoot id="tfootEstReal"></tfoot></table>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>🍩 DISTRIBUIÇÃO DOS GASTOS</span><select id="selPizzaOrc" style="width:110px;font-size:11px;padding:2px" onchange="renderOrcamento()"><option value="REAL" selected>Realizado</option><option value="PROJ">Planejado</option></select></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 0">
+            <canvas id="grafPizzaOrc" width="270" height="270" style="width:265px;height:265px"></canvas>
+            <div id="legendaPizzaOrc" style="font-size:12px;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;width:100%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="aba5" class="tab-pane">  
+      <div class="bar" style="justify-content:space-between;margin:10px 15px 0;border-radius:6px;border:1px solid #cfd8dc">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12.5px">
+        <span>🇧🇷 <b>IBOVESPA AO VIVO:</b> <b id="a5IbovPts" style="color:#1b365d;font-size:14px">— pts</b></span>
+        <span>📊 <b>Hoje:</b> <b id="a5IbovDia" style="font-size:13px">—</b></span>
+        <span style="color:#546e7a;font-size:11.5px">(Acumulado 2026 vs. 161.125 pts: <b id="a5IbovAno">—</b>)</span>
+      </div>
+      <button class="btn" style="background:#0277bd;padding:6px 11px" onclick="atualizarCotacoes()">🔄 ATUALIZAR IBOVESPA</button>
+    </div>  
+    <div style="display:grid;grid-template-columns:1.15fr 1.35fr;gap:14px;margin:12px 15px;align-items:start">
+      <div class="card" style="border-left:5px solid #1b365d">
+        <div class="card-title">
+          <span>🏆 PDP — PORTFÓLIO VS. IBOVESPA (BENCHMARKING WARREN BUFFETT)</span>
+          <label style="font-size:11px;font-weight:normal">Taxa Livre Risco (Selic %): <input id="selicSharpeInp" type="number" step="0.25" value="11.25" style="width:55px;padding:2px" onchange="st.selicSharpe=+this.value;renderAba5();salvarLocal()"></label>
+        </div>
+        <div style="font-size:11px;color:#546e7a;margin-bottom:8px">
+          * O ano corrente (<b id="lblAnoBenchAtual">2026</b>) é sincronizado automaticamente com a rentabilidade TWR da Aba 3. Os demais anos são editáveis.
+        </div>
+        <table class="cls-table" style="border:2px solid #1b365d">
+          <thead>
+            <tr>
+              <th rowspan="2" style="background:#cfe2f3;color:#1b365d;width:90px">Ano</th>
+              <th colspan="2" style="background:#cfe2f3;color:#1b365d">Variação Percentual Anual</th>
+            </tr>
+            <tr>
+              <th style="background:#e3f2fd;color:#1b365d">Portfólio</th>
+              <th style="background:#e3f2fd;color:#1b365d">Ibovespa</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyBenchmark"></tbody>
+          <tfoot id="tfootBenchmark"></tfoot>
+        </table>
+      </div>
+
+      <div class="card" style="border-left:5px solid #2e7d32">
+        <div class="card-title">
+          <span>🎯 TRAJETÓRIA DE METAS ANUAIS DE DIVIDENDOS ATÉ A EXPULSÓRIA (2026–2038)</span>
+          <div style="display:flex;gap:5px">         
+            <button class="btn" style="background:#00897b;padding:3px 8px" title="Projeta 2027–2038 a partir do realizado de 2026 (R$ 24.004,56)" onclick="recalcularMetasPorCagr(false, 2026)">⚡ BASE 2026</button>
+            <button class="btn" style="background:#546e7a;padding:3px 8px" title="Projeta 2026–2038 a partir do realizado de 2025 (R$ 16.550,01)" onclick="recalcularMetasPorCagr(false, 2025)">📉 BASE 2025</button>
+              </div>
+        </div>
+        <div style="font-size:11px;color:#546e7a;margin-bottom:8px">
+          * Edite o <b>Alvo Anual R$</b> de cada ano livremente. O Gráfico 1 e os KPIs da Aba 1 leem automaticamente o alvo do ano vigente desta tabela!
+        </div>
+        <div style="overflow-x:auto">
+          <table class="main">
+            <thead>
+              <tr>
+                <th>Ano</th>
+                <th>Alvo Anual R$ (Editável)</th>
+                <th>Alvo Mensal R$</th>
+                   <th>Realizado / Previsto Anual</th>
+                   <th>Realizado Mensal R$</th>               
+                <th>Diferença R$</th>
+                <th>% Atingido</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyMetasExpulsoria"></tbody>
+            <tfoot id="tfootMetasExpulsoria"></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// =========================================================================
+// 1. CONTROLE DE ACESSO, TEMA E NAVEGAÇÃO ENTRE AS 5 ABAS
+// =========================================================================
+function toggleTema() {
+  const d = document.body.classList.toggle("dark");
+  localStorage.setItem("barsi_tema", d ? "dark" : "light");
+  document.querySelectorAll("#btnTema").forEach(b => b.textContent = d ? "☀️ CLARO" : "🌙 DARK");
+  if (typeof calcular === "function") calcular(false);
+}
+
+const HASH_SENHA_WEB = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
+async function verificarSenhaWeb() {
+  const val = document.getElementById("inpSenhaWeb").value;
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(val));
+  const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  if (hex === HASH_SENHA_WEB) {
+    document.getElementById("telaSenha").style.display = "none";
+    document.getElementById("msgErroSenha").textContent = "";
+    document.getElementById("inpSenhaWeb").value = "";
+    calcular(true);
+    atualizarCotacoes(true);
+  } else {
+    document.getElementById("msgErroSenha").textContent = "Senha incorreta!";
+    document.getElementById("inpSenhaWeb").select();
+  }
+}
+
+function bloquearTelaWeb() {
+  document.getElementById("telaSenha").style.display = "flex";
+  document.getElementById("inpSenhaWeb").focus();
+}
+
+function abrirAba(idAba, btn) {
+  document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(idAba).classList.add("active");
+  if (btn) btn.classList.add("active");
+  if (idAba === "aba2" && typeof calcular === "function") calcular(false);
+  if (idAba === "aba3" && typeof renderAba3 === "function") renderAba3();
+  if (idAba === "aba4" && typeof renderOrcamento === "function") renderOrcamento();
+  if (idAba === "aba5" && typeof renderAba5 === "function") renderAba5();
+}
+
+// =========================================================================
+// 2. TABELAS DE REFERÊNCIA E DADOS PADRÃO
+// =========================================================================
+const LISTA_TITULOS_RF = [
+  { symbol: "tesouro-selic-01032031", ticker: "LFT-2031", nome: "Selic 2031 (LFT)", preco: 20336.96, precoCompra: 20350.00, div: 0 },
+  { symbol: "tesouro-selic-01032029", ticker: "LFT-2029", nome: "Selic 2029 (LFT)", preco: 16250.00, precoCompra: 16265.00, div: 0 },
+  { symbol: "tesouro-ipca-15052035", ticker: "NTNB-P-2035", nome: "IPCA+ Princ. 2035", preco: 2350.00, precoCompra: 2360.00, div: 0 },
+  { symbol: "tesouro-ipca-com-juros-semestrais-15082060", ticker: "NTNB-2060", nome: "IPCA+ c/ Juros 2060", preco: 4150.00, precoCompra: 4175.00, div: 240.00 },
+  { symbol: "tesouro-prefixado-01012029", ticker: "LTN-2029", nome: "Prefixado 2029 (LTN)", preco: 680.00, precoCompra: 685.00, div: 0 },
+  { symbol: "tesouro-prefixado-com-juros-semestrais-01012037", ticker: "NTNF-2037", nome: "Pref. c/ Juros 2037", preco: 960.00, precoCompra: 968.00, div: 97.60 },
+  { symbol: "tesouro-renda-mais-aposentadoria-extra-15122045", ticker: "RENDA+-2045", nome: "RendA+ 2045", preco: 1450.00, precoCompra: 1460.00, div: 0 },
+  { symbol: "CDB_POS", ticker: "CDB-CDI", nome: "CDB / LCI / LCA Pós", preco: 1.00, precoCompra: 1.00, div: 0 }
+];
+
+const PROVENTOS_MENSAL_PADRAO = {
+  "2027": Array(12).fill(0),
+  "2026": [554.59, 514.54, 7158.01, 34.71, 1333.33, 646.67, 149.26, 1108.58, 9464.66, 47.73, 2363.79, 628.67],
+  "2025": [560.37, 851.73, 5968.32, 43.13, 726.28, 2011.88, 0, 2176.85, 528.63, 0.65, 772.08, 2910.09],
+  "2024": [0.88, 2206.64, 702.29, 0, 1195.46, 2459.29, 0.30, 3328.54, 855.30, 0, 346.06, 4055.54],
+  "2023": [178.04, 0, 1732.88, 0, 349.96, 1784.35, 0, 1771.56, 558.19, 0, 1881.41, 596.45],
+  "2022": [0, 0, 876.38, 0, 559.69, 205.30, 0, 812.96, 306.05, 0, 1009.18, 506.74],
+  "2021": [0, 0, 206.14, 0, 0, 309.65, 0, 0, 682.78, 0, 0, 1451.54],
+  "2020": [0, 0, 246.70, 0, 0, 87.26, 0, 0, 99.52, 0, 0, 49.02],
+  "2019": [0, 0, 60.39, 0, 0, 314.74, 0, 0, 312.04, 0, 0, 285.57]
+};
+
+const PROVENTOS_LISTA_PADRAO = [
+  { id: 1, ativo: "CPFE3", status: "A Receber", tipo: "Dividendos", dataCom: "2026-04-29", dataPag: "2026-12-10", qtd: 220, bruto: 42.77, liquido: 42.77 },
+  { id: 2, ativo: "PETR4", status: "A Receber", tipo: "Dividendos", dataCom: "2026-12-07", dataPag: "2026-12-23", qtd: 100, bruto: 121.04, liquido: 121.04 },
+  { id: 3, ativo: "CMIG3", status: "A Receber", tipo: "Dividendos", dataCom: "2026-04-30", dataPag: "2026-12-30", qtd: 1000, bruto: 118.18, liquido: 118.18 },
+  { id: 4, ativo: "CMIG3", status: "A Receber", tipo: "JSCP", dataCom: "2025-12-23", dataPag: "2026-12-30", qtd: 300, bruto: 35.52, liquido: 30.19 },
+  { id: 5, ativo: "CPFE3", status: "A Receber", tipo: "Dividendos", dataCom: "2026-04-29", dataPag: "2026-12-30", qtd: 220, bruto: 24.00, liquido: 24.00 },
+  { id: 6, ativo: "BBDC3", status: "A Receber", tipo: "JSCP", dataCom: "2026-12-01", dataPag: "2027-01-04", qtd: 1, bruto: 0.02, liquido: 0.01 },
+  { id: 7, ativo: "ITSA4", status: "A Receber", tipo: "JSCP", dataCom: "2026-11-30", dataPag: "2027-01-04", qtd: 240, bruto: 5.82, liquido: 4.80 },
+  { id: 8, ativo: "CXSE3", status: "A Receber", tipo: "Dividendos", dataCom: "2027-01-04", dataPag: "2027-01-13", qtd: 3031, bruto: 1091.16, liquido: 1091.16 },
+  { id: 9, ativo: "CMIG3", status: "A Receber", tipo: "JSCP", dataCom: "2026-03-24", dataPag: "2027-06-30", qtd: 1000, bruto: 115.00, liquido: 94.88 },
+  { id: 10, ativo: "CMIG4", status: "A Receber", tipo: "JSCP", dataCom: "2026-09-22", dataPag: "2027-06-30", qtd: 3000, bruto: 104.87, liquido: 86.52 },
+  { id: 11, ativo: "CMIG4", status: "A Receber", tipo: "JSCP", dataCom: "2026-06-23", dataPag: "2027-06-30", qtd: 2500, bruto: 275.51, liquido: 227.29 },
+  { id: 12, ativo: "CMIG3", status: "A Receber", tipo: "JSCP", dataCom: "2026-03-24", dataPag: "2027-12-30", qtd: 1000, bruto: 115.00, liquido: 94.88 },
+  { id: 13, ativo: "CMIG4", status: "A Receber", tipo: "JSCP", dataCom: "2026-09-22", dataPag: "2027-12-30", qtd: 3000, bruto: 104.87, liquido: 86.52 },
+  { id: 14, ativo: "CMIG4", status: "A Receber", tipo: "JSCP", dataCom: "2026-06-23", dataPag: "2027-12-30", qtd: 2500, bruto: 275.51, liquido: 227.29 }
+];
+const AGF_METAS_PADRAO = {
+  BBSE3: { meta: 6000, lpa: 4.50, renda2026: 17851.02, mdi: [0,0,1,0,0,0,0,1,0,0,0,0] },
+  CXSE3: { meta: 15000, lpa: 1.46, renda2026: 5369.16, mdi: [0,1,0,0,1,0,0,1,0,0,1,0] },
+  CMIG4: { meta: 5000, lpa: 4.06, renda2026: 498.41, mdi: [0,0,0,0,0,1,0,0,0,0,0,1] },
+  ALOS3: { meta: 5000, lpa: 2.67, renda2026: 1528.98, mdi: [1,1,1,1,1,1,1,1,1,1,1,1] },
+  CPFE3: { meta: 5000, lpa: 6.27, renda2026: 820.93, mdi: [0,0,0,1,0,1,1,1,1,1,1,0] },
+  PETR4: { meta: 5000, lpa: 6.01, renda2026: 5051.73, mdi: [0,1,1,0,1,1,0,1,1,0,1,1] },
+  ITSA4: { meta: 5000, lpa: 1.45, renda2026: 241.30, mdi: [1,0,1,0,0,1,0,0,1,0,0,1] },
+  BBDC3: { meta: 5000, lpa: 1.80, renda2026: 86.44, mdi: [1,1,1,1,1,1,1,1,1,1,1,1] }
+};
+
+const DIV_CENARIOS_BASE = {
+  BBSE3: { payout: 0.85, div5a: 3.15, divAtual: 4.10 },
+  CXSE3: { payout: 0.90, div5a: 1.12, divAtual: 1.40 },
+  CMIG4: { payout: 0.50, div5a: 0.95, divAtual: 0.36 },
+  ALOS3: { payout: 0.65, div5a: 1.65, divAtual: 3.36 },
+  CPFE3: { payout: 0.60, div5a: 3.25, divAtual: 3.70 },
+  PETR4: { payout: 0.45, div5a: 4.85, divAtual: 4.20 },
+  ITSA4: { payout: 0.55, div5a: 0.72, divAtual: 0.85 },
+  BBDC3: { payout: 0.50, div5a: 0.88, divAtual: 1.05 }
+};
+
+const TWR_PADRAO = {
+  "2026": [11.47, 1.16, -3.21, -2.56, -1.68, 5.97, 5.30, -2.54, 2.49, 3.20, -3.04, -5.05],
+  "2025": [10.37, -1.74, 5.73, -1.24, -13.08, -2.30, -6.59, 4.39, 3.03, -0.83, 4.34, -0.23],
+  "2024": [2.51, 4.49, -1.35, -3.22, -0.40, 0.80, 0.69, 8.73, -3.79, -2.42, -2.26, -0.61],
+  "2023": [15.93, -1.45, -1.02, 9.19, 5.04, 11.88, -1.61, -0.44, 1.69, 1.67, 12.70, 4.01],
+  "2022": [11.35, 7.81, 1.60, -4.27, 12.26, -8.15, 7.76, 17.63, -7.09, -3.17, -3.29, -0.68]
+};
+
+const BENCHMARK_PADRAO = [
+  { ano: 2019, port: 82.28, ibov: 31.58 },
+  { ano: 2020, port: -87.20, ibov: 2.92 },
+  { ano: 2021, port: 145.98, ibov: -11.92 },
+  { ano: 2022, port: 31.61, ibov: 4.69 },
+  { ano: 2023, port: 69.75, ibov: 22.28 },
+  { ano: 2024, port: 2.32, ibov: -10.36 },
+  { ano: 2025, port: -10.03, ibov: 33.95 },
+  { ano: 2026, port: 10.47, ibov: 3.58 },
+  { ano: 2027, port: null, ibov: null },
+  { ano: 2028, port: null, ibov: null },
+  { ano: 2029, port: null, ibov: null },
+  { ano: 2030, port: null, ibov: null }
+];
+
+
+const METAS_EXPULSORIAS_PADRAO = {
+  "2026": 20853.01,
+  "2027": 30245.75,
+  "2028": 38109.65,
+  "2029": 48018.15,
+  "2030": 60502.87,
+  "2031": 76233.62,
+  "2032": 96054.36,
+  "2033": 121028.50,
+  "2034": 152495.91,
+  "2035": 192144.84,
+  "2036": 242102.50,
+  "2037": 290523.00,
+  "2038": 348627.60
+};
+
+const PM_ADVFN_MAP = { BBSE3:37.3569, CXSE3:16.4524, CMIG4:11.0628, ALOS3:26.8150, CPFE3:43.5049, PETR4:42.2194, ITSA4:12.6600, BBDC3:13.3100 };
+const BESST_MAP = { BBSE3:"S", CXSE3:"S", CMIG4:"E", ALOS3:"N", CPFE3:"E", PETR4:"N", ITSA4:"B", BBDC3:"B", TAEE11:"E", TRPL4:"E", ISAE4:"E", EGIE3:"E", BBAS3:"B", ITUB4:"B", SANB11:"B", SAPR11:"S", CSMG3:"S", SBSP3:"S", VIVT3:"T", TIMS3:"T" };
+
+const PADRAO = {
+  ano: 2026, pago: 23668.38, prov: 336.18, real: 20, inf: 5, yteto: 6, patMeta: 1000000, despesaMensal: 12000, selicSharpe: 11.25,
+  reserva: { meta: 100000, contarPat: false, itens: [{ symbol: "tesouro-selic-01032031", qtd: 0.73, pu: 20336.96 }] },
+  reservaValor: { contarPat: false, itens: [{ symbol: "SCHWAB_USD", qtd: 0, pu: 5.80 }] },
+  classes: { Acoes: 70, RF: 30 },
+  histPat: [["2019",15000,0],["2020",22000,0],["2021",45000,0],["2022",78000,0],["2023",135000,0],["2024",210000,0],["2025",265000,0]],
+  hist: [["2019",973.02],["2020",482.72],["2021",2657.38],["2022",4276.29],["2023",8852.83],["2024",15150.31],["2025",16550.01]],
+  proventosMensal: PROVENTOS_MENSAL_PADRAO, proventosLista: PROVENTOS_LISTA_PADRAO,
+  agfMetas: AGF_METAS_PADRAO, rentabilidadeTWR: TWR_PADRAO,
+  benchmarking: BENCHMARK_PADRAO, metasExpulsoria: METAS_EXPULSORIAS_PADRAO,
+  ativos: [
+    {classe:"Acoes",ticker:"BBSE3",besst:"S",qtd:4870,pm:37.3569,preco:35.46,varDia:-0.14,varDiaPct:-0.39,div:4.10,teto:55.94,alvo:18,mov:0},
+    {classe:"Acoes",ticker:"CXSE3",besst:"S",qtd:3031,pm:16.4524,preco:18.84,varDia:0.08,varDiaPct:0.43,div:1.40,teto:19.04,alvo:12,mov:0},
+    {classe:"Acoes",ticker:"CMIG4",besst:"E",qtd:3000,pm:11.0628,preco:11.29,varDia:0.11,varDiaPct:0.98,div:0.36,teto:25.69,alvo:0,mov:0},
+    {classe:"Acoes",ticker:"ALOS3",besst:"N",qtd:1030,pm:26.8150,preco:27.50,varDia:1.65,varDiaPct:6.38,div:3.36,teto:24.09,alvo:18,mov:0},
+    {classe:"Acoes",ticker:"CPFE3",besst:"E",qtd:100,pm:43.5049,preco:43.03,varDia:-0.02,varDiaPct:-0.04,div:3.70,teto:55.80,alvo:18,mov:0},
+    {classe:"Acoes",ticker:"PETR4",besst:"N",qtd:100,pm:42.2194,preco:42.18,varDia:0.40,varDiaPct:0.96,div:4.20,teto:139.79,alvo:14,mov:0},
+    {classe:"Acoes",ticker:"ITSA4",besst:"B",qtd:240,pm:12.6600,preco:13.11,varDia:-0.28,varDiaPct:-2.09,div:0.85,teto:13.92,alvo:10,mov:0},
+    {classe:"Acoes",ticker:"BBDC3",besst:"B",qtd:1,pm:13.3100,preco:12.84,varDia:-0.19,varDiaPct:-1.47,div:1.05,teto:18.66,alvo:10,mov:0},
+    {classe:"RF",ticker:"LFT-2031",nome:"Selic 2031 (LFT)",symbol:"tesouro-selic-01032031",qtd:0,preco:20336.96,precoCompra:20350.00,div:0,teto:20350.00,alvo:100,mov:0}
+  ]
+};
+
+let st = JSON.parse(localStorage.getItem("edison_wealth_v7")) || JSON.parse(localStorage.getItem("barsi_web_v2")) || JSON.parse(JSON.stringify(PADRAO));
+if (!st.reserva || !st.reserva.itens) st.reserva = JSON.parse(JSON.stringify(PADRAO.reserva));
+if (!st.reservaValor || !st.reservaValor.itens) st.reservaValor = JSON.parse(JSON.stringify(PADRAO.reservaValor));
+if (!st.classes) st.classes = { Acoes: 70, RF: 30 };
+if (!st.histPat) st.histPat = JSON.parse(JSON.stringify(PADRAO.histPat));
+if (!st.patMeta) st.patMeta = 1000000;
+if (!st.despesaMensal) st.despesaMensal = 12000;
+if (typeof st.selicSharpe !== "number") st.selicSharpe = 11.25;
+if (!st.proventosMensal) st.proventosMensal = JSON.parse(JSON.stringify(PROVENTOS_MENSAL_PADRAO));
+if (!st.proventosLista) st.proventosLista = JSON.parse(JSON.stringify(PROVENTOS_LISTA_PADRAO));
+if (!st.agfMetas) st.agfMetas = JSON.parse(JSON.stringify(AGF_METAS_PADRAO));
+if (!st.rentabilidadeTWR) st.rentabilidadeTWR = JSON.parse(JSON.stringify(TWR_PADRAO));
+if (!st.benchmarking) st.benchmarking = JSON.parse(JSON.stringify(BENCHMARK_PADRAO));
+if (!st.metasExpulsoria) st.metasExpulsoria = JSON.parse(JSON.stringify(METAS_EXPULSORIAS_PADRAO));
+
+st.ativos.forEach(a => {
+  if (!a.classe) a.classe = "Acoes";
+  if (a.classe !== "RF") {
+    if (!a.pm || a.pm <= 0) a.pm = PM_ADVFN_MAP[a.ticker] || a.preco || 0;
+    if (!a.besst) a.besst = BESST_MAP[a.ticker] || "N";
+    if (typeof a.varDia !== "number") a.varDia = 0;
+    if (typeof a.varDiaPct !== "number") a.varDiaPct = a.preco > 0 ? (a.varDia / a.preco) * 100 : 0;
+  } else {
+    if (!a.symbol && a.ticker === "LFT-2031") a.symbol = "tesouro-selic-01032031";
+  }
+});
+
+const fmt = v => (+v || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const fmtPct = v => (v >= 0 ? "+" : "") + (+v || 0).toFixed(2).replace(".", ",") + "%";
+
+function salvarLocal() {
+  st.real = +document.getElementById("real").value;
+  st.inf = +document.getElementById("inf").value;
+  st.pago = +document.getElementById("pago").value;
+  st.prov = +document.getElementById("prov").value;
+  st.yteto = +document.getElementById("yteto").value;
+  st.reserva.meta = +document.getElementById("resMeta").value || 0;
+  st.patMeta = +document.getElementById("patMetaInput").value || 1000000;
+  st.classes.Acoes = +document.getElementById("alvoAcoes").value || 0;
+  st.classes.RF = +document.getElementById("alvoRF").value || 0;
+  localStorage.setItem("edison_wealth_v7", JSON.stringify(st));
+}
+const salvarEstado = salvarLocal;
+
+function resetarCacheSeguro() {
+  if (!confirm("Isso vai limpar o cache salvo no navegador e restaurar os valores padrão da Versão 7. Continuar?")) return;
+  localStorage.removeItem("edison_wealth_v7");
+  localStorage.removeItem("barsi_web_v2");
+  location.reload();
+}
+// =========================================================================
+// 3. RESERVAS (EMERGÊNCIA & VALOR) E TABELAS DA CARTEIRA (ABA 1)
+// =========================================================================
+function toggleIncluirPat(tipo, val) {
+  if (tipo === "RE") {
+    st.reserva.contarPat = val;
+    document.getElementById("resContarPat").checked = val;
+    document.getElementById("chkIncRE").checked = val;
+  } else {
+    st.reservaValor.contarPat = val;
+    document.getElementById("rvContarPat").checked = val;
+    document.getElementById("chkIncRV").checked = val;
+  }
+  calcular(false);
+}
+
+function mudarItemReserva(idx, val) {
+  st.reserva.itens[idx].symbol = val;
+  if (["CAIXA_CDB","POUPANCA","POUP_CEF","POUP_BB","WISE_BRL"].includes(val)) {
+    st.reserva.itens[idx].pu = 1.00;
+    renderReserva();
+    calcular(false);
+  } else {
+    renderReserva();
+    atualizarCotacoes(true);
+  }
+}
+
+function renderReserva() {
+  const box = document.getElementById("resLista");
+  box.innerHTML = "";
+  const opts = [
+    ["tesouro-selic-01032031","Selic 2031 (LFT)"],["POUP_CEF","Poupança Caixa (CEF)"],
+    ["POUP_BB","Poupança Banco do Brasil"],["WISE_BRL","Conta Wise (Real - BRL)"],
+    ["WISE_USD","Conta Wise (Dólar - USD)"],["CAIXA_CDB","CDB Liquidez Diária"],
+    ["tesouro-selic-01032029","Selic 2029 (LFT)"],["tesouro-ipca-com-juros-semestrais-15082060","IPCA+ 2060 (NTN-B)"],
+    ["tesouro-prefixado-com-juros-semestrais-01012037","Pref. 2037 (NTN-F)"]
+  ];
+  st.reserva.itens.forEach((it, idx) => {
+    const selHtml = opts.map(([val, lbl]) => `<option value="${val}" ${it.symbol===val?"selected":""}>${lbl}</option>`).join("");
+    box.innerHTML += `<div style="display:flex;gap:4px;align-items:center;font-size:11px"><select style="width:142px;font-size:11px;padding:2px" onchange="mudarItemReserva(${idx},this.value)">${selHtml}</select><input type="number" step="0.01" value="${it.qtd}" style="width:60px;padding:2px" onchange="st.reserva.itens[${idx}].qtd=+this.value;renderReserva();calcular(false)"><input type="number" step="0.01" value="${(+it.pu).toFixed(2)}" style="width:70px;padding:2px" onchange="st.reserva.itens[${idx}].pu=+this.value;renderReserva();calcular(false)"><span style="min-width:72px;text-align:right;font-weight:bold;color:#1b5e20">${fmt((it.qtd||0)*(it.pu||0))}</span>${st.reserva.itens.length>1?`<button class="btn" style="background:#c62828;padding:2px 5px;font-size:10px" onclick="st.reserva.itens.splice(${idx},1);renderReserva();calcular(false)">✕</button>`:""}</div>`;
+  });
+}
+function addItemReserva() { st.reserva.itens.push({ symbol: "POUP_CEF", qtd: 1000, pu: 1.00 }); renderReserva(); calcular(false); }
+
+function mudarItemRV(idx, val) {
+  st.reservaValor.itens[idx].symbol = val;
+  renderRV();
+  if (val.endsWith("_USD")) atualizarCotacoes(true); else calcular(false);
+}
+
+function renderRV() {
+  const box = document.getElementById("rvLista");
+  box.innerHTML = "";
+  const opts = [["SCHWAB_USD","Charles Schwab (USD)"],["WISE_USD","Conta Wise (USD)"],["OURO_GR","Ouro / Reserva (R$)"],["EXT_USD","Outra Conta Exterior (USD)"]];
+  st.reservaValor.itens.forEach((it, idx) => {
+    const selHtml = opts.map(([val, lbl]) => `<option value="${val}" ${it.symbol===val?"selected":""}>${lbl}</option>`).join("");
+    box.innerHTML += `<div style="display:flex;gap:4px;align-items:center;font-size:11px"><select style="width:138px;font-size:11px;padding:2px" onchange="mudarItemRV(${idx},this.value)">${selHtml}</select><input type="number" step="0.01" value="${it.qtd}" style="width:62px;padding:2px" onchange="st.reservaValor.itens[${idx}].qtd=+this.value;renderRV();calcular(false)"><input type="number" step="0.01" value="${(+it.pu).toFixed(2)}" style="width:58px;padding:2px" onchange="st.reservaValor.itens[${idx}].pu=+this.value;renderRV();calcular(false)"><span style="min-width:72px;text-align:right;font-weight:bold;color:#e65100">${fmt((it.qtd||0)*(it.pu||0))}</span>${st.reservaValor.itens.length>1?`<button class="btn" style="background:#c62828;padding:2px 5px;font-size:10px" onclick="st.reservaValor.itens.splice(${idx},1);renderRV();calcular(false)">✕</button>`:""}</div>`;
+  });
+}
+function addItemRV() { st.reservaValor.itens.push({ symbol: "SCHWAB_USD", qtd: 0, pu: (st.reservaValor.itens[0]&&st.reservaValor.itens[0].pu)||5.80 }); renderRV(); calcular(false); }
+
+function ajustarAlvoClasse(cls, val) {
+  val = Math.max(0, Math.min(100, val));
+  st.classes[cls] = val;
+  const outra = cls === "Acoes" ? "RF" : "Acoes";
+  st.classes[outra] = +(100 - val).toFixed(1);
+  document.getElementById("alvoAcoes").value = st.classes.Acoes;
+  document.getElementById("alvoRF").value = st.classes.RF;
+  calcular(true);
+}
+
+function aplicarCenarioCagr() {
+  const sel = document.getElementById("cenarioCagr");
+  if (!sel) return;
+  const mapa = {
+    AGRESSIVO: { real: 20.0, inf: 5.0, nome: "Agressivo (20% real + 5% inf.)" },
+    EQUILIBRADO: { real: 15.0, inf: 5.0, nome: "Equilibrado (15% real + 5% inf.)" },
+    CONSERVADOR: { real: 10.0, inf: 5.0, nome: "Conservador (10% real + 5% inf.)" }
+  };
+  const cfg = mapa[sel.value];
+  if (cfg) {
+    document.getElementById("real").value = cfg.real.toFixed(1);
+    document.getElementById("inf").value = cfg.inf.toFixed(1);
+  }
+  st.cenarioCagr = sel.value;
+  calcular(false);
+
+  if (cfg && confirm(`Cenário ${cfg.nome} aplicado!\n\nDeseja atualizar também toda a tabela de metas (2027–2038) na Aba 5 tomando como base o realizado de 2026?`)) {
+    recalcularMetasPorCagr(true);
+  }
+}
+
+function aplicarCenarioRenda(recalc = true) {
+  const sel = document.getElementById("cenarioRenda");
+  if (!sel) return;
+  const modo = sel.value;
+  st.cenarioRenda = modo;
+  const yt = Math.max(0.1, (+document.getElementById("yteto").value || 6) / 100);
+  st.ativos.forEach(a => {
+    if (a.classe === "RF") return;
+    const base = DIV_CENARIOS_BASE[a.ticker] || { payout: 0.60, div5a: a.div, divAtual: a.div };
+    const cfgAgf = (st.agfMetas && st.agfMetas[a.ticker]) || {};
+    if (typeof a.divManual !== "number") a.divManual = base.divAtual || a.div;
+    if (modo === "REALISTA") {
+      const lpa = +cfgAgf.lpa || 0;
+      a.div = lpa > 0 ? +(lpa * base.payout).toFixed(2) : a.divManual;
+    } else if (modo === "PESSIMISTA") {
+      a.div = +(base.div5a || a.divManual).toFixed(2);
+    } else {
+      a.div = +(a.divManual || base.divAtual || a.div).toFixed(2);
+    }
+    a.teto = +(a.div / yt).toFixed(2);
+  });
+  renderTabela();
+  calcular(recalc);
+}
+
+function renderTabela() {
+  const tbAc = document.getElementById("tbodyAcoes"); tbAc.innerHTML = "";
+  const tbRF = document.getElementById("tbodyRF"); tbRF.innerHTML = "";
+  const cores = {BBSE3:"#0038a8",CXSE3:"#005ca9",CMIG4:"#008751",ALOS3:"#ff6f00",CPFE3:"#1b5e20",PETR4:"#008542",ITSA4:"#ec7000",BBDC3:"#cc092f"};
+  const besstLabel = { B:"Bancos", E:"Energia", S:"Seguros", T:"Telecom", N:"Outros" };
+  st.ativos.forEach((a, idx) => {
+    if (a.classe !== "RF") {
+      const bg = cores[a.ticker] || "#37474f";
+      const badge = `<span style="display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:${bg};color:#fff;font-size:9px;font-weight:bold;margin-right:6px;vertical-align:middle">${a.ticker.slice(0,2)}</span>`;
+      const img = a.logo ? `<img src="${a.logo}" onerror="this.style.display='none'" style="width:20px;height:20px;vertical-align:middle;border-radius:50%;margin-right:6px;background:#fff">` : badge;
+      const bKey = (a.besst || "N").toUpperCase();
+      const bCls = ["B","E","S","T"].includes(bKey) ? `besst-${bKey}` : "besst-N";
+      const tagBesst = `<span class="tag-besst ${bCls}" title="Setor BESST: ${besstLabel[bKey] || 'Outros'}">${bKey === "N" ? "—" : bKey}</span>`;
+      tbAc.innerHTML += `<tr>
+        <td style="text-align:left;padding-left:10px;white-space:nowrap">${img}<b>${a.ticker}</b>${tagBesst} <button class="btn" style="background:#c62828;padding:1px 5px;font-size:9px;margin-left:4px;opacity:0.8" onclick="if(confirm('Remover ${a.ticker}?')){st.ativos.splice(${idx},1);renderTabela();calcular(false)}">✕</button></td>
+        <td><input type="number" step="1" value="${a.qtd}" onchange="st.ativos[${idx}].qtd=+this.value;calcular(false)"></td>
+        <td><input type="number" step="0.0001" value="${(a.pm||a.preco).toFixed(4)}" style="width:70px" onchange="st.ativos[${idx}].pm=+this.value;calcular(false)"></td>
+        <td><input type="number" step="0.01" value="${a.preco.toFixed(2)}" onchange="st.ativos[${idx}].preco=+this.value;calcular(false)"></td>
+        <td><input type="number" step="0.01" value="${a.div.toFixed(2)}" onchange="st.ativos[${idx}].div=+this.value;st.ativos[${idx}].divManual=+this.value;calcular(false)"></td>
+        <td id="yoc_${idx}" style="font-weight:bold">0,00%</td>
+        <td><input id="tt_${idx}" type="number" step="0.01" value="${a.teto.toFixed(2)}" onchange="st.ativos[${idx}].teto=+this.value;calcular(false)"></td>
+        <td id="mseg_${idx}" style="font-weight:bold">0,0%</td>
+        <td><input type="number" step="0.5" value="${a.alvo.toFixed(1)}" onchange="st.ativos[${idx}].alvo=+this.value;calcular(false)"></td>
+        <td id="va_${idx}"></td>
+        <td id="ltot_${idx}" style="font-weight:bold">R$ 0,00</td>
+        <td id="lhoje_${idx}" style="font-weight:bold">R$ 0,00</td>
+        <td id="pa_${idx}"></td>
+        <td id="pr_${idx}"></td>
+        <td><input id="mv_${idx}" style="background:#fffde7" type="number" step="1" value="${a.mov||0}" onchange="st.ativos[${idx}].mov=+this.value;calcular(false)"></td>
+        <td id="vo_${idx}"></td>
+        <td id="rd_${idx}" style="color:#4a148c;font-weight:bold"></td>
+      </tr>`;
+    } else {
+      const badge = `<span style="display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:#2e7d32;color:#fff;font-size:9px;font-weight:bold;margin-right:6px;vertical-align:middle">TD</span>`;
+      const selTit = `<select style="width:170px;font-size:11px;padding:2px" onchange="trocarTituloRF(${idx},this.value)">${LISTA_TITULOS_RF.map(t=>`<option value="${t.symbol}" ${a.symbol===t.symbol?"selected":""}>${t.nome}</option>`).join("")}</select>`;
+      tbRF.innerHTML += `<tr><td style="text-align:left;padding-left:10px;white-space:nowrap">${badge}${selTit} <button class="btn" style="background:#c62828;padding:2px 5px;font-size:10px;margin-left:4px" onclick="st.ativos.splice(${idx},1);renderTabela();calcular(false)">✕</button></td><td><input type="number" step="0.01" value="${a.qtd.toFixed(2)}" onchange="st.ativos[${idx}].qtd=+this.value;calcular(false)"></td><td><input type="number" step="0.01" value="${a.preco.toFixed(2)}" onchange="st.ativos[${idx}].preco=+this.value;calcular(false)"></td><td><input id="tt_${idx}" type="number" step="0.01" value="${(a.precoCompra||a.preco).toFixed(2)}" onchange="st.ativos[${idx}].precoCompra=+this.value;calcular(false)"></td><td><input type="number" step="0.01" value="${a.div.toFixed(2)}" onchange="st.ativos[${idx}].div=+this.value;calcular(false)"></td><td><input type="number" step="0.5" value="${a.alvo.toFixed(1)}" onchange="st.ativos[${idx}].alvo=+this.value;calcular(false)"></td><td id="va_${idx}"></td><td id="pa_${idx}"></td><td id="pr_${idx}"></td><td><input id="mv_${idx}" style="background:#fffde7" type="number" step="0.01" value="${a.mov||0}" onchange="st.ativos[${idx}].mov=+this.value;calcular(false)"></td><td id="vo_${idx}"></td><td id="rd_${idx}" style="color:#4a148c;font-weight:bold"></td></tr>`;
+    }
+  });
+}
+
+// =========================================================================
+// 4. MOTOR DE CÁLCULO, MARGEM DE SEGURANÇA, RADAR E APORTE SUGERIDO
+// =========================================================================
+function obterAlvoAnoVigente(anoRef) {
+  const k = String(anoRef);
+  if (st.metasExpulsoria && typeof st.metasExpulsoria[k] === "number" && st.metasExpulsoria[k] > 0) {
+    return st.metasExpulsoria[k];
+  }
+  const real = (+document.getElementById("real").value || 20) / 100;
+  const inf = (+document.getElementById("inf").value || 5) / 100;
+  const nom = (1 + real) * (1 + inf) - 1;
+  const baseAnt = st.hist[st.hist.length - 1][1];
+  return +(baseAnt * Math.pow(1 + nom, Math.max(1, anoRef - 2025))).toFixed(2);
+}
+
+function calcular(sugerir) {
+  const ap = +document.getElementById("aporte").value || 0;
+  const real = (+document.getElementById("real").value || 0)/100, inf = (+document.getElementById("inf").value || 0)/100;
+  const pago = +document.getElementById("pago").value || 0, prov = +document.getElementById("prov").value || 0;
+  const yt = Math.max(0.1, +document.getElementById("yteto").value || 6), trava = document.getElementById("trava").checked;
+  const nom = (1+real)*(1+inf)-1;
+  const alvoAno = obterAlvoAnoVigente(st.ano);
+  const alvo2038 = obterAlvoAnoVigente(2038);
+
+  const rAt = (st.reserva.itens || []).reduce((s, it) => s + (it.qtd || 0) * (it.pu || 0), 0);
+  const rMt = Math.max(1, +document.getElementById("resMeta").value || 1);
+  const rPct = (rAt / rMt) * 100, difRes = rAt - rMt;
+  document.getElementById("resSaldoBox").textContent = fmt(rAt);
+  document.getElementById("resBar").style.width = Math.min(100, rPct) + "%";
+  document.getElementById("resBar").style.background = rPct >= 100 ? "#2e7d32" : "#f57c00";
+  document.getElementById("resTxt").textContent = `${rPct.toFixed(1)}% da Meta (${fmt(rAt)} / ${fmt(rMt)})`;
+  document.getElementById("resStatus").textContent = difRes >= 0 ? `✅ Completa (+${fmt(difRes)})` : `⚠️ Faltam ${fmt(Math.abs(difRes))}`;
+  document.getElementById("resStatus").style.color = difRes >= 0 ? "#2e7d32" : "#ef6c00";
+
+  const rvAt = (st.reservaValor.itens || []).reduce((s, it) => s + (it.qtd || 0) * (it.pu || 0), 0);
+  const rvUsd = (st.reservaValor.itens || []).reduce((s, it) => s + (it.symbol && it.symbol.endsWith("_USD") ? (it.qtd || 0) : 0), 0);
+  document.getElementById("rvSaldoBox").textContent = fmt(rvAt);
+  document.getElementById("rvUsdBox").textContent = "US$ " + rvUsd.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
+
+  const ativosRF = st.ativos.filter(a => a.classe === "RF");
+  if (ativosRF.length === 1 && (!ativosRF[0].alvo || ativosRF[0].alvo <= 0)) ativosRF[0].alvo = 100;
+
+  let patAcoes = 0, patRF = 0, rendaTot = 0, cxVendas = 0, somaAlvoAcoes = 0, somaAlvoRF = 0;
+  st.ativos.forEach(a => {
+    const isRF = a.classe === "RF";
+    if (sugerir && (a.mov || 0) >= 0) a.mov = 0;
+    if ((a.mov || 0) < 0) { a.mov = Math.max(-a.qtd, a.mov); cxVendas += Math.abs(a.mov) * a.preco; }
+    const valAt = a.qtd * a.preco;
+    if (isRF) { patRF += valAt; somaAlvoRF += (+a.alvo || 0); } else { patAcoes += valAt; somaAlvoAcoes += (+a.alvo || 0); }
+    rendaTot += a.qtd * a.div;
+  });
+
+  const pat = patAcoes + patRF, orcam = ap + cxVendas, patPos = pat + ap;
+  const alvoAcPct = +document.getElementById("alvoAcoes").value || 0, alvoRFPct = +document.getElementById("alvoRF").value || 0;
+  const somaCls = alvoAcPct + alvoRFPct, avCls = document.getElementById("clsSomaAviso");
+  avCls.textContent = Math.abs(somaCls - 100) > 0.1 ? `⚠️ Soma: ${somaCls.toFixed(1)}%` : "✅ Total: 100%";
+  avCls.style.color = Math.abs(somaCls - 100) > 0.1 ? "#c62828" : "#2e7d32";
+
+  const pctAcAtual = pat > 0 ? (patAcoes / pat * 100) : 0, pctRFAtual = pat > 0 ? (patRF / pat * 100) : 0;
+  const objAcVal = patPos * (alvoAcPct / 100), objRFVal = patPos * (alvoRFPct / 100);
+  const defAc = Math.max(0, objAcVal - patAcoes), defRF = Math.max(0, objRFVal - patRF);
+
+  document.getElementById("pctAcoes").textContent = pctAcAtual.toFixed(1) + "%"; document.getElementById("valAcoes").textContent = fmt(patAcoes);
+  document.getElementById("objAcoes").textContent = fmt(objAcVal); document.getElementById("difAcoes").textContent = fmt(patAcoes - objAcVal);
+  document.getElementById("stAcoes").textContent = defAc > 0 ? "⬅️ Para trás" : "✔️ OK"; document.getElementById("stAcoes").style.color = defAc > 0 ? "#ef6c00" : "#2e7d32";
+
+  document.getElementById("pctRF").textContent = pctRFAtual.toFixed(1) + "%"; document.getElementById("valRF").textContent = fmt(patRF);
+  document.getElementById("objRF").textContent = fmt(objRFVal); document.getElementById("difRF").textContent = fmt(patRF - objRFVal);
+  document.getElementById("stRF").textContent = defRF > 0 ? "⬅️ Para trás" : "✔️ OK"; document.getElementById("stRF").style.color = defRF > 0 ? "#ef6c00" : "#2e7d32";
+
+  st.ativos.forEach(a => {
+    const isRF = a.classe === "RF", patClasse = isRF ? patRF : patAcoes, objClassePos = isRF ? objRFVal : objAcVal, valAt = a.qtd * a.preco;
+    a.pct = patClasse > 0 ? (valAt / patClasse * 100) : 0;
+    a.def = Math.max(0, (objClassePos * ((+a.alvo || 0) / 100)) - (valAt + (a.mov < 0 ? a.mov * a.preco : 0)));
+    a.tetoEf = isRF ? (a.precoCompra || a.preco) : (a.teto * (6.0 / yt));
+    a.margemSeg = (!isRF && a.tetoEf > 0) ? (((a.tetoEf - a.preco) / a.tetoEf) * 100) : 0;
+  });
+
+  const travaRE = document.getElementById("travaRE") ? document.getElementById("travaRE").checked : true;
+  const bloquearPorRE = travaRE && difRes < -0.01;
+ 
+  let aporteParaRE = (bloquearPorRE && orcam > 0) ? Math.min(orcam, Math.abs(difRes)) : 0;
+  if (sugerir && orcam > 0) {
+  
+    if (bloquearPorRE) {
+      aporteParaRE = Math.min(orcam, Math.abs(difRes));
+      const sobraPosRE = +(orcam - aporteParaRE).toFixed(2);
+      if (sobraPosRE > 0.01) {
+        // Se o aporte completar a Reserva e ainda sobrar troco, distribui a sobra nos ativos
+        const maxAt = +document.getElementById("qtdAtivos").value || 4;
+        const ordenarGap = (x, y) => (x.pct / Math.max(0.1, x.alvo)) - (y.pct / Math.max(0.1, y.alvo));
+        const sel = st.ativos.filter(a => a.def > 0 && (a.mov || 0) >= 0 && (a.classe === "RF" || !trava || a.preco <= a.tetoEf)).sort(ordenarGap).slice(0, maxAt);
+        const sDef = sel.reduce((s, a) => s + a.def, 0);
+        let cx = sobraPosRE;
+        if (sDef > 0) {
+          sel.forEach(a => {
+            const precoOp = a.classe === "RF" ? (a.precoCompra || a.preco) : a.preco, fatia = sobraPosRE * (a.def / sDef);
+            a.mov = a.classe === "RF" ? (precoOp > 0 ? +(Math.floor((fatia / precoOp) * 100) / 100).toFixed(2) : 0) : (precoOp > 0 ? Math.floor(fatia / precoOp) : 0);
+            cx -= a.mov * precoOp;
+          });
+        }
+      }
+    } else {
+      const maxAt = +document.getElementById("qtdAtivos").value || 4;
+      const gapAc = alvoAcPct > 0 ? (pctAcAtual / alvoAcPct) : 999, gapRF = alvoRFPct > 0 ? (pctRFAtual / alvoRFPct) : 999;
+      const classeAlvo = (defRF > 0 && (gapRF <= gapAc || defAc <= 0)) ? "RF" : "Acoes";
+      const ordenarGap = (x, y) => (x.pct / Math.max(0.1, x.alvo)) - (y.pct / Math.max(0.1, y.alvo));
+      let prio = st.ativos.filter(a => a.classe === classeAlvo && a.def > 0 && (a.mov || 0) >= 0 && (a.classe === "RF" || !trava || a.preco <= a.tetoEf)).sort(ordenarGap);
+      let sec = st.ativos.filter(a => a.classe !== classeAlvo && a.def > 0 && (a.mov || 0) >= 0 && (a.classe === "RF" || !trava || a.preco <= a.tetoEf)).sort(ordenarGap);
+      const sel = [...prio, ...sec].slice(0, maxAt);
+      const sDef = sel.reduce((s,a) => s + a.def, 0); let cx = orcam;
+      if (sDef > 0) {
+        sel.forEach(a => {
+          const precoOp = a.classe === "RF" ? (a.precoCompra || a.preco) : a.preco, fatia = orcam * (a.def / sDef);
+          a.mov = a.classe === "RF" ? (precoOp > 0 ? +(Math.floor((fatia / precoOp) * 100) / 100).toFixed(2) : 0) : (precoOp > 0 ? Math.floor(fatia / precoOp) : 0);
+          cx -= a.mov * precoOp;
+        });
+        sel.sort((a,b) => (b.def - b.mov * b.preco) - (a.def - a.mov * a.preco));
+        let ok = true;
+        while (ok && cx > 0.01) {
+          ok = false;
+          sel.forEach(a => {
+            const precoOp = a.classe === "RF" ? (a.precoCompra || a.preco) : a.preco, passo = a.classe === "RF" ? 0.01 : 1, custoPasso = precoOp * passo;
+            if (precoOp > 0 && cx >= custoPasso) { a.mov = +(a.mov + passo).toFixed(2); cx -= custoPasso; ok = true; }
+          });
+        }
+      }
+    }
+  }
+  
+  let totC=0, rExtra=0, totMovAc=0, totMovRF=0, totOperAc=0, totOperRF=0, rendaAc=0, rendaRF=0, qtdAc=0, qtdRF=0;
+  let custoTotAc=0, lucroTotAc=0, lucroHojeAc=0, patAnteriorAc=0;
+  st.ativos.forEach((a, i) => {
+    const isRF = a.classe === "RF", precoOp = (a.mov || 0) > 0 && isRF ? (a.precoCompra || a.preco) : a.preco, vOp = (a.mov || 0) * precoOp;
+    if ((a.mov || 0) > 0) { totC += vOp; rExtra += a.mov * a.div; }
+    if (isRF) { totMovRF += (a.mov || 0); totOperRF += vOp; rendaRF += a.qtd * a.div; qtdRF += a.qtd; }
+    else {
+      totMovAc += (a.mov || 0); totOperAc += vOp; rendaAc += a.qtd * a.div; qtdAc += a.qtd;
+      const pm = a.pm || a.preco || 0;
+      const custoAt = a.qtd * pm;
+      const valAt = a.qtd * a.preco;
+      const lTot = valAt - custoAt;
+      const lTotPct = custoAt > 0 ? (lTot / custoAt) * 100 : 0;
+      const lHoje = a.qtd * (a.varDia || 0);
+      const precoAnt = a.preco - (a.varDia || 0);
+      const lHojePct = typeof a.varDiaPct === "number" ? a.varDiaPct : (precoAnt > 0 ? ((a.varDia || 0) / precoAnt) * 100 : 0);
+      const yoc = pm > 0 ? (a.div / pm) * 100 : 0;
+      custoTotAc += custoAt; lucroTotAc += lTot; lucroHojeAc += lHoje;
+      patAnteriorAc += (a.qtd * precoAnt);
+
+      const elYoc = document.getElementById(`yoc_${i}`);
+      if (elYoc) { elYoc.textContent = yoc.toFixed(2).replace(".", ",") + "%"; elYoc.style.color = yoc >= yt ? "#2e7d32" : "#1565c0"; }
+      const elMseg = document.getElementById(`mseg_${i}`);
+      if (elMseg) {
+        elMseg.textContent = (a.margemSeg >= 0 ? "+" : "") + a.margemSeg.toFixed(1).replace(".", ",") + "%";
+        elMseg.style.color = a.margemSeg >= 0 ? "#2e7d32" : "#c62828";
+      }
+      const elLtot = document.getElementById(`ltot_${i}`);
+      if (elLtot) {
+        elLtot.innerHTML = `${lTot >= 0 ? "+" : ""}${fmt(lTot)}<br><small>(${fmtPct(lTotPct)})</small>`;
+        elLtot.style.color = lTot >= 0 ? "#2e7d32" : "#c62828";
+      }
+      const elLhoje = document.getElementById(`lhoje_${i}`);
+      if (elLhoje) {
+        elLhoje.innerHTML = `${lHoje >= 0 ? "+" : ""}${fmt(lHoje)}<br><small>(${fmtPct(lHojePct)})</small>`;
+        elLhoje.style.color = lHoje > 0 ? "#2e7d32" : (lHoje < 0 ? "#c62828" : "#78909c");
+      }
+    }
+    const elTt = document.getElementById(`tt_${i}`); if (elTt) elTt.style.color = isRF ? "#0277bd" : (a.preco <= a.tetoEf ? "#2e7d32" : "#c62828");
+    const elVa = document.getElementById(`va_${i}`); if (elVa) elVa.textContent = fmt(a.qtd * a.preco);
+    const elPa = document.getElementById(`pa_${i}`); if (elPa) elPa.textContent = a.pct.toFixed(1) + "%";
+    const prop = a.alvo > 0 ? Math.min(100, (a.pct / a.alvo) * 70) : 0, cor = a.pct >= a.alvo ? "#2e7d32" : (a.pct >= a.alvo * 0.6 ? "#f57c00" : "#c62828");
+    const elPr = document.getElementById(`pr_${i}`);
+    if (elPr) elPr.innerHTML = a.alvo > 0 ? `<div style="background:#e9ecef;height:13px;width:100px;margin:auto;position:relative;border-radius:2px"><div style="background:${cor};height:13px;width:${prop}%;border-radius:2px"></div><div style="position:absolute;left:70%;top:0;bottom:0;width:2px;background:#111"></div></div>` : "<small>Saída (0%)</small>";
+    const elMv = document.getElementById(`mv_${i}`);
+    if (elMv) elMv.value = isRF ? (a.mov || 0).toFixed(2) : (a.mov || 0);
+    const elVo = document.getElementById(`vo_${i}`); if (elVo) { elVo.textContent = fmt(vOp); elVo.style.color = a.mov < 0 ? "#c62828" : (a.mov > 0 ? "#2e7d32" : "#888"); }
+    const elRd = document.getElementById(`rd_${i}`); if (elRd) elRd.textContent = fmt(a.qtd * a.div);
+  });
+
+  // Atualiza Radar de Oportunidades (Top Descontos abaixo do Teto)
+  const elRadar = document.getElementById("radarLista");
+  if (elRadar) {
+    const ops = st.ativos
+      .filter(a => a.classe !== "RF" && a.margemSeg > 0)
+      .sort((a, b) => b.margemSeg - a.margemSeg)
+      .slice(0, 5);
+    elRadar.innerHTML = ops.length
+      ? ops.map((a, idx) => `<span style="margin-right:10px;color:#1b5e20">${idx + 1}º <b>${a.ticker}</b> (+${a.margemSeg.toFixed(1)}% margem | DY ${a.preco > 0 ? ((a.div / a.preco) * 100).toFixed(1) : 0}%)</span>`).join(" • ")
+      : `<span style="color:#c62828">Nenhuma ação abaixo do Preço-Teto no momento.</span>`;
+  }
+
+  const yocMedioAc = custoTotAc > 0 ? (rendaAc / custoTotAc) * 100 : 0;
+  const lucroTotAcPct = custoTotAc > 0 ? (lucroTotAc / custoTotAc) * 100 : 0;
+  const lucroHojeAcPct = patAnteriorAc > 0 ? (lucroHojeAc / patAnteriorAc) * 100 : 0;
+  const elYocAc = document.getElementById("tYocAc"); if (elYocAc) elYocAc.textContent = yocMedioAc.toFixed(2).replace(".", ",") + "%";
+  const elLtotAc = document.getElementById("tLucroTotAc"); if (elLtotAc) { elLtotAc.innerHTML = `${lucroTotAc >= 0 ? "+" : ""}${fmt(lucroTotAc)}<br><small>(${fmtPct(lucroTotAcPct)})</small>`; elLtotAc.style.color = lucroTotAc >= 0 ? "#2e7d32" : "#c62828"; }
+  const elLhojeAc = document.getElementById("tLucroHojeAc"); if (elLhojeAc) { elLhojeAc.innerHTML = `${lucroHojeAc >= 0 ? "+" : ""}${fmt(lucroHojeAc)}<br><small>(${fmtPct(lucroHojeAcPct)})</small>`; elLhojeAc.style.color = lucroHojeAc > 0 ? "#2e7d32" : (lucroHojeAc < 0 ? "#c62828" : "#546e7a"); }
+
+  const contarRes = document.getElementById("resContarPat").checked, contarRV = document.getElementById("rvContarPat").checked;
+  const patGeral = pat + (contarRes ? rAt : 0) + (contarRV ? rvAt : 0);
+  let ex = []; if (contarRes) ex.push(`RE: ${fmt(rAt)}`); if (contarRV) ex.push(`RV: ${fmt(rvAt)}`);
+  document.getElementById("clsTotAlvo").textContent = somaCls.toFixed(0) + "%";
+  document.getElementById("clsTotVal").innerHTML = ex.length ? `${fmt(patGeral)} <small style="font-weight:normal;color:#555">(Carteira: ${fmt(pat)} + ${ex.join(" + ")})</small>` : `${fmt(pat)} <small style="font-weight:normal;color:#555">(RE: ${fmt(rAt)} | RV: ${fmt(rvAt)} isoladas)</small>`;
+  document.getElementById("chkIncRE").checked = contarRes; document.getElementById("chkIncRV").checked = contarRV;
+
+  const pctP = v => patGeral > 0 ? (v / patGeral * 100).toFixed(1) + "%" : "0%";
+  document.getElementById("ptAcVal").textContent = `${fmt(patAcoes)} (${pctP(patAcoes)})`;
+  document.getElementById("ptRfVal").textContent = `${fmt(patRF)} (${pctP(patRF)})`;
+  document.getElementById("ptReVal").innerHTML = contarRes ? `${fmt(rAt)} (${pctP(rAt)})` : `<span style="color:#888;text-decoration:line-through">${fmt(rAt)}</span> <small>(Fora)</small>`;
+  document.getElementById("ptRvVal").innerHTML = contarRV ? `${fmt(rvAt)} (${pctP(rvAt)})` : `<span style="color:#888;text-decoration:line-through">${fmt(rvAt)}</span> <small>(Fora)</small>`;
+  document.getElementById("ptGeralVal").textContent = fmt(patGeral); document.getElementById("patTotBadge").textContent = fmt(patGeral);
+
+  const pMeta = Math.max(1, +document.getElementById("patMetaInput").value || 1000000), pMetaPct = (patGeral / pMeta) * 100, pMetaDif = patGeral - pMeta;
+  document.getElementById("patBar").style.width = Math.min(100, pMetaPct) + "%"; document.getElementById("patBar").style.background = pMetaPct >= 100 ? "#2e7d32" : "#1565c0";
+  document.getElementById("patBarTxt").textContent = `${pMetaPct.toFixed(1)}% da Meta Patrimonial (${fmt(patGeral)} / ${fmt(pMeta)})`;
+  const elPmSt = document.getElementById("patMetaStatus"); elPmSt.textContent = pMetaDif >= 0 ? `✅ Meta Atingida (+${fmt(pMetaDif)})` : `🎯 Faltam ${fmt(Math.abs(pMetaDif))}`; elPmSt.style.color = pMetaDif >= 0 ? "#2e7d32" : "#1565c0";
+
+  document.getElementById("tQtdAc").textContent = qtdAc.toLocaleString("pt-BR"); document.getElementById("tAlvoAc").textContent = somaAlvoAcoes.toFixed(0) + "%"; document.getElementById("tPatAc").textContent = fmt(patAcoes);
+  document.getElementById("tMovAc").textContent = (totMovAc >= 0 ? "+" : "") + totMovAc; document.getElementById("tOperAc").textContent = fmt(totOperAc); document.getElementById("tRendaAc").textContent = fmt(rendaAc);
+  document.getElementById("tQtdRF").textContent = qtdRF.toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2}); document.getElementById("tAlvoRF").textContent = somaAlvoRF.toFixed(0) + "%"; document.getElementById("tPatRF").textContent = fmt(patRF);
+  document.getElementById("tMovRF").textContent = (totMovRF >= 0 ? "+" : "") + totMovRF.toFixed(2); document.getElementById("tOperRF").textContent = fmt(totOperRF); document.getElementById("tRendaRF").textContent = fmt(rendaRF);
+
+  const saldo = orcam - totC, rAtual = Math.max(rendaTot, pago + prov), rPos = rAtual + rExtra;
+  const kpiR = document.getElementById("kpiRenda"); kpiR.style.color = saldo < -0.05 ? "#c62828" : "#1b365d";
+  kpiR.textContent = `${st.ano} -> Pago: ${fmt(pago)} + Prov: ${fmt(prov)} + Prev: ${fmt(Math.max(0,rAtual-pago-prov))} = ${fmt(rAtual)}/ano (${fmt(rAtual/12)}/mês) | Compra: ${fmt(totC)} (Saldo: ${fmt(saldo)}) -> Nova: ${fmt(rPos)}/ano`;
+  document.getElementById("kpiMeta").textContent = `CAGR Alvo: ${(nom*100).toFixed(2)}% a.a. | Alvo ${st.ano}: ${fmt(alvoAno)} (Dif: ${fmt(rAtual-alvoAno)}) | Alvo Expulsória 2038: ${fmt(alvo2038)}/ano (${fmt(alvo2038/12)}/mês)`;
+
+  const pAno = alvoAno > 0 ? (rAtual / alvoAno * 100) : 0;
+  document.getElementById("barVerde").style.width = Math.min(100, pAno) + "%"; document.getElementById("barAzul").style.width = alvoAno > 0 ? Math.min(100, (pago + prov) / alvoAno * 100) + "%" : "0%"; document.getElementById("barPago").style.width = alvoAno > 0 ? Math.min(100, pago / alvoAno * 100) + "%" : "0%";
+  document.getElementById("barTxt").textContent = `Alvo ${st.ano}: ${pAno.toFixed(1)}% (Pago: ${fmt(pago)} | Prov: ${fmt(prov)} | Total: ${fmt(rAtual)} / Alvo: ${fmt(alvoAno)})`;
+  
+    const painel = document.getElementById("painelResumoAporte"), cardsBox = document.getElementById("resumoCards"), comprados = st.ativos.filter(a => (a.mov || 0) > 0);
+  st.ativos.forEach((a, i) => { const inpMv = document.getElementById(`mv_${i}`); if (inpMv && inpMv.closest("tr")) inpMv.closest("tr").classList.toggle("linha-sugerida", (a.mov || 0) > 0); });
+  if ((aporteParaRE > 0 || comprados.length > 0) && painel && cardsBox) {
+    painel.style.display = "block";
+    const totAlocadoGeral = aporteParaRE + totC;
+    const sobraGeral = Math.max(0, orcam - totAlocadoGeral);
+    document.getElementById("resumoTitulo").textContent = aporteParaRE > 0
+      ? `🛡️ REGRA BASTTER ATIVA — PRIORIDADE RESERVA DE EMERGÊNCIA`
+      : `🎯 PLANO DE APORTE SUGERIDO (${comprados.length} ${comprados.length === 1 ? "ativo" : "ativos"})`;
+    document.getElementById("resumoDiag").textContent = `Total alocado: ${fmt(totAlocadoGeral)} | Sobra de caixa: ${fmt(sobraGeral)}`;
+
+    let htmlCards = "";
+    if (aporteParaRE > 0) {
+      const itemRE = (st.reserva.itens && st.reserva.itens[0]) || { symbol: "tesouro-selic-01032031", pu: 20336.96 };
+      const qtdEst = itemRE.pu > 0 ? (aporteParaRE / itemRE.pu).toFixed(2) : "0,00";
+      htmlCards += `<div class="resumo-item" style="border:2px solid #00897b;max-width:340px">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:13px;margin-bottom:3px">
+          <span>🛡️ Reserva de Emergência</span>
+          <span style="font-size:9px;padding:2px 6px;border-radius:3px;color:#fff;background:#00897b">PRIORIDADE 1</span>
+        </div>
+        <div style="font-size:13px;color:#00695c;font-weight:bold">Aportar ${fmt(aporteParaRE)} (~${qtdEst} un.)</div>
+        <div style="font-size:10.5px;color:#546e7a;margin-top:2px">Faltam ${fmt(Math.abs(difRes))} para bater a meta de ${fmt(rMt)}. Desmarque <b>Priorizar RE</b> para liberar ações.</div>
+      </div>`;
+    }
+    htmlCards += comprados.map(a => { const isRF = a.classe === "RF", precoOp = isRF ? (a.precoCompra || a.preco) : a.preco, vOp = a.mov * precoOp, qtdTxt = isRF ? `${a.mov.toFixed(2)} títulos` : `${a.mov} ações`, corTag = isRF ? "#2e7d32" : "#1565c0"; return `<div class="resumo-item"><div style="display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:13px;margin-bottom:3px"><span>${a.nome || a.ticker}</span><span style="font-size:9px;padding:2px 5px;border-radius:3px;color:#fff;background:${corTag}">${isRF ? "Renda Fixa" : "Ações"}</span></div><div style="font-size:12px;color:#2e7d32;font-weight:bold">+ ${qtdTxt} (${fmt(vOp)})</div><div style="font-size:10px;color:#607d8b;margin-top:2px">Preço op.: ${fmt(precoOp)}</div></div>`; }).join("");
+    cardsBox.innerHTML = htmlCards;
+  } else if (painel) painel.style.display = "none";
+
+  desenharPizza(patAcoes, patRF, rAt, rvAt, contarRes, contarRV);
+  desenharGrafico(pago, prov, rAtual, alvoAno, patAcoes, patRF, contarRes ? rAt : 0, rendaTot);
+  desenharGraficoCagr(pago, prov);
+  salvarLocal();
+}
+
+function trocarTituloRF(idx, sym) {
+  const p = LISTA_TITULOS_RF.find(t => t.symbol === sym);
+  if (!p) return;
+  const a = st.ativos[idx];
+  Object.assign(a, { symbol: p.symbol, ticker: p.ticker, nome: p.nome, preco: p.preco, precoCompra: p.precoCompra, div: p.div, teto: p.precoCompra });
+  renderTabela();
+  if (sym !== "CDB_POS") atualizarCotacoes(true); else calcular(true);
+}
+
+function aplicar() {
+  if (!confirm("Aplicar movimentações e recalcular automaticamente o Preço Médio (PM) das compras?")) return;
+  st.ativos.forEach(a => {
+    const mov = a.mov || 0;
+    if (mov > 0 && a.classe !== "RF") {
+      const custoAnt = (a.qtd || 0) * (a.pm || a.preco || 0);
+      const custoNovo = mov * (a.preco || 0);
+      const novaQtd = (a.qtd || 0) + mov;
+      if (novaQtd > 0) a.pm = +((custoAnt + custoNovo) / novaQtd).toFixed(4);
+    }
+    const q = (a.qtd || 0) + mov;
+    a.qtd = Math.max(0, a.classe === "RF" ? +q.toFixed(2) : Math.round(q));
+    a.mov = 0;
+  });
+  const z = st.ativos.filter(a => a.classe !== "RF" && a.qtd === 0);
+  if (z.length && confirm(`Remover zeradas (${z.map(x=>x.ticker).join(", ")})?`)) {
+    st.ativos = st.ativos.filter(a => a.classe === "RF" || a.qtd > 0);
+  }
+  renderTabela();
+  calcular(false);
+}
+
+function addAtivo() {
+  const t = prompt("Código da Ação (ex: TAEE11):");
+  if (!t) return;
+  const tk = t.toUpperCase().trim();
+  st.ativos.push({classe:"Acoes",ticker:tk,besst:BESST_MAP[tk]||"N",qtd:0,pm:10,preco:10,varDia:0,varDiaPct:0,div:1,teto:16.67,alvo:10,mov:0});
+  renderTabela();
+  atualizarCotacoes(true);
+}
+
+function addTesouro() {
+  const p = LISTA_TITULOS_RF[3];
+  st.ativos.push({classe:"RF",ticker:p.ticker,nome:p.nome,symbol:p.symbol,qtd:0,preco:p.preco,precoCompra:p.precoCompra,div:p.div,teto:p.precoCompra,alvo:50,mov:0});
+  renderTabela();
+  atualizarCotacoes(true);
+}
+
+function fecharAno() {
+  const v = +prompt(`Total REALIZADO em ${st.ano} (R$):`);
+  if (v > 0) {
+    st.hist.push([String(st.ano), v]);
+    const pAc = st.ativos.filter(a=>a.classe!=="RF").reduce((s,a)=>s+a.qtd*a.preco,0);
+    const pRF = st.ativos.filter(a=>a.classe==="RF").reduce((s,a)=>s+a.qtd*a.preco,0);
+    st.histPat.push([String(st.ano), +pAc.toFixed(2), +pRF.toFixed(2)]);
+    st.ano++;
+    if (!st.proventosMensal[String(st.ano)]) st.proventosMensal[String(st.ano)] = Array(12).fill(0);
+    sincronizarCaixaProventos();
+    calcular(true);
+  }
+}
+
+function exportarJSON() {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(st, null, 2)], {type:"application/json"}));
+  a.download = "edison_wealth_v7.json";
+  a.click();
+}
+
+function importarJSON(ev) {
+  const f = ev.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    st = JSON.parse(e.target.result);
+    salvarLocal();
+    location.reload();
+  };
+  r.readAsText(f);
+}
+// =========================================================================
+// 5. COTAÇÕES AO VIVO (GOOGLE APPS SCRIPT) E GRÁFICOS DE ROSCA (ABA 2)
+// =========================================================================
+const MAPA_TESOURO_OFICIAL = {
+  "tesouro-selic-01032031": "Tesouro Selic 2031",
+  "tesouro-selic-01032029": "Tesouro Selic 2029",
+  "tesouro-ipca-15052035": "Tesouro IPCA+ 2035",
+  "tesouro-ipca-com-juros-semestrais-15082060": "Tesouro IPCA+ com Juros Semestrais 2060",
+  "tesouro-prefixado-01012029": "Tesouro Prefixado 2029",
+  "tesouro-prefixado-com-juros-semestrais-01012037": "Tesouro Prefixado com Juros Semestrais 2037",
+  "tesouro-renda-mais-aposentadoria-extra-15122045": "Tesouro RendA+ Aposentadoria Extra 2045"
+};
+
+const URL_GOOGLE_COTACOES = "https://script.google." + "com/macros/s/AKfycbxQqp9yjJxTpiuSHqpp1mTh8cdYsz1qk4E3fa6v2_CgRbMC4fGIQk3ya1TNtNc8T-_1/exec";
+
+async function atualizarCotacoes(sil = false) {
+  const lbl = document.getElementById("lblLive60s");
+  if (lbl) lbl.textContent = "🔄 Atualizando cotações...";
+  let ok = 0;
+
+  try {
+    const res = await fetch(URL_GOOGLE_COTACOES);
+    const dados = await res.json();
+
+    const buscarPU = (sym) => {
+      const nomeOficial = MAPA_TESOURO_OFICIAL[sym];
+      if (!nomeOficial || !dados.td) return null;
+      return dados.td[nomeOficial.toLowerCase()] || null;
+    };
+
+    for (let it of [...st.reserva.itens, ...st.reservaValor.itens]) {
+      if (!it.symbol || ["CAIXA_CDB", "POUPANCA", "POUP_CEF", "POUP_BB", "WISE_BRL", "OURO_GR"].includes(it.symbol)) continue;
+      if (it.symbol.endsWith("_USD")) {
+        if (dados.usd > 0) { it.pu = dados.usd; ok++; }
+      } else {
+        const tit = buscarPU(it.symbol);
+        if (tit && tit.sellPrice > 0) { it.pu = tit.sellPrice; ok++; }
+      }
+    }
+    renderReserva();
+    renderRV();
+
+    for (let a of st.ativos) {
+      if (a.classe === "RF" && a.symbol && a.symbol !== "CDB_POS") {
+        const tit = buscarPU(a.symbol);
+        if (tit) {
+          if (tit.sellPrice > 0) a.preco = tit.sellPrice;
+          if (tit.buyPrice > 0) a.precoCompra = tit.buyPrice;
+          ok++;
+        }
+      } else if (a.classe !== "RF" && a.ticker && dados.acoes && dados.acoes[a.ticker]) {
+        const info = dados.acoes[a.ticker];
+        if (info.preco > 0) {
+          const precoAnt = info.ant > 0 ? info.ant : info.preco;
+          a.preco = info.preco;
+          a.varDia = +(info.preco - precoAnt).toFixed(4);
+          a.varDiaPct = precoAnt > 0 ? +(((info.preco - precoAnt) / precoAnt) * 100).toFixed(2) : 0;
+          ok++;
+        }
+      }
+    }
+
+       // Atualiza variação diária e anual do Ibovespa no ano vigente (base fechamento 2025: 161.125 pts)
+    const ibovObj = dados.ibov || (dados.acoes && dados.acoes.IBOV) || {};
+    const ibovPts = Number(ibovObj.preco) || 0;
+    const ibovAnt = Number(ibovObj.ant) || ibovPts;
+    if (ibovPts > 0) {
+      st.ibovLive = {
+        pts: ibovPts,
+        ant: ibovAnt,
+        varDiaPct: ibovAnt > 0 ? +(((ibovPts / ibovAnt) - 1) * 100).toFixed(2) : 0
+      };
+      if (st.benchmarking) {
+        const rowAtual = st.benchmarking.find(r => r.ano === st.ano);
+        if (rowAtual) rowAtual.ibov = +(((ibovPts / 161125) - 1) * 100).toFixed(2);
+      }
+      if (typeof renderAba5 === "function") renderAba5();
+    }
+     
+  } catch (e) {
+    console.error("Erro ao buscar no Google:", e);
+  }
+
+  if (lbl) {
+    lbl.textContent = ok > 0
+      ? `🟢 Atualizado às ${new Date().toLocaleTimeString("pt-BR")} (Auto: 5m)`
+      : `⚠️ Verifique a URL do Google Apps Script`;
+  }
+
+  const temSugestaoAtiva = st.ativos.some(a => (a.mov || 0) > 0);
+  renderTabela();
+  calcular(temSugestaoAtiva);
+  if (!sil) alert(`${ok} cotações (Ações, Dólar, Ibovespa e Tesouro Direto) atualizadas via Google!`);
+}
+
+function desenharPizza(ac, rf, re, rv, incRE, incRV) {
+  const dark = document.body.classList.contains("dark");
+  const c = document.getElementById("grafPizza"); if (!c) return;
+  const ctx = c.getContext("2d"), W = c.width, H = c.height, cx = W/2, cy = H/2, rOut = 98, rIn = 64;
+  ctx.clearRect(0, 0, W, H);
+  const fatias = [
+    { lbl: "Ações", val: ac, alvo: +document.getElementById("alvoAcoes").value || 0, cor: "#1e88e5", ativo: true },
+    { lbl: "Renda Fixa", val: rf, alvo: +document.getElementById("alvoRF").value || 0, cor: "#00c853", ativo: true },
+    { lbl: "Res. Emerg.", val: re, alvo: null, cor: "#00acc1", ativo: incRE },
+    { lbl: "Res. Valor", val: rv, alvo: null, cor: "#ff9800", ativo: incRV }
+  ];
+  const ativas = fatias.filter(f => f.ativo && f.val > 0);
+  const tot = ativas.reduce((s, f) => s + f.val, 0);
+  let ang = -Math.PI / 2;
+  if (tot <= 0) { ctx.fillStyle = dark ? "#37474f" : "#cfd8dc"; ctx.beginPath(); ctx.arc(cx, cy, rOut, 0, Math.PI*2); ctx.fill(); }
+  else { ativas.forEach(f => { const sl = (f.val / tot) * Math.PI * 2; ctx.fillStyle = f.cor; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, rOut, ang, ang + sl); ctx.closePath(); ctx.fill(); ctx.strokeStyle = dark ? "#1e1e1e" : "#ffffff"; ctx.lineWidth = 2; ctx.stroke(); ang += sl; }); }
+  ctx.fillStyle = dark ? "#1e1e1e" : "#ffffff"; ctx.beginPath(); ctx.arc(cx, cy, rIn, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = dark ? "#90a4ae" : "#607d8b"; ctx.textAlign = "center"; ctx.font = "bold 10px 'Segoe UI', sans-serif"; ctx.fillText("PATRIMÔNIO", cx, cy - 7);
+  ctx.fillStyle = dark ? "#ffffff" : "#1b365d"; ctx.font = "bold 14px 'Segoe UI', sans-serif"; ctx.fillText("R$ " + (tot/1000).toFixed(1).replace(".",",") + "k", cx, cy + 11);
+  document.getElementById("pizzaLegenda").innerHTML = fatias.filter(f => f.ativo).map(f => { const pct = tot > 0 ? (f.val / tot * 100) : 0; const idealTxt = f.alvo !== null ? `<span style="font-size:10.5px;color:#78909c">Ideal: <b>${f.alvo.toFixed(0)}%</b></span>` : ""; return `<div style="border-bottom:1px solid ${dark?'#2c2c2c':'#f1f3f5'};padding-bottom:4px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px"><span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${f.cor};margin-right:6px"></span><b>${f.lbl}</b></span><span><b>${pct.toFixed(1).replace(".",",")}%</b></span></div><div style="display:flex;align-items:center;gap:6px"><div style="flex:1;background:${dark?'#2c2c2c':'#eceff1'};height:5px;border-radius:3px;overflow:hidden"><div style="width:${Math.min(100, pct)}%;background:${f.cor};height:100%"></div></div>${idealTxt}</div></div>`; }).join("");
+
+  const cAc = document.getElementById("grafPizzaAc"); if (!cAc) return;
+  const ctxAc = cAc.getContext("2d"); ctxAc.clearRect(0, 0, W, H);
+  const coresAc = ["#1e88e5","#00acc1","#43a047","#fb8c00","#8e24aa","#e53935","#3949ab","#00897b","#fdd835","#6d4c41"];
+  const acoes = st.ativos.filter(a => a.classe !== "RF" && (a.qtd * a.preco) > 0).map((a, idx) => ({ ticker: a.ticker, val: a.qtd * a.preco, renda: a.qtd * a.div, alvo: a.alvo, besst: a.besst || "N", cor: coresAc[idx % coresAc.length] })).sort((a, b) => b.val - a.val);
+  let angAc = -Math.PI / 2;
+  if (ac <= 0) { ctxAc.fillStyle = dark ? "#37474f" : "#cfd8dc"; ctxAc.beginPath(); ctxAc.arc(cx, cy, rOut, 0, Math.PI*2); ctxAc.fill(); }
+  else { acoes.forEach(a => { const sl = (a.val / ac) * Math.PI * 2; ctxAc.fillStyle = a.cor; ctxAc.beginPath(); ctxAc.moveTo(cx, cy); ctxAc.arc(cx, cy, rOut, angAc, angAc + sl); ctxAc.closePath(); ctxAc.fill(); ctxAc.strokeStyle = dark ? "#1e1e1e" : "#ffffff"; ctxAc.lineWidth = 2; ctxAc.stroke(); angAc += sl; }); }
+  ctxAc.fillStyle = dark ? "#1e1e1e" : "#ffffff"; ctxAc.beginPath(); ctxAc.arc(cx, cy, rIn, 0, Math.PI*2); ctxAc.fill();
+  ctxAc.fillStyle = dark ? "#90a4ae" : "#607d8b"; ctxAc.textAlign = "center"; ctxAc.font = "bold 10px 'Segoe UI', sans-serif"; ctxAc.fillText("AÇÕES", cx, cy - 7);
+  ctxAc.fillStyle = dark ? "#ffffff" : "#1b365d"; ctxAc.font = "bold 14px 'Segoe UI', sans-serif"; ctxAc.fillText("R$ " + (ac/1000).toFixed(1).replace(".",",") + "k", cx, cy + 11);
+  document.getElementById("pizzaLegendaAc").innerHTML = acoes.map(a => { const pct = ac > 0 ? (a.val / ac * 100) : 0; return `<div><div style="display:flex;justify-content:space-between;align-items:center"><span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${a.cor};margin-right:5px"></span><b>${a.ticker}</b></span><span><b>${pct.toFixed(1).replace(".",",")}%</b> <small style="color:#78909c">(${a.alvo.toFixed(0)}%)</small></span></div><div style="background:${dark?'#2c2c2c':'#eceff1'};height:4px;border-radius:3px;overflow:hidden;margin-top:2px"><div style="width:${Math.min(100, pct)}%;background:${a.cor};height:100%"></div></div></div>`; }).join("");
+
+  // 3º Gráfico de Rosca: Pilares BESST & Concentração de Renda
+  const cB = document.getElementById("grafPizzaBesst"); if (!cB) return;
+  const ctxB = cB.getContext("2d"); ctxB.clearRect(0, 0, W, H);
+  const pilares = {
+    S: { lbl: "Seguros / Saneam.", val: 0, cor: "#0277bd" },
+    E: { lbl: "Energia Elétrica", val: 0, cor: "#2e7d32" },
+    B: { lbl: "Bancos", val: 0, cor: "#6a1b9a" },
+    T: { lbl: "Telecom", val: 0, cor: "#00838f" },
+    N: { lbl: "Fora do BESST", val: 0, cor: "#78909c" }
+  };
+  acoes.forEach(a => { const k = pilares[a.besst] ? a.besst : "N"; pilares[k].val += a.val; });
+  const listaB = Object.values(pilares).filter(p => p.val > 0).sort((a, b) => b.val - a.val);
+  let angB = -Math.PI / 2;
+  if (ac <= 0) { ctxB.fillStyle = dark ? "#37474f" : "#cfd8dc"; ctxB.beginPath(); ctxB.arc(cx, cy, rOut, 0, Math.PI*2); ctxB.fill(); }
+  else { listaB.forEach(p => { const sl = (p.val / ac) * Math.PI * 2; ctxB.fillStyle = p.cor; ctxB.beginPath(); ctxB.moveTo(cx, cy); ctxB.arc(cx, cy, rOut, angB, angB + sl); ctxB.closePath(); ctxB.fill(); ctxB.strokeStyle = dark ? "#1e1e1e" : "#ffffff"; ctxB.lineWidth = 2; ctxB.stroke(); angB += sl; }); }
+  ctxB.fillStyle = dark ? "#1e1e1e" : "#ffffff"; ctxB.beginPath(); ctxB.arc(cx, cy, rIn, 0, Math.PI*2); ctxB.fill();
+  const pctBesst = ac > 0 ? (((ac - pilares.N.val) / ac) * 100) : 0;
+  ctxB.fillStyle = dark ? "#90a4ae" : "#607d8b"; ctxB.textAlign = "center"; ctxB.font = "bold 10px 'Segoe UI', sans-serif"; ctxB.fillText("BESST", cx, cy - 7);
+  ctxB.fillStyle = "#2e7d32"; ctxB.font = "bold 14px 'Segoe UI', sans-serif"; ctxB.fillText(pctBesst.toFixed(0) + "%", cx, cy + 11);
+
+  const rendaTotAc = acoes.reduce((s, a) => s + a.renda, 0);
+  const maiorPagador = [...acoes].sort((a, b) => b.renda - a.renda)[0];
+  const concPct = (maiorPagador && rendaTotAc > 0) ? (maiorPagador.renda / rendaTotAc * 100) : 0;
+  const elConc = document.getElementById("alertaConcBesst");
+  if (elConc) {
+    elConc.textContent = concPct > 25 ? `⚠️ ${maiorPagador.ticker}: ${concPct.toFixed(0)}% da renda` : `✅ Renda pulverizada`;
+    elConc.style.color = concPct > 25 ? "#e65100" : "#2e7d32";
+  }
+  document.getElementById("pizzaLegendaBesst").innerHTML = listaB.map(p => {
+    const pct = ac > 0 ? (p.val / ac * 100) : 0;
+    return `<div><div style="display:flex;justify-content:space-between"><span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${p.cor};margin-right:5px"></span><b>${p.lbl}</b></span><b>${pct.toFixed(1).replace(".",",")}%</b></div><div style="background:${dark?'#2c2c2c':'#eceff1'};height:4px;border-radius:3px;overflow:hidden;margin-top:2px"><div style="width:${Math.min(100, pct)}%;background:${p.cor};height:100%"></div></div></div>`;
+  }).join("");
+}
+
+function barra3D(ctx, x, y, w, h, corTopo, corFrenteTop, corFrenteBot, corLado, prof = 10) {
+  if (h <= 0.5) return;
+  const dx = prof, dy = -Math.round(prof * 0.55);
+  const grad = ctx.createLinearGradient(0, y, 0, y + h);
+  grad.addColorStop(0, corFrenteTop);
+  grad.addColorStop(1, corFrenteBot);
+  ctx.fillStyle = grad;
+  ctx.fillRect(x, y, w, h);
+
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + dx, y + dy);
+  ctx.lineTo(x + w + dx, y + dy);
+  ctx.lineTo(x + w, y);
+  ctx.closePath();
+  ctx.fillStyle = corTopo;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(x + w, y);
+  ctx.lineTo(x + w + dx, y + dy);
+  ctx.lineTo(x + w + dx, y + h + dy);
+  ctx.lineTo(x + w, y + h);
+  ctx.closePath();
+  ctx.fillStyle = corLado;
+  ctx.fill();
+
+  ctx.strokeStyle = "rgba(255,255,255,0.18)";
+  ctx.lineWidth = 0.8;
+  ctx.strokeRect(x, y, w, h);
+}
+
+function desenharGrafico(pago, prov, proj, alvo, patAc=0, patRF=0, patRes=0, rendaCarteira=0) {
+  const c = document.getElementById("graf"), ctx = c.getContext("2d"), W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, H); bgGrad.addColorStop(0, "#2c2e33"); bgGrad.addColorStop(1, "#191b1e");
+  ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+  const modo = window.tipoGraf || "barras", visao = document.getElementById("selGrafModo").value;
+  const padL = 95, padR = 55, padT = 84, padB = 38, plotW = W - padL - padR, plotH = H - padT - padB, by = H - padB;
+  const desenharEixoY = (maxV) => { ctx.font = "10px 'Segoe UI', sans-serif"; ctx.textAlign = "right"; for (let i = 0; i <= 5; i++) { const val = (maxV / 5) * i, y = by - (val / maxV) * plotH; ctx.strokeStyle = i === 0 ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.06)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke(); ctx.fillStyle = "#9e9e9e"; ctx.fillText(i === 0 ? "R$ -" : fmt(val), padL - 10, y + 3); } };
+
+  if (visao === "RES") {
+    const itens = st.reserva.itens || [], meta = Math.max(1, +document.getElementById("resMeta").value || 1), totalRes = itens.reduce((s, it) => s + (it.qtd || 0) * (it.pu || 0), 0);
+    const nomesMap = {"tesouro-selic-01032031":"Selic 2031","POUP_CEF":"Poup. Caixa","POUP_BB":"Poup. BB","WISE_BRL":"Wise BRL","WISE_USD":"Wise USD","CAIXA_CDB":"CDB","tesouro-selic-01032029":"Selic 2029","tesouro-ipca-com-juros-semestrais-15082060":"IPCA+ 2060","tesouro-prefixado-com-juros-semestrais-01012037":"Pref. 2037"};
+    const cols = itens.map(it => ({ lbl: nomesMap[it.symbol] || it.symbol, val: (it.qtd || 0) * (it.pu || 0), extra: false }));
+    cols.push({ lbl: "TOTAL RESERVA", val: totalRes, extra: true });
+    const maxV = Math.max(meta, totalRes, ...cols.map(x => x.val), 1) * 1.15; desenharEixoY(maxV);
+    ctx.fillStyle = "#ffd54f"; ctx.font = "bold 14px 'Segoe UI', sans-serif"; ctx.textAlign = "left"; ctx.fillText("Reserva de Emergência", padL, 26);
+    ctx.fillStyle = "#e0e0e0"; ctx.font = "bold 12px 'Segoe UI', sans-serif"; ctx.fillText(`Acumulado: ${fmt(totalRes)} (${(totalRes/meta*100).toFixed(1)}%)  |  Meta: ${fmt(meta)}`, padL, 46);
+    const step = plotW / cols.length;
+    cols.forEach((col, i) => {
+      const cx = padL + i * step + step / 2, bw = col.extra ? 52 : 36, hVal = (col.val / maxV) * plotH;
+      if (col.extra) barra3D(ctx, cx - bw/2, by - hVal, bw, hVal, "#69f0ae", "#00e676", "#1b5e20", "#0d3b12", 12);
+      else barra3D(ctx, cx - bw/2, by - hVal, bw, hVal, "#80cbc4", "#26a69a", "#004d40", "#00251a", 10);
+      ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = "bold 11px 'Segoe UI', sans-serif"; ctx.fillText(fmt(col.val), cx + 4, by - hVal - 12);
+      ctx.fillStyle = col.extra ? "#81c784" : "#cfd8dc"; ctx.fillText(col.lbl, cx, by + 18);
+    });
+    return;
+  }
+
+  if (visao !== "DIV") {
+    const serieP = st.histPat.map((h, i) => { const ac = h[1]||0, rf = h[2]||0, tot = visao==="RF"?rf:(ac+rf), ant = i>0?(visao==="RF"?(st.histPat[i-1][2]||0):((st.histPat[i-1][1]||0)+(st.histPat[i-1][2]||0))):0; return { ano: h[0], ac, rf, res: 0, tot, pct: ant>0?((tot/ant-1)*100).toFixed(2).replace(".",",")+"%":"", at: false }; });
+    const rfTot = patRF + patRes, totAt = visao==="RF"?rfTot:(patAc+rfTot), ultP = serieP.length?serieP[serieP.length-1].tot:0;
+    serieP.push({ ano: String(st.ano), ac: patAc, rf: patRF, res: patRes, tot: totAt, pct: ultP>0?((totAt/ultP-1)*100).toFixed(2).replace(".",",")+"%":"", at: true });
+    const maxV = Math.max(...serieP.map(s=>s.tot), 1) * 1.18; desenharEixoY(maxV);
+    ctx.fillStyle = "#ffd54f"; ctx.font = "bold 14px 'Segoe UI', sans-serif"; ctx.textAlign = "left"; ctx.fillText(visao==="PAT" ? "Evolução do Patrimônio Consolidado" : "Evolução Renda Fixa + Reserva", padL, 26);
+    ctx.fillStyle = "#e0e0e0"; ctx.font = "bold 12px 'Segoe UI', sans-serif"; ctx.fillText(`Patrimônio Atual (${st.ano}): ${fmt(totAt)}`, padL, 48);
+    const step = plotW / serieP.length;
+    serieP.forEach((s, i) => {
+      const cx = padL + i * step + step / 2, hTot = (s.tot / maxV) * plotH;
+      if (modo === "barras") {
+        let yb = by;
+        if (visao === "PAT" && s.ac > 0) { const h = (s.ac / maxV) * plotH; barra3D(ctx, cx - 18, yb - h, 34, h, "#64b5f6", "#2196f3", "#0d47a1", "#082d6b", 11); yb -= h; }
+        if (s.rf > 0) { const h = (s.rf / maxV) * plotH; barra3D(ctx, cx - 18, yb - h, 34, h, "#69f0ae", "#00e676", "#1b5e20", "#0d3b12", 11); yb -= h; }
+        if (s.res > 0) { const h = (s.res / maxV) * plotH; barra3D(ctx, cx - 18, yb - h, 34, h, "#4dd0e1", "#00acc1", "#006064", "#00363a", 11); }
+      } else {
+        ctx.fillStyle = "#42a5f5"; ctx.beginPath(); ctx.arc(cx, by - hTot, 5, 0, Math.PI*2); ctx.fill();
+      }
+      ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = "bold 11px 'Segoe UI', sans-serif"; ctx.fillText(fmt(s.tot), cx + 4, by - hTot - 12);
+      if (s.pct) { ctx.fillStyle = s.pct.startsWith("-") ? "#ef5350" : "#81c784"; ctx.fillText((s.pct.startsWith("-")?"":"+")+s.pct, cx + 4, by - hTot - 27); }
+      ctx.fillStyle = "#e0e0e0"; ctx.fillText(s.ano, cx, by + 18);
+    });
+    return;
+  }
+
+  const serie = st.hist.map((h, i) => ({
+    ano: h[0], v: h[1], pg: 0, pr: 0,
+    pct: i > 0 ? ((h[1] / st.hist[i-1][1] - 1) * 100).toFixed(2).replace(".", ",") + " %" : "",
+    at: false, is2027: false
+  }));
+
+  const ult = st.hist[st.hist.length - 1][1];
+  const parseBR = v => typeof v === "number" ? v : (parseFloat(String(v||0).replace(/\./g,"").replace(",",".")) || 0);
+  const pg2026 = parseBR(pago) || 23668.38;
+  const pr2026 = parseBR(prov);
+  const tot2026 = pg2026 + pr2026;
+
+  serie.push({ ano: String(st.ano), v: tot2026, pg: pg2026, pr: pr2026, pct: ((tot2026 / ult - 1) * 100).toFixed(2).replace(".", ",") + " %", at: true, is2027: false });
+
+  const prov2027 = (typeof st.prov2027 === "number" && st.prov2027 > 0) ? st.prov2027 : 1913.35;
+  const pago2027 = (typeof st.pago2027 === "number") ? st.pago2027 : 0.00;
+  const prev2027 = pago2027 + prov2027;
+  serie.push({ ano: String(st.ano + 1), v: prev2027, pg: pago2027, pr: prov2027, pct: "", at: true, is2027: true });
+
+  const maxV = Math.max(...serie.map(s => s.v), 1) * 1.12;
+  desenharEixoY(maxV);
+
+  const realCagr = ((1 + (+document.getElementById("real").value||0)/100)*(1 + (+document.getElementById("inf").value||0)/100)-1)*100;
+  const alvo2027 = obterAlvoAnoVigente(st.ano + 1);
+  const difAlvo = prev2027 - alvo2027;
+
+  ctx.textAlign = "left"; ctx.fillStyle = "#ffd54f"; ctx.font = "bold 14px 'Segoe UI', sans-serif";
+  ctx.fillText("Renda Passiva do Portfólio", padL, 24);
+  ctx.fillText(`Alvo: CAGR  ${realCagr.toFixed(2).replace(".",",")} %`, padL + 18, 46);
+  ctx.fillStyle = "#eceff1"; ctx.font = "bold 13px 'Segoe UI', sans-serif";
+  ctx.fillText(`Alvo ${st.ano}: ${fmt(alvo)}  |  Alvo ${st.ano + 1}: ${fmt(alvo2027)}`, padL + 10, 68);
+
+  ctx.textAlign = "right"; ctx.fillStyle = "#ffd54f"; ctx.font = "bold 13px 'Segoe UI', sans-serif";
+  ctx.fillText(`Diferença para o Alvo de ${st.ano + 1}`, W - padR, 24);
+  ctx.fillStyle = difAlvo >= 0 ? "#81c784" : "#eceff1";
+  ctx.fillText(`${difAlvo >= 0 ? "+" : "-"}${fmt(Math.abs(difAlvo))}`, W - padR - 25, 46);
+
+  const step = plotW / serie.length;
+  serie.forEach((s, i) => {
+    const cx = padL + i * step + step / 2, ha = (s.v / maxV) * plotH, hm = ((s.v / 12) / maxV) * plotH, bw = 18;
+    if (modo === "barras") {
+      barra3D(ctx, cx - bw - 5, by - ha, bw, ha, "#69f0ae", "#00e676", "#00695c", "#003d33", 8);
+
+      if (s.at) {
+        const yPg = by - (Math.min(s.pg, s.v) / maxV) * plotH;
+        const yPr = by - (Math.min(s.pg + s.pr, s.v) / maxV) * plotH;
+        if (s.pg > 0) barra3D(ctx, cx - bw - 5, yPg, bw, by - yPg, "#66bb6a", "#2e7d32", "#1b5e20", "#0d3b12", 8);
+        if (s.pr > 0) barra3D(ctx, cx - bw - 5, yPr, bw, yPg - yPr, "#4fc3f7", "#03a9f4", "#0277bd", "#01436b", 8);
+
+        const rX = cx + bw + 14;
+        if (s.pr > 0) {
+          const lyPr = Math.max(padT + 20, yPr - 8);
+          ctx.strokeStyle = "rgba(79,195,247,0.75)"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(cx + 3, yPr - 4); ctx.lineTo(rX, lyPr - 3); ctx.stroke();
+          ctx.textAlign = "left"; ctx.fillStyle = "#4fc3f7"; ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
+          ctx.fillText(`Prov: ${fmt(s.pr)}`, rX + 2, lyPr);
+        }
+        if (s.pg > 0) {
+          const lyPg = Math.max(padT + 36, yPg + 8);
+          ctx.strokeStyle = "rgba(129,199,132,0.75)"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(cx + 3, yPg + 4); ctx.lineTo(rX, lyPg - 3); ctx.stroke();
+          ctx.textAlign = "left"; ctx.fillStyle = "#81c784"; ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
+          ctx.fillText(`Pago: ${fmt(s.pg)}`, rX + 2, lyPg);
+        }
+      }
+
+      barra3D(ctx, cx + 4, by - hm, bw, hm, "#ff5252", "#ff1744", "#8e0000", "#560000", 8);
+    } else {
+      ctx.fillStyle = "#00e676"; ctx.beginPath(); ctx.arc(cx, by - ha, 5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#ff5252"; ctx.beginPath(); ctx.arc(cx, by - hm, 4, 0, Math.PI*2); ctx.fill();
+    }
+
+    const topV = by - ha;
+    if (s.is2027) {
+      const rX = cx + 18, rY = Math.max(padT + 20, topV - 46);
+      ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cx - 4, topV - 4); ctx.lineTo(rX, rY - 3); ctx.lineTo(rX + 8, rY - 3); ctx.stroke();
+      ctx.textAlign = "left"; ctx.fillStyle = "#ffffff"; ctx.font = "bold 11px 'Segoe UI', sans-serif";
+      ctx.fillText(fmt(s.v), rX + 10, rY);
+    } else {
+      const lblX = cx - 22, lblY = Math.max(padT + 14, topV - 14);
+      ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cx - bw/2 - 3, topV); ctx.lineTo(lblX, lblY - 3); ctx.lineTo(lblX - 8, lblY - 3); ctx.stroke();
+      ctx.textAlign = "right"; ctx.fillStyle = "#ffffff"; ctx.font = "bold 11px 'Segoe UI', sans-serif";
+      ctx.fillText(fmt(s.v), lblX - 10, lblY);
+
+      if (s.pct) {
+        const neg = s.pct.startsWith("-");
+        ctx.fillStyle = neg ? "#ff8a80" : "#eceff1";
+        ctx.fillText((neg ? "" : "+") + s.pct, lblX - 10, lblY - 15);
+      }
+    }
+
+    const topM = by - hm, mX = cx + bw + 12, mY = Math.min(by - 8, topM - 8);
+    ctx.strokeStyle = "rgba(255,213,79,0.5)";
+    ctx.beginPath(); ctx.moveTo(cx + 4 + bw/2, topM); ctx.lineTo(mX, mY - 3); ctx.stroke();
+    ctx.textAlign = "left"; ctx.fillStyle = "#ffd54f"; ctx.font = "bold 10px 'Segoe UI', sans-serif";
+    ctx.fillText(fmt(s.v / 12), mX + 3, mY);
+
+    ctx.textAlign = "center"; ctx.fillStyle = "#e0e0e0"; ctx.font = "bold 11px 'Segoe UI', sans-serif";
+    ctx.fillText(s.ano, cx, by + 18);
+  });
+}
+
+function desenharGraficoCagr(pago, prov) {
+  const c = document.getElementById("grafCagr"); if (!c) return;
+  const ctx = c.getContext("2d"), W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#2b2d30"); bg.addColorStop(1, "#18191b");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  const anos = ["2019","2020","2021","2022","2023","2024","2025","2026","2027"];
+  const base2019 = st.hist[0] ? st.hist[0][1] : 973.02;
+  const histMap = {};
+  st.hist.forEach(h => { histMap[h[0]] = h[1]; });
+  histMap[String(st.ano)] = (+pago || 0) + (+prov || 0);
+
+  const serieReal = anos.map(a => histMap[a] !== undefined ? histMap[a] : null);
+  const serie30 = anos.map((_, idx) => base2019 * Math.pow(1.30, idx));
+  const serie60 = anos.map((_, idx) => base2019 * Math.pow(1.60, idx));
+
+  const maxV = Math.max(...serie60, ...serieReal.filter(v => v !== null), 45000) * 1.08;
+  const minV = -5000;
+  const padL = 95, padR = 65, padT = 58, padB = 42, plotW = W - padL - padR, plotH = H - padT - padB;
+  const yOf = v => padT + ((maxV - v) / (maxV - minV)) * plotH;
+
+  ctx.font = "10px 'Segoe UI', sans-serif"; ctx.textAlign = "right";
+  for (let v = -5000; v <= maxV; v += 5000) {
+    const y = yOf(v);
+    ctx.strokeStyle = v === 0 ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.06)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillStyle = "#b0bec5";
+    ctx.fillText(v === 0 ? "R$ -" : fmt(v), padL - 10, y + 3);
+  }
+
+  ctx.textAlign = "center"; ctx.fillStyle = "#ffffff"; ctx.font = "bold 14px 'Segoe UI', sans-serif";
+  ctx.fillText("Evolução do CAGR.", W * 0.62, 52);
+
+  const step = plotW / anos.length;
+  const xOf = i => padL + i * step + step / 2;
+
+  // Curva CAGR 30% a.a. (Verde)
+  ctx.strokeStyle = "#66bb6a"; ctx.lineWidth = 2.6; ctx.beginPath();
+  serie30.forEach((v, i) => { if (i === 0) ctx.moveTo(xOf(i), yOf(v)); else ctx.lineTo(xOf(i), yOf(v)); });
+  ctx.stroke();
+  ctx.fillStyle = "#ffffff"; ctx.font = "bold 11.5px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("CAGR 30 % a.a.", xOf(8) - 10, yOf(serie30[8]) - 18);
+
+  // Curva CAGR 60% a.a. (Roxa)
+  ctx.strokeStyle = "#8e24aa"; ctx.lineWidth = 2.6; ctx.beginPath();
+  serie60.forEach((v, i) => { if (i === 0) ctx.moveTo(xOf(i), yOf(v)); else ctx.lineTo(xOf(i), yOf(v)); });
+  ctx.stroke();
+  ctx.fillStyle = "#ffffff"; ctx.font = "bold 11.5px 'Segoe UI', sans-serif"; ctx.textAlign = "right";
+  ctx.fillText("CAGR 60 % a.a.", xOf(7) - 12, yOf(serie60[7]) - 8);
+
+  // Linha de Tendência Polinomial Vermelha/Laranja (2019-2026)
+  ctx.strokeStyle = "#e64a19"; ctx.lineWidth = 2.2; ctx.beginPath();
+  let startedTrend = false;
+  serieReal.forEach((v, i) => {
+    if (v === null) return;
+    const smoothV = v * (i === 6 ? 0.96 : (i === 7 ? 0.99 : 1));
+    if (!startedTrend) { ctx.moveTo(xOf(i), yOf(smoothV)); startedTrend = true; }
+    else ctx.lineTo(xOf(i), yOf(smoothV));
+  });
+  ctx.stroke();
+
+  // Curva Real do Portfólio (Azul Claro)
+  ctx.strokeStyle = "#4fc3f7"; ctx.lineWidth = 2.6; ctx.beginPath();
+  let startedReal = false;
+  serieReal.forEach((v, i) => {
+    if (v === null) return;
+    if (!startedReal) { ctx.moveTo(xOf(i), yOf(v)); startedReal = true; }
+    else ctx.lineTo(xOf(i), yOf(v));
+  });
+  ctx.stroke();
+
+  // Rótulos em Amarelo e Eixo X
+  anos.forEach((ano, i) => {
+    const cx = xOf(i), v = serieReal[i];
+    ctx.textAlign = "center"; ctx.fillStyle = "#e0e0e0"; ctx.font = "bold 11px 'Segoe UI', sans-serif";
+    ctx.fillText(ano, cx, H - 14);
+
+    if (v !== null) {
+      const y = yOf(v);
+      ctx.fillStyle = "#4fc3f7"; ctx.beginPath(); ctx.arc(cx, y, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffd54f"; ctx.font = "bold 11px 'Segoe UI', sans-serif";
+      if (ano === "2025") {
+        ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(cx + 12, y + 26); ctx.stroke();
+        ctx.textAlign = "left"; ctx.fillText(fmt(v), cx + 15, y + 30);
+      } else if (ano === "2026") {
+        ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(cx + 14, y + 16); ctx.stroke();
+        ctx.textAlign = "left"; ctx.fillText(fmt(v), cx + 17, y + 20);
+      } else {
+        ctx.textAlign = "center"; ctx.fillText(fmt(v), cx, y - 16);
+      }
+    }
+  });
+}
+// =========================================================================
+// 6. ABA 3 — PROVENTOS, INVESTIDOR10 PRO, MDI, TWR & IMPOSTO DE RENDA
+// =========================================================================
+function sincronizarCaixaProventos() {
+  const anoStr = String(st.ano);
+  const proxAnoStr = String(st.ano + 1);
+
+  const prov2026 = (st.proventosLista || [])
+    .filter(p => p.status === "A Receber" && p.dataPag && p.dataPag >= "2026-12-10" && p.dataPag.startsWith(anoStr))
+    .reduce((s, p) => s + (+p.liquido || 0), 0);
+
+  const baixadosPos10Dez = (st.proventosLista || [])
+    .filter(p => p.status === "Pago" && p.dataPag && p.dataPag >= "2026-12-10" && p.dataPag.startsWith(anoStr))
+    .reduce((s, p) => s + (+p.liquido || 0), 0);
+
+  const meses2027 = st.proventosMensal[proxAnoStr] || Array(12).fill(0);
+  st.pago2027 = +meses2027.reduce((s, v) => s + (+v || 0), 0).toFixed(2);
+  st.prov2027 = +(st.proventosLista || [])
+    .filter(p => p.status === "A Receber" && p.dataPag && p.dataPag.startsWith(proxAnoStr))
+    .reduce((s, p) => s + (+p.liquido || 0), 0)
+    .toFixed(2);
+
+  st.pago = +(23668.38 + baixadosPos10Dez).toFixed(2);
+  st.prov = +(prov2026 > 0 ? prov2026 : Math.max(0, 336.18 - baixadosPos10Dez)).toFixed(2);
+
+  document.getElementById("pago").value = st.pago.toFixed(2);
+  document.getElementById("prov").value = st.prov.toFixed(2);
+  const temSugestao = st.ativos.some(a => (a.mov || 0) > 0);
+  calcular(temSugestao);
+}
+
+function importarTextoInvestidor10() {
+  const box = document.getElementById("txtImpInv10");
+  const texto = (box && box.value || "").trim();
+  if (!texto) return alert("Cole primeiro a tabela copiada do Investidor10 Pro (Ctrl+V).");
+
+  const linhas = texto.split(/\r?\n/);
+  const parseBR = s => parseFloat((s || "0").replace(/[R$\s.]/g, "").replace(",", ".")) || 0;
+  const toISO = d => (d && d.includes("/")) ? d.trim().split("/").reverse().join("-") : (d || "").trim();
+  let novos = 0;
+
+  linhas.forEach(linha => {
+    const cols = linha.split("\t").map(c => c.trim());
+    if (cols.length >= 10 && /^[A-Z]{4}\d{1,2}$/.test(cols[0]) && (cols[2] === "A Receber" || cols[2] === "Pago")) {
+      const ativo = cols[0];
+      const status = cols[2];
+      const tipo = cols[3];
+      const dataCom = toISO(cols[4]);
+      const dataPag = toISO(cols[5]);
+      const qtd = parseBR(cols[6]);
+      const bruto = parseBR(cols[8]);
+      const liquido = parseBR(cols[9]);
+
+      const existe = (st.proventosLista || []).some(p =>
+        p.ativo === ativo && p.dataPag === dataPag && Math.abs((+p.liquido || 0) - liquido) < 0.02
+      );
+
+      if (!existe && liquido > 0) {
+        st.proventosLista.unshift({
+          id: Date.now() + Math.random(),
+          ativo, status, tipo, dataCom, dataPag, qtd, bruto, liquido
+        });
+        if (status === "Pago" && dataPag.includes("-")) {
+          const [ano, mes] = dataPag.split("-");
+          const idxMes = parseInt(mes, 10) - 1;
+          if (!st.proventosMensal[ano]) st.proventosMensal[ano] = Array(12).fill(0);
+          if (idxMes >= 0 && idxMes < 12) {
+            st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + liquido).toFixed(2);
+          }
+        }
+        novos++;
+      }
+    }
+  });
+
+  if (box) box.value = "";
+  sincronizarCaixaProventos();
+  renderAba3();
+  alert(`${novos} provento(s) importado(s) sem duplicidade!`);
+}
+
+function darBaixaProvento(id) {
+  const item = (st.proventosLista || []).find(p => p.id === id);
+  if (!item || item.status === "Pago") return;
+  item.status = "Pago";
+  if (item.dataPag && item.dataPag.includes("-")) {
+    const [ano, mes] = item.dataPag.split("-");
+    const idxMes = parseInt(mes, 10) - 1;
+    if (!st.proventosMensal[ano]) st.proventosMensal[ano] = Array(12).fill(0);
+    if (idxMes >= 0 && idxMes < 12) st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + (+item.liquido || 0)).toFixed(2);
+  }
+  sincronizarCaixaProventos();
+  renderAba3();
+}
+
+function adicionarProvento() {
+  const ativo = (document.getElementById("npAtivo").value || "").toUpperCase().trim();
+  const tipo = document.getElementById("npTipo").value, status = document.getElementById("npStatus").value;
+  const dataCom = document.getElementById("npDataCom").value || new Date().toISOString().slice(0,10);
+  const dataPag = document.getElementById("npDataPag").value || new Date().toISOString().slice(0,10);
+  const qtd = +document.getElementById("npQtd").value || 0, liquido = +document.getElementById("npLiquido").value || 0;
+  if (!ativo || liquido <= 0) return alert("Informe o Ativo e o Valor Líquido R$.");
+  st.proventosLista.unshift({ id: Date.now(), ativo, status, tipo, dataCom, dataPag, qtd, bruto: liquido, liquido });
+  if (status === "Pago" && dataPag.includes("-")) {
+    const [ano, mes] = dataPag.split("-");
+    const idxMes = parseInt(mes, 10) - 1;
+    if (!st.proventosMensal[ano]) st.proventosMensal[ano] = Array(12).fill(0);
+    if (idxMes >= 0 && idxMes < 12) st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + liquido).toFixed(2);
+  }
+  document.getElementById("npAtivo").value = ""; document.getElementById("npQtd").value = ""; document.getElementById("npLiquido").value = "";
+  sincronizarCaixaProventos();
+  renderAba3();
+}
+
+function excluirProvento(id) {
+  if (!confirm("Remover este lançamento de provento?")) return;
+  st.proventosLista = (st.proventosLista || []).filter(p => p.id !== id);
+  sincronizarCaixaProventos();
+  renderAba3();
+}
+function renderTabelaProventos() {
+  const tb = document.getElementById("tbodyMeusProventos"); if (!tb) return;
+  const fStatus = document.getElementById("filtroProvStatus").value;
+  const fAtivo = (document.getElementById("filtroProvAtivo").value || "").toUpperCase().trim();
+  const lista = (st.proventosLista || []).filter(p => (fStatus === "TODOS" || p.status === fStatus) && (!fAtivo || p.ativo.includes(fAtivo)));
+  const totRec = (st.proventosLista || []).filter(p => p.status === "A Receber").reduce((s, p) => s + (+p.liquido || 0), 0);
+  const badge = document.getElementById("a3TotReceberBadge");
+  if (badge) badge.textContent = `A Receber: ${fmt(totRec)} (${(st.proventosLista || []).filter(p => p.status === "A Receber").length} lançamentos)`;
+  const fmtData = d => d && d.includes("-") ? d.split("-").reverse().join("/") : (d || "—");
+  tb.innerHTML = lista.map(p => {
+    const valAcao = p.qtd > 0 ? (p.liquido / p.qtd) : 0, isPago = p.status === "Pago";
+    return `<tr><td><b>${p.ativo}</b></td><td><span class="badge-st ${isPago ? 'st-pago' : 'st-receber'}">${p.status}</span></td><td>${p.tipo}</td><td>${fmtData(p.dataCom)}</td><td><b>${fmtData(p.dataPag)}</b></td><td>${(+p.qtd || 0).toLocaleString("pt-BR")}</td><td>${fmt(valAcao)}</td><td>${fmt(+p.bruto || +p.liquido || 0)}</td><td style="font-weight:bold;color:${isPago ? '#2e7d32' : '#e65100'}">${fmt(+p.liquido || 0)}</td><td style="white-space:nowrap">${!isPago ? `<button class="btn" style="background:#2e7d32;padding:3px 7px;font-size:10px" onclick="darBaixaProvento(${p.id})">✅ Marcar Pago</button>` : `<span style="font-size:10px;color:#2e7d32;font-weight:bold">✔ Recebido</span>`} <button class="btn" style="background:#c62828;padding:3px 6px;font-size:10px;margin-left:3px" onclick="excluirProvento(${p.id})">✕</button></td></tr>`;
+  }).join("") || `<tr><td colspan="10" style="color:#78909c;padding:12px">Nenhum provento encontrado.</td></tr>`;
+}
+
+function editarCelulaProvento(ano, idxMes, val) {
+  if (!st.proventosMensal[ano]) st.proventosMensal[ano] = Array(12).fill(0);
+  st.proventosMensal[ano][idxMes] = Math.max(0, +val || 0);
+  if (String(ano) === String(st.ano)) sincronizarCaixaProventos();
+  renderAba3();
+}
+
+function addAnoProvento() {
+  const ano = prompt("Digite o ano (ex: 2028):");
+  if (!ano || !/^\d{4}$/.test(ano.trim())) return;
+  if (!st.proventosMensal[ano.trim()]) st.proventosMensal[ano.trim()] = Array(12).fill(0);
+  renderAba3();
+}
+
+function renderAba3() {
+  const despInp = document.getElementById("a3DespesaInp"); if (despInp) despInp.value = st.despesaMensal || 12000;
+  renderTabelaProventos();
+  const anos = Object.keys(st.proventosMensal || {}).sort((a, b) => (+b) - (+a));
+  const tbHist = document.getElementById("tbodyHistMensal");
+  let somaGeral = 0, somaColunas = Array(12).fill(0);
+  if (tbHist) {
+    tbHist.innerHTML = anos.map(ano => {
+      const vals = st.proventosMensal[ano] || Array(12).fill(0), totAno = vals.reduce((s, v) => s + (+v || 0), 0);
+      somaGeral += totAno; vals.forEach((v, i) => somaColunas[i] += (+v || 0));
+      const cells = vals.map((v, i) => `<td><input type="number" step="0.01" value="${(+v || 0).toFixed(2)}" style="width:62px;font-size:11px;padding:2px" onchange="editarCelulaProvento('${ano}',${i},this.value)"></td>`).join("");
+      return `<tr><td><b>${ano}</b></td>${cells}<td style="font-weight:bold;color:#1565c0">${fmt(totAno/12)}</td><td style="font-weight:bold;color:#2e7d32">${fmt(totAno)}</td></tr>`;
+    }).join("");
+    const tfHist = document.getElementById("tfootHistMensal");
+    if (tfHist) tfHist.innerHTML = `<tr><td>TOTAL</td>${somaColunas.map(v => `<td>${fmt(v)}</td>`).join("")}<td>${fmt(somaGeral / Math.max(1, anos.length * 12))}</td><td>${fmt(somaGeral)}</td></tr>`;
+  }
+  const m2026 = st.proventosMensal["2026"] || Array(12).fill(0), tot12m = m2026.reduce((s, v) => s + (+v || 0), 0), media12m = tot12m / 12;
+  const desp = Math.max(1, +st.despesaMensal || 12000);
+  if (document.getElementById("a3Media12m")) document.getElementById("a3Media12m").textContent = fmt(media12m);
+  if (document.getElementById("a3Meta5kTxt")) document.getElementById("a3Meta5kTxt").textContent = `${((media12m / 5000) * 100).toFixed(2).replace(".", ",")}% da Meta 1 (R$ 5.000/mês)`;
+  if (document.getElementById("a3Tot12m")) document.getElementById("a3Tot12m").textContent = fmt(tot12m);
+  if (document.getElementById("a3TotGeral")) document.getElementById("a3TotGeral").textContent = `Acumulado Histórico: ${fmt(somaGeral)}`;
+  if (document.getElementById("a3CobPct")) document.getElementById("a3CobPct").textContent = ((media12m / desp) * 100).toFixed(1).replace(".", ",") + "%";
+  const p5k = Math.min(100, (media12m / 5000) * 100), p9k = Math.min(100, (media12m / 9000) * 100);
+  if (document.getElementById("a3Pct5k")) document.getElementById("a3Pct5k").textContent = p5k.toFixed(1) + "%";
+  if (document.getElementById("a3Bar5k")) document.getElementById("a3Bar5k").style.width = p5k + "%";
+  if (document.getElementById("a3Bar5kTxt")) document.getElementById("a3Bar5kTxt").textContent = `${fmt(media12m)} / R$ 5.000,00`;
+  if (document.getElementById("a3Pct9k")) document.getElementById("a3Pct9k").textContent = p9k.toFixed(1) + "%";
+  if (document.getElementById("a3Bar9k")) document.getElementById("a3Bar9k").style.width = p9k + "%";
+  if (document.getElementById("a3Bar9kTxt")) document.getElementById("a3Bar9kTxt").textContent = `${fmt(media12m)} / R$ 9.000,00`;
+  const real = (+document.getElementById("real").value || 20) / 100, inf = (+document.getElementById("inf").value || 5) / 100, nom = (1 + real) * (1 + inf) - 1;
+  const proj2038 = media12m * Math.pow(1 + nom, Math.max(1, 2038 - st.ano));
+  if (document.getElementById("a3Proj2038Txt")) document.getElementById("a3Proj2038Txt").textContent = `Projeção 2038 (CAGR ${(nom*100).toFixed(1)}%): ${fmt(proj2038)}/mês`;
+
+  // Alerta automático de Data Com (MDI mês atual e próximo)
+  const mesesNomesFull = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+  const mesAtual = new Date().getMonth(), proxMes = (mesAtual + 1) % 12;
+  const acoesAtivas = st.ativos.filter(a => a.classe !== "RF");
+  const anuncAtual = acoesAtivas.filter(a => st.agfMetas[a.ticker] && st.agfMetas[a.ticker].mdi[mesAtual]).map(a => a.ticker);
+  const anuncProx = acoesAtivas.filter(a => st.agfMetas[a.ticker] && st.agfMetas[a.ticker].mdi[proxMes]).map(a => a.ticker);
+  const elMdiAlert = document.getElementById("bannerMdiAlerta");
+  if (elMdiAlert) {
+    elMdiAlert.innerHTML = `
+      <div>📅 <b>${mesesNomesFull[mesAtual]} (Mês Atual):</b> ${anuncAtual.length ? `<span style="color:#1b5e20;font-weight:bold">${anuncAtual.join(", ")}</span>` : "Sem histórico recorrente"}</div>
+      <div>⏭️ <b>${mesesNomesFull[proxMes]} (Próximo Mês):</b> ${anuncProx.length ? `<span style="color:#1565c0;font-weight:bold">${anuncProx.join(", ")}</span>` : "Sem histórico recorrente"}</div>`;
+  }
+
+  const tbAgf = document.getElementById("tbodyAgfMdi");
+  let sumQtd = 0, sumMeta = 0, sumFalta = 0, sumRendaReal = 0, sumAcoesGratis = 0;
+  if (tbAgf) {
+    tbAgf.innerHTML = acoesAtivas.map(a => {
+      if (!st.agfMetas[a.ticker]) st.agfMetas[a.ticker] = { meta: 5000, lpa: 0, renda2026: a.qtd * a.div, mdi: Array(12).fill(0) };
+      const cfg = st.agfMetas[a.ticker], falta = Math.max(0, cfg.meta - a.qtd), pctM = cfg.meta > 0 ? Math.min(100, (a.qtd / cfg.meta) * 100) : 0, ey = a.preco > 0 ? (cfg.lpa / a.preco) * 100 : 0;
+      const magicNum = a.div > 0 ? Math.ceil(a.preco / a.div) : 0;
+      const acoesGratis = a.preco > 0 ? Math.floor((a.qtd * a.div) / a.preco) : 0;
+      sumQtd += a.qtd; sumMeta += cfg.meta; sumFalta += falta; sumRendaReal += (+cfg.renda2026 || 0); sumAcoesGratis += acoesGratis;
+      const mdiCells = (cfg.mdi || Array(12).fill(0)).map((m, idxM) => `<td class="mdi-cell ${m ? 'mdi-on' : ''} ${idxM === mesAtual ? 'mdi-atual' : ''}" onclick="st.agfMetas['${a.ticker}'].mdi[${idxM}]=st.agfMetas['${a.ticker}'].mdi[${idxM}]?0:1;renderAba3();salvarLocal()">${m ? 'X' : '—'}</td>`).join("");
+      return `<tr><td><b>${a.ticker}</b></td><td>${a.qtd.toLocaleString("pt-BR")}</td><td><input type="number" step="100" value="${cfg.meta}" style="width:65px" onchange="st.agfMetas['${a.ticker}'].meta=+this.value;renderAba3();salvarLocal()"></td><td style="color:${falta > 0 ? '#e65100' : '#2e7d32'};font-weight:bold">${falta.toLocaleString("pt-BR")}</td><td style="font-weight:bold">${pctM.toFixed(1)}%</td><td style="font-weight:bold;color:#6a1b9a">${magicNum > 0 ? magicNum.toLocaleString("pt-BR") : "—"}</td><td style="font-weight:bold;color:#00897b">+${acoesGratis.toLocaleString("pt-BR")}</td><td><input type="number" step="0.01" value="${(+cfg.lpa || 0).toFixed(2)}" style="width:55px" onchange="st.agfMetas['${a.ticker}'].lpa=+this.value;renderAba3();salvarLocal()"></td><td style="font-weight:bold;color:#1565c0">${ey.toFixed(2).replace(".", ",")}%</td><td style="font-weight:bold;color:#2e7d32">${fmt(+cfg.renda2026 || 0)}</td>${mdiCells}</tr>`;
+    }).join("");
+    const tfAgf = document.getElementById("tfootAgfMdi");
+    if (tfAgf) tfAgf.innerHTML = `<tr><td>TOTAIS</td><td>${sumQtd.toLocaleString("pt-BR")}</td><td>${sumMeta.toLocaleString("pt-BR")}</td><td>${sumFalta.toLocaleString("pt-BR")}</td><td>${sumMeta > 0 ? ((sumQtd / sumMeta) * 100).toFixed(1) : 0}%</td><td>—</td><td>+${sumAcoesGratis.toLocaleString("pt-BR")}</td><td>—</td><td>—</td><td>${fmt(sumRendaReal)}</td><td colspan="12">Mapa do Dividendo Inteligente (Mês atual em destaque)</td></tr>`;
+  }
+
+  // Relatório Consolidado de Imposto de Renda (Bens e Direitos)
+  const tbIr = document.getElementById("tbodyIrRelatorio");
+  if (tbIr) {
+    let totCustoIr = 0, totMercIr = 0, totProvIr = 0;
+    tbIr.innerHTML = acoesAtivas.map(a => {
+      const pm = a.pm || a.preco || 0, custo = a.qtd * pm, merc = a.qtd * a.preco, lucro = merc - custo;
+      const provAt = (st.proventosLista || []).filter(p => p.ativo === a.ticker && p.status === "Pago").reduce((s, p) => s + (+p.liquido || 0), 0);
+      totCustoIr += custo; totMercIr += merc; totProvIr += provAt;
+      return `<tr><td><b>${a.ticker}</b></td><td>${a.qtd.toLocaleString("pt-BR")}</td><td>${fmt(pm)}</td><td style="font-weight:bold;color:#1b365d">${fmt(custo)}</td><td>${fmt(merc)}</td><td style="color:${lucro >= 0 ? '#2e7d32' : '#c62828'};font-weight:bold">${(lucro >= 0 ? "+" : "") + fmt(lucro)}</td><td style="color:#00897b;font-weight:bold">${fmt(provAt)}</td></tr>`;
+    }).join("");
+    const tfIr = document.getElementById("tfootIrRelatorio");
+    if (tfIr) tfIr.innerHTML = `<tr><td>TOTAL BENS E DIREITOS</td><td>—</td><td>—</td><td>${fmt(totCustoIr)}</td><td>${fmt(totMercIr)}</td><td>${((totMercIr - totCustoIr) >= 0 ? "+" : "") + fmt(totMercIr - totCustoIr)}</td><td>${fmt(totProvIr)}</td></tr>`;
+  }
+
+  const tbTwr = document.getElementById("tbodyTwr");
+  if (tbTwr) {
+    const anosTwr = Object.keys(st.rentabilidadeTWR || {}).sort((a, b) => (+a) - (+b));
+    let fatorAcum = 1;
+    const linhas = anosTwr.map(ano => {
+      const m = st.rentabilidadeTWR[ano] || Array(12).fill(0);
+      let fatorAno = 1; m.forEach(p => { fatorAno *= (1 + (+p || 0) / 100); }); fatorAcum *= fatorAno;
+      return { ano, m, retAno: (fatorAno - 1) * 100, retAcum: (fatorAcum - 1) * 100 };
+    }).reverse();
+    if (linhas.length && document.getElementById("a3TwrTotal")) document.getElementById("a3TwrTotal").textContent = fmtPct(linhas[0].retAcum);
+    tbTwr.innerHTML = linhas.map(l => {
+      const cells = l.m.map((v, idxM) => { const val = +v || 0; return `<td><input type="number" step="0.01" class="${val > 0 ? 'twr-pos' : (val < 0 ? 'twr-neg' : '')}" value="${val.toFixed(2)}" style="width:54px;font-size:11px;padding:2px" onchange="st.rentabilidadeTWR['${l.ano}'][${idxM}]=+this.value;renderAba3();renderAba5();salvarLocal()"></td>`; }).join("");
+      return `<tr><td><b>${l.ano}</b></td>${cells}<td class="${l.retAno >= 0 ? 'twr-pos' : 'twr-neg'}">${fmtPct(l.retAno)}</td><td class="${l.retAcum >= 0 ? 'twr-pos' : 'twr-neg'}">${fmtPct(l.retAcum)}</td></tr>`;
+    }).join("");
+  }
+  desenharGraficoProventos();
+}
+
+function desenharGraficoProventos() {
+  ["2019","2020","2021"].forEach(y => { if (!st.proventosMensal[y] && PROVENTOS_MENSAL_PADRAO[y]) st.proventosMensal[y] = [...PROVENTOS_MENSAL_PADRAO[y]]; });
+  const c = document.getElementById("grafProvA3"); if (!c) return;
+  const ctx = c.getContext("2d"), W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#263238"); bg.addColorStop(1, "#141a1d");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  const anosAsc = Object.keys(st.proventosMensal || {}).sort((a, b) => (+a) - (+b));
+  const selAno = document.getElementById("selAnoProvGraf");
+  if (selAno && selAno.options.length !== anosAsc.length) {
+    const prev = selAno.value || "2026";
+    selAno.innerHTML = [...anosAsc].reverse().map(a => `<option value="${a}" ${a===prev?"selected":""}>${a}</option>`).join("");
+  }
+
+  const modoVis = document.getElementById("selModoProvGraf").value;
+  const estilo = window.tipoProvGraf || (modoVis === "MENSAL_CONT" ? "linha" : "barras");
+  const mesesNomes = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+  let pontos = [], titulo = "", sub = "";
+
+  if (modoVis === "MENSAL_ANO") {
+    const anoSel = (selAno && selAno.value) || "2026";
+    const arr = st.proventosMensal[anoSel] || Array(12).fill(0);
+    pontos = arr.map((v, i) => ({ lbl: mesesNomes[i], val: +v || 0 }));
+    const tot = pontos.reduce((s, p) => s + p.val, 0);
+    titulo = `Proventos Mensais — ${anoSel}`;
+    sub = `Total ${anoSel}: ${fmt(tot)}  |  Média Mensal: ${fmt(tot / 12)}`;
+  } else if (modoVis === "MENSAL_CONT") {
+    anosAsc.forEach(ano => {
+      (st.proventosMensal[ano] || Array(12).fill(0)).forEach((v, i) => {
+        pontos.push({ lbl: `${mesesNomes[i]}/${ano.slice(2)}`, val: +v || 0, showLbl: i === 0 || i === 6 });
+      });
+    });
+    const tot = pontos.reduce((s, p) => s + p.val, 0);
+    titulo = `Evolução Mensal Contínua (${anosAsc[0] || "2019"} a ${anosAsc[anosAsc.length-1] || "2027"})`;
+    sub = `${pontos.length} meses mapeados  |  Acumulado Geral: ${fmt(tot)}  |  Linha Amarela: Média Móvel 12M`;
+  } else if (modoVis === "TRIMESTRAL") {
+    anosAsc.forEach(ano => {
+      const m = st.proventosMensal[ano] || Array(12).fill(0);
+      for (let t = 0; t < 4; t++) {
+        const vTri = (+m[t*3]||0) + (+m[t*3+1]||0) + (+m[t*3+2]||0);
+        pontos.push({ lbl: `${t+1}T/${ano.slice(2)}`, val: vTri, showLbl: true });
+      }
+    });
+    const maxT = pontos.reduce((m, p) => p.val > m.val ? p : m, { lbl: "-", val: 0 });
+    titulo = `Evolução Trimestral (${anosAsc[0] || "2019"} a ${anosAsc[anosAsc.length-1] || "2027"})`;
+    sub = `Recorde Trimestral: ${maxT.lbl} (${fmt(maxT.val)})`;
+  } else {
+    anosAsc.forEach((ano, idx) => {
+      const tot = (st.proventosMensal[ano] || Array(12).fill(0)).reduce((s, v) => s + (+v || 0), 0);
+      const ant = idx > 0 ? pontos[idx - 1].val : 0;
+      const yoy = ant > 0 ? ((tot / ant - 1) * 100) : null;
+      pontos.push({ lbl: ano, val: tot, yoy, showLbl: true });
+    });
+    const tot = pontos.reduce((s, p) => s + p.val, 0);
+    titulo = `Evolução Anual de Proventos (${anosAsc[0] || "2019"} a ${anosAsc[anosAsc.length-1] || "2027"})`;
+    sub = `Total Acumulado Histórico: ${fmt(tot)}`;
+  }
+
+  const padL = 90, padR = 35, padT = 62, padB = 34, plotW = W - padL - padR, plotH = H - padT - padB, by = H - padB;
+  const maxV = Math.max(...pontos.map(p => p.val), 1) * 1.18;
+
+  ctx.font = "10px 'Segoe UI', sans-serif"; ctx.textAlign = "right";
+  for (let i = 0; i <= 4; i++) {
+    const v = (maxV / 4) * i, y = by - (v / maxV) * plotH;
+    ctx.strokeStyle = i === 0 ? "rgba(255,255,255,0.25)" : "rgba(255,255,255,0.07)";
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillStyle = "#b0bec5"; ctx.fillText(i === 0 ? "R$ 0" : fmt(v), padL - 8, y + 3);
+  }
+
+  ctx.textAlign = "left"; ctx.fillStyle = "#ffd54f"; ctx.font = "bold 13.5px 'Segoe UI', sans-serif";
+  ctx.fillText(titulo, padL, 22);
+  ctx.fillStyle = "#eceff1"; ctx.font = "bold 11.5px 'Segoe UI', sans-serif";
+  ctx.fillText(sub, padL, 41);
+
+  if (!pontos.length) return;
+  const step = plotW / pontos.length;
+
+  if (estilo === "linha") {
+    ctx.strokeStyle = "#00e676"; ctx.lineWidth = 2.2; ctx.beginPath();
+    pontos.forEach((p, i) => {
+      const x = padL + i * step + step / 2, y = by - (p.val / maxV) * plotH;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(0, 230, 118, 0.12)";
+    ctx.lineTo(padL + (pontos.length - 1) * step + step / 2, by);
+    ctx.lineTo(padL + step / 2, by); ctx.closePath(); ctx.fill();
+  }
+
+  // Linha de Média Móvel de 12 Meses no modo MENSAL_CONT
+  if (modoVis === "MENSAL_CONT" && pontos.length >= 12) {
+    ctx.save();
+    ctx.strokeStyle = "#ffd54f";
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    for (let i = 11; i < pontos.length; i++) {
+      let soma12 = 0;
+      for (let j = i - 11; j <= i; j++) soma12 += pontos[j].val;
+      const mm12 = soma12 / 12;
+      const x = padL + i * step + step / 2, y = by - (mm12 / maxV) * plotH;
+      if (i === 11) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  pontos.forEach((p, i) => {
+    const cx = padL + i * step + step / 2, h = (p.val / maxV) * plotH, y = by - h;
+    if (estilo === "barras") {
+      const bw = Math.max(4, Math.min(34, step * 0.62));
+      const g = ctx.createLinearGradient(0, y, 0, by);
+      g.addColorStop(0, "#00e676"); g.addColorStop(1, "#00695c");
+      ctx.fillStyle = g; ctx.fillRect(cx - bw / 2, y, bw, h);
+    } else if (p.val > 0) {
+      ctx.fillStyle = "#00e676"; ctx.beginPath(); ctx.arc(cx, y, pontos.length > 40 ? 2.5 : 4, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.textAlign = "center";
+    if (pontos.length <= 40 && p.val > 0) {
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
+      ctx.fillText(p.val >= 1000 ? (p.val/1000).toFixed(1).replace(".",",")+"k" : p.val.toFixed(0), cx, y - 6);
+      if (typeof p.yoy === "number") {
+        ctx.fillStyle = p.yoy >= 0 ? "#81c784" : "#ff8a80";
+        ctx.fillText((p.yoy >= 0 ? "+" : "") + p.yoy.toFixed(0) + "%", cx, y - 18);
+      }
+    } else if (pontos.length > 40 && p.val >= 4000) {
+      ctx.fillStyle = "#ffd54f"; ctx.font = "bold 9px 'Segoe UI', sans-serif";
+      ctx.fillText((p.val/1000).toFixed(1).replace(".",",")+"k", cx, y - 6);
+    }
+
+    if (pontos.length <= 36 || p.showLbl) {
+      ctx.fillStyle = "#cfd8dc"; ctx.font = "10px 'Segoe UI', sans-serif";
+      ctx.fillText(p.lbl, cx, by + 16);
+    }
+  });
+}
+// =========================================================================
+// 7. ABA 4 — ORÇAMENTO MENSAL INTEGRADO
+// =========================================================================
+const GRUPOS_ORC_PADRAO = {
+  dez2026: {
+    salProj: 24671.04, salReal: 24671.04,
+    outProj: 14734.48, outReal: 14734.48,
+    dizProj: 3940.55,  dizReal: 3940.55,
+    apRecProj: 0,      apRecReal: 0,
+    grupos: [
+      { id: 'fixas', nome: '1. DESPESAS FIXAS', col: 'esq', cor: '#1565c0', itens: [
+        { desc: 'Condomínio + Água', proj: 1185.00, real: 1185.00, pago: true },
+        { desc: 'Luz (Enel)', proj: 330.00, real: 330.00, pago: true },
+        { desc: 'Internet + Celular', proj: 245.00, real: 245.00, pago: true },
+        { desc: 'Gás', proj: 95.00, real: 95.00, pago: true },
+        { desc: 'Plano de Saúde / Odonto', proj: 1450.00, real: 1450.00, pago: true }
+      ]},
+      { id: 'educacao', nome: '2. EDUCAÇÃO & FILHOS', col: 'esq', cor: '#2e7d32', itens: [
+        { desc: 'Colégio / Mensalidade', proj: 2450.00, real: 2450.00, pago: true },
+        { desc: 'Material / Cursos / Idiomas', proj: 480.00, real: 480.00, pago: true }
+      ]},
+      { id: 'transporte', nome: '3. TRANSPORTE & VEÍCULO', col: 'esq', cor: '#ef6c00', itens: [
+        { desc: 'Combustível', proj: 850.00, real: 850.00, pago: true },
+        { desc: 'Seguro / IPVA / Manutenção', proj: 620.00, real: 620.00, pago: true },
+        { desc: 'Estacionamento / Pedágio / App', proj: 210.00, real: 210.00, pago: true }
+      ]},
+      { id: 'alimentacao', nome: '4. ALIMENTAÇÃO & CASA', col: 'cen', cor: '#6a1b9a', itens: [
+        { desc: 'Supermercado / Feira', proj: 2600.00, real: 2600.00, pago: true },
+        { desc: 'Padaria / Açougue / Farmácia', proj: 750.00, real: 750.00, pago: true }
+      ]},
+      { id: 'lazer', nome: '5. LAZER, CARTÕES & VARIÁVEIS', col: 'cen', cor: '#00838f', itens: [
+        { desc: 'Fatura Cartão / Compras', proj: 3200.00, real: 3200.00, pago: true },
+        { desc: 'Restaurantes / Passeios / Viagem', proj: 1850.00, real: 1850.00, pago: true },
+        { desc: 'Imprevistos / Presentes / 13º', proj: 2400.00, real: 2400.00, pago: true }
+      ]},
+      { id: 'aportes', nome: '6. INVESTIMENTOS & RESERVAS (APORTES)', col: 'cen', cor: '#1b5e20', ehAporte: true, itens: [
+        { desc: 'Aporte Carteira Ações / FIIs', proj: 8500.00, real: 8500.00, pago: true },
+        { desc: 'Aporte Renda Fixa / Tesouro', proj: 4500.00, real: 4500.00, pago: true },
+        { desc: 'Reserva de Emergência / Dólar', proj: 3749.97, real: 3749.97, pago: true }
+      ]}
+    ]
+  },
+  normal: {
+    salProj: 24671.04, salReal: 0,
+    outProj: 0,        outReal: 0,
+    dizProj: 2467.10,  dizReal: 0,
+    apRecProj: 0,      apRecReal: 0,
+    grupos: [
+      { id: 'fixas', nome: '1. DESPESAS FIXAS', col: 'esq', cor: '#1565c0', itens: [
+        { desc: 'Condomínio + Água', proj: 1185.00, real: 0, pago: false },
+        { desc: 'Luz (Enel)', proj: 330.00, real: 0, pago: false },
+        { desc: 'Internet + Celular', proj: 245.00, real: 0, pago: false },
+        { desc: 'Gás', proj: 95.00, real: 0, pago: false },
+        { desc: 'Plano de Saúde / Odonto', proj: 1450.00, real: 0, pago: false }
+      ]},
+      { id: 'educacao', nome: '2. EDUCAÇÃO & FILHOS', col: 'esq', cor: '#2e7d32', itens: [
+        { desc: 'Colégio / Mensalidade', proj: 2450.00, real: 0, pago: false },
+        { desc: 'Material / Cursos / Idiomas', proj: 480.00, real: 0, pago: false }
+      ]},
+      { id: 'transporte', nome: '3. TRANSPORTE & VEÍCULO', col: 'esq', cor: '#ef6c00', itens: [
+        { desc: 'Combustível', proj: 850.00, real: 0, pago: false },
+        { desc: 'Seguro / IPVA / Manutenção', proj: 620.00, real: 0, pago: false },
+        { desc: 'Estacionamento / Pedágio / App', proj: 210.00, real: 0, pago: false }
+      ]},
+      { id: 'alimentacao', nome: '4. ALIMENTAÇÃO & CASA', col: 'cen', cor: '#6a1b9a', itens: [
+        { desc: 'Supermercado / Feira', proj: 2600.00, real: 0, pago: false },
+        { desc: 'Padaria / Açougue / Farmácia', proj: 750.00, real: 0, pago: false }
+      ]},
+      { id: 'lazer', nome: '5. LAZER, CARTÕES & VARIÁVEIS', col: 'cen', cor: '#00838f', itens: [
+        { desc: 'Fatura Cartão / Compras', proj: 2800.00, real: 0, pago: false },
+        { desc: 'Restaurantes / Passeios', proj: 1200.00, real: 0, pago: false },
+        { desc: 'Imprevistos / Presentes', proj: 600.00, real: 0, pago: false }
+      ]},
+      { id: 'aportes', nome: '6. INVESTIMENTOS & RESERVAS (APORTES)', col: 'cen', cor: '#1b5e20', ehAporte: true, itens: [
+        { desc: 'Aporte Carteira Ações / FIIs', proj: 3500.00, real: 0, pago: false },
+        { desc: 'Aporte Renda Fixa / Tesouro', proj: 1800.00, real: 0, pago: false },
+        { desc: 'Reserva de Emergência / Dólar', proj: 1038.94, real: 0, pago: false }
+      ]}
+    ]
+  }
+};
+
+function clonarObjOrc(o) { return JSON.parse(JSON.stringify(o)); }
+
+function getMesOrc(mes) {
+  if (!st.orc) st.orc = { mesAtual: '2026-12', caixa: { cartoes: 0, carteira: 0, banco: 0 }, meses: {} };
+  if (!st.orc.meses) st.orc.meses = {};
+  const chave = mes || st.orc.mesAtual || '2026-12';
+  if (!st.orc.meses[chave]) {
+    st.orc.meses[chave] = clonarObjOrc(chave === '2026-12' ? GRUPOS_ORC_PADRAO.dez2026 : GRUPOS_ORC_PADRAO.normal);
+  }
+  return st.orc.meses[chave];
+}
+
+function mudarMesOrc(mes) {
+  if (!st.orc) st.orc = { mesAtual: mes, caixa: { cartoes: 0, carteira: 0, banco: 0 }, meses: {} };
+  st.orc.mesAtual = mes;
+  getMesOrc(mes);
+  salvarEstado();
+  renderOrcamento();
+}
+
+function carregarMesPadraoNormal() {
+  const mes = st.orc.mesAtual || '2027-01';
+  if (!confirm(`Carregar o modelo padrão de Mês Normal (Salário R$ 24.671,04, Outros R$ 0,00, Dízimo R$ 2.467,10) em ${mes}?`)) return;
+  st.orc.meses[mes] = clonarObjOrc(GRUPOS_ORC_PADRAO.normal);
+  salvarEstado();
+  renderOrcamento();
+}
+
+function clonarMesAnteriorOrc() {
+  const sel = document.getElementById('orcMesSel');
+  const idx = sel.selectedIndex;
+  if (idx <= 0) { alert('Este já é o primeiro mês da lista (Dez/2026).'); return; }
+  const mesAnt = sel.options[idx - 1].value;
+  const mesAtual = sel.value;
+  const origem = getMesOrc(mesAnt);
+  const copia = clonarObjOrc(origem);
+  copia.salReal = 0; copia.outReal = 0; copia.dizReal = 0; copia.apRecReal = 0;
+  copia.grupos.forEach(g => g.itens.forEach(it => { it.real = 0; it.pago = false; }));
+  st.orc.meses[mesAtual] = copia;
+  salvarEstado();
+  renderOrcamento();
+}
+
+function zerarRealizadoOrc() {
+  const m = getMesOrc();
+  if (!confirm('Zerar todos os valores REAIS e desmarcar os pagamentos deste mês?')) return;
+  m.salReal = 0; m.outReal = 0; m.dizReal = 0; m.apRecReal = 0;
+  m.grupos.forEach(g => g.itens.forEach(it => { it.real = 0; it.pago = false; }));
+  salvarEstado();
+  renderOrcamento();
+}
+
+function atualizarReceitaOrc() {
+  const m = getMesOrc();
+  m.salProj = +document.getElementById('orcSalProj').value || 0;
+  m.salReal = +document.getElementById('orcSalReal').value || 0;
+  m.outProj = +document.getElementById('orcOutProj').value || 0;
+  m.outReal = +document.getElementById('orcOutReal').value || 0;
+  m.dizProj = +document.getElementById('orcDizProj').value || 0;
+  m.dizReal = +document.getElementById('orcDizReal').value || 0;
+  m.apRecProj = +document.getElementById('orcApRecProj').value || 0;
+  m.apRecReal = +document.getElementById('orcApRecReal').value || 0;
+  salvarEstado();
+  renderOrcamento();
+}
+
+function atualizarCaixaOrc() {
+  if (!st.orc.caixa) st.orc.caixa = { cartoes: 0, carteira: 0, banco: 0 };
+  st.orc.caixa.cartoes = +document.getElementById('cxCartoes').value || 0;
+  st.orc.caixa.carteira = +document.getElementById('cxCarteira').value || 0;
+  st.orc.caixa.banco = +document.getElementById('cxBanco').value || 0;
+  salvarEstado();
+  renderOrcamento();
+}
+
+function editarItemOrc(gIdx, iIdx, campo, val) {
+  const m = getMesOrc();
+  const it = m.grupos[gIdx].itens[iIdx];
+  if (campo === 'desc') it.desc = val;
+  else if (campo === 'proj') it.proj = +val || 0;
+  else if (campo === 'real') {
+    it.real = +val || 0;
+    if (it.real > 0) it.pago = true;
+  } else if (campo === 'pago') {
+    it.pago = !!val;
+    if (it.pago && it.real === 0) it.real = it.proj;
+    if (!it.pago) it.real = 0;
+  }
+  salvarEstado();
+  renderOrcamento();
+}
+
+function addItemOrc(gIdx) {
+  const desc = prompt('Descrição da despesa ou investimento:');
+  if (!desc || !desc.trim()) return;
+  const proj = parseFloat(prompt('Valor Projetado (R$):', '0')) || 0;
+  const m = getMesOrc();
+  m.grupos[gIdx].itens.push({ desc: desc.trim(), proj, real: 0, pago: false });
+  salvarEstado();
+  renderOrcamento();
+}
+
+function delItemOrc(gIdx, iIdx) {
+  const m = getMesOrc();
+  if (!confirm(`Remover "${m.grupos[gIdx].itens[iIdx].desc}"?`)) return;
+  m.grupos[gIdx].itens.splice(iIdx, 1);
+  salvarEstado();
+  renderOrcamento();
+}
+
+function enviarAporteParaCarteira() {
+  const m = getMesOrc();
+  const grpAp = m.grupos.find(g => g.ehAporte);
+  if (!grpAp) return;
+  const totReal = grpAp.itens.reduce((s, it) => s + (it.pago ? it.real : 0), 0);
+  const totProj = grpAp.itens.reduce((s, it) => s + it.proj, 0);
+  const valor = totReal > 0 ? totReal : totProj;
+  if (valor <= 0) { alert('Nenhum valor de aporte preenchido neste mês.'); return; }
+  document.getElementById('aporte').value = valor.toFixed(2);
+  st.aporte = valor;
+  salvarEstado();
+  const btnTab1 = document.querySelector(".tabs-nav .tab-btn");
+  abrirAba('aba1', btnTab1);
+  calcular(true);
+  alert(`Aporte de ${fmt(valor)} enviado para a Aba 1 (Carteira) e sugestão atualizada!`);
+}
+
+function renderOrcamento() {
+  const m = getMesOrc();
+  const sel = document.getElementById('orcMesSel');
+  if (sel) sel.value = st.orc.mesAtual || '2026-12';
+
+  const totRE = (st.reserva && st.reserva.itens) ? st.reserva.itens.reduce((s, x) => s + ((+x.qtd || 0) * (+x.pu || 0)), 0) : 0;
+  const elRE = document.getElementById('a4ResEmergSync');
+  if (elRE) elRE.textContent = fmt(totRE);
+  document.getElementById('orcSalProj').value = m.salProj || 0;
+  document.getElementById('orcSalReal').value = m.salReal || 0;
+  document.getElementById('orcOutProj').value = m.outProj || 0;
+  document.getElementById('orcOutReal').value = m.outReal || 0;
+  document.getElementById('orcDizProj').value = m.dizProj || 0;
+  document.getElementById('orcDizReal').value = m.dizReal || 0;
+  document.getElementById('orcApRecProj').value = m.apRecProj || 0;
+  document.getElementById('orcApRecReal').value = m.apRecReal || 0;
+
+  const recTotProj = (m.salProj || 0) + (m.outProj || 0) - (m.dizProj || 0) + (m.apRecProj || 0);
+  const recTotReal = (m.salReal || 0) + (m.outReal || 0) - (m.dizReal || 0) + (m.apRecReal || 0);
+  document.getElementById('a4RecTotProj').textContent = fmt(recTotProj);
+  document.getElementById('a4RecTotReal').textContent = fmt(recTotReal);
+
+  const cx = st.orc.caixa || { cartoes: 0, carteira: 0, banco: 0 };
+  document.getElementById('cxCartoes').value = cx.cartoes || 0;
+  document.getElementById('cxCarteira').value = cx.carteira || 0;
+  document.getElementById('cxBanco').value = cx.banco || 0;
+  document.getElementById('cxTotalDisp').textContent = fmt((cx.cartoes || 0) + (cx.carteira || 0) + (cx.banco || 0));
+
+  const colEsq = document.getElementById('colOrcEsquerda');
+  const colCen = document.getElementById('colOrcCentro');
+  colEsq.innerHTML = '';
+  colCen.innerHTML = '';
+
+  let despTotProj = 0, despTotReal = 0, difAPagar = 0;
+  const resumoGrupos = [];
+
+  m.grupos.forEach((grp, gIdx) => {
+    let gProj = 0, gReal = 0;
+    const linhas = grp.itens.map((it, iIdx) => {
+      const p = +it.proj || 0;
+      const r = it.pago ? (+it.real || 0) : 0;
+      gProj += p;
+      gReal += r;
+      if (!it.pago) difAPagar += p;
+      return `<tr>
+        <td style="text-align:left;padding-left:5px"><input type="text" value="${it.desc.replace(/"/g, '&quot;')}" style="width:100%;text-align:left;font-weight:normal;border:1px solid transparent;background:transparent" onchange="editarItemOrc(${gIdx},${iIdx},'desc',this.value)"></td>
+        <td><input type="number" step="10" value="${p.toFixed(2)}" style="width:74px" onchange="editarItemOrc(${gIdx},${iIdx},'proj',this.value)"></td>
+        <td><input type="number" step="10" value="${(+it.real || 0).toFixed(2)}" style="width:74px;background:#fffde7" onchange="editarItemOrc(${gIdx},${iIdx},'real',this.value)"></td>
+        <td><input type="checkbox" ${it.pago ? 'checked' : ''} style="width:auto;cursor:pointer" onchange="editarItemOrc(${gIdx},${iIdx},'pago',this.checked)"></td>
+        <td><button class="btn" style="background:#c62828;padding:2px 5px;font-size:10px" onclick="delItemOrc(${gIdx},${iIdx})">✕</button></td>
+      </tr>`;
+    }).join('');
+
+    despTotProj += gProj;
+    despTotReal += gReal;
+    resumoGrupos.push({ nome: grp.nome.replace(/^\d+\.\s*/, ''), proj: gProj, real: gReal, cor: grp.cor });
+
+    const cardHtml = `<div class="card">
+      <div class="card-title" style="border-left:4px solid ${grp.cor};padding-left:6px">
+        <span>${grp.nome}</span>
+        <button class="btn" style="background:${grp.cor};padding:2px 7px;font-size:10px" onclick="addItemOrc(${gIdx})">+ ITEM</button>
+      </div>
+      <table class="cls-table">
+        <thead><tr><th style="text-align:left;padding-left:5px">Item</th><th>Proj. R$</th><th>Real R$</th><th>Pago</th><th></th></tr></thead>
+        <tbody>${linhas}</tbody>
+        <tfoot><tr style="background:#f1f3f5;font-weight:bold;color:#1b365d"><td style="text-align:left;padding-left:5px">SUBTOTAL</td><td>${fmt(gProj)}</td><td>${fmt(gReal)}</td><td colspan="2">${gProj > 0 ? Math.round((gReal / gProj) * 100) + '%' : '—'}</td></tr></tfoot>
+      </table>
+    </div>`;
+
+    if (grp.col === 'cen') colCen.insertAdjacentHTML('beforeend', cardHtml);
+    else colEsq.insertAdjacentHTML('beforeend', cardHtml);
+  });
+
+  const saldoProj = recTotProj - despTotProj;
+  const saldoReal = recTotReal - despTotReal;
+
+  const elSP = document.getElementById('a4SaldoProj');
+  elSP.textContent = fmt(saldoProj);
+  elSP.style.color = saldoProj >= 0 ? '#2e7d32' : '#c62828';
+
+  const elSR = document.getElementById('a4SaldoReal');
+  elSR.textContent = fmt(saldoReal);
+  elSR.style.color = saldoReal >= 0 ? '#2e7d32' : '#c62828';
+
+  document.getElementById('a4DifAPagar').textContent = fmt(difAPagar);
+  document.getElementById('a4DespTotProj').textContent = fmt(despTotProj);
+  document.getElementById('a4DespTotReal').textContent = fmt(despTotReal);
+  document.getElementById('a4StatusOrc').innerHTML = difAPagar === 0
+    ? '<span style="color:#2e7d32">✅ 100% QUITADO</span>'
+    : '<span style="color:#e65100">⏳ PENDÊNCIAS ABERTAS</span>';
+
+  const tbP = document.getElementById('tbodyEstPlanejada');
+  const tbR = document.getElementById('tbodyEstReal');
+  tbP.innerHTML = resumoGrupos.map(g => `<tr><td style="text-align:left;padding-left:5px">${g.nome}</td><td>${fmt(g.proj)}</td><td>${recTotProj > 0 ? ((g.proj / recTotProj) * 100).toFixed(1) + '%' : '0,0%'}</td></tr>`).join('');
+  document.getElementById('tfootEstPlanejada').innerHTML = `<tr style="background:#e8eef5;font-weight:bold;color:#1b365d"><td style="text-align:left;padding-left:5px">TOTAL PLANEJADO</td><td>${fmt(despTotProj)}</td><td>${recTotProj > 0 ? ((despTotProj / recTotProj) * 100).toFixed(1) + '%' : '0,0%'}</td></tr>`;
+
+  tbR.innerHTML = resumoGrupos.map(g => `<tr><td style="text-align:left;padding-left:5px">${g.nome}</td><td>${fmt(g.real)}</td><td>${recTotReal > 0 ? ((g.real / recTotReal) * 100).toFixed(1) + '%' : '0,0%'}</td></tr>`).join('');
+  document.getElementById('tfootEstReal').innerHTML = `<tr style="background:#e8f5e9;font-weight:bold;color:#1b5e20"><td style="text-align:left;padding-left:5px">TOTAL REALIZADO</td><td>${fmt(despTotReal)}</td><td>${recTotReal > 0 ? ((despTotReal / recTotReal) * 100).toFixed(1) + '%' : '0,0%'}</td></tr>`;
+
+  desenharPizzaOrc(resumoGrupos);
+}
+
+function desenharPizzaOrc(resumoGrupos) {
+  const cv = document.getElementById('grafPizzaOrc');
+  const leg = document.getElementById('legendaPizzaOrc');
+  if (!cv || !leg) return;
+  const ctx = cv.getContext('2d');
+  const modo = (document.getElementById('selPizzaOrc') || {}).value || 'REAL';
+  const dados = resumoGrupos.map(g => ({ nome: g.nome, val: modo === 'PROJ' ? g.proj : g.real, cor: g.cor })).filter(d => d.val > 0);
+  const cx = 135, cy = 135, rExt = 124, rInt = 66;
+  const isDark = document.body.classList.contains('dark');
+  const bgCentro = isDark ? '#1e1e1e' : '#ffffff';
+
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const tot = dados.reduce((s, d) => s + d.val, 0);
+
+  if (tot <= 0) {
+    ctx.beginPath(); ctx.arc(cx, cy, rExt, 0, Math.PI * 2); ctx.fillStyle = '#eceff1'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, rInt, 0, Math.PI * 2); ctx.fillStyle = bgCentro; ctx.fill();
+    leg.innerHTML = '<span style="color:#78909c;grid-column:1/-1;text-align:center">Sem valores lançados neste modo.</span>';
+    return;
+  }
+
+  let ang = -Math.PI / 2;
+  dados.forEach(d => {
+    const fatia = (d.val / tot) * Math.PI * 2;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, rExt, ang, ang + fatia); ctx.closePath();
+    ctx.fillStyle = d.cor; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = bgCentro; ctx.stroke();
+    ang += fatia;
+  });
+
+  ctx.beginPath(); ctx.arc(cx, cy, rInt, 0, Math.PI * 2); ctx.fillStyle = bgCentro; ctx.fill();
+  ctx.textAlign = 'center'; ctx.fillStyle = isDark ? '#b0bec5' : '#607d8b'; ctx.font = 'bold 11px Segoe UI, sans-serif';
+  ctx.fillText(modo === 'PROJ' ? 'PLANEJADO' : 'REALIZADO', cx, cy - 6);
+  ctx.fillStyle = isDark ? '#90caf9' : '#1b365d'; ctx.font = 'bold 13px Segoe UI, sans-serif';
+  ctx.fillText(fmt(tot), cx, cy + 12);
+
+  leg.innerHTML = dados.map(d => {
+    const pct = ((d.val / tot) * 100).toFixed(1).replace('.', ',');
+    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px dashed #e0e0e0;padding-bottom:2px">
+      <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b style="color:${d.cor}">■</b> ${d.nome}</span>
+      <b>${pct}%</b>
+    </div>`;
+  }).join('');
+}
+// =========================================================================
+// 8. ABA 5 — BENCHMARKING WARREN BUFFETT (PDP) & METAS EXPULSÓRIA (2026–2038)
+// =========================================================================
+function editarBenchmark(idx, campo, val) {
+  if (!st.benchmarking || !st.benchmarking[idx]) return;
+  st.benchmarking[idx][campo] = (val === "" || val === null) ? null : parseFloat(String(val).replace(",", "."));
+  renderAba5();
+  salvarLocal();
+}
+
+function editarMetaExpulsoria(ano, val) {
+  if (!st.metasExpulsoria) st.metasExpulsoria = {};
+  st.metasExpulsoria[String(ano)] = Math.max(0, +val || 0);
+  renderAba5();
+  calcular(false);
+}
+
+function recalcularMetasPorCagr(semConfirm = false, anoBase = 2026) {
+  const real = (+document.getElementById("real").value || 20) / 100;
+  const inf = (+document.getElementById("inf").value || 5) / 100;
+  const nom = (1 + real) * (1 + inf) - 1;
+  const base2025 = st.hist[st.hist.length - 1][1] || 16550.01;
+  const base2026 = (+st.pago || 0) + (+st.prov || 0) || 24004.56;
+  const valBase = anoBase === 2025 ? base2025 : base2026;
+
+  if (!semConfirm && !confirm(`Recalcular os alvos usando como base o realizado de ${anoBase} (${fmt(valBase)}) com CAGR de ${(nom * 100).toFixed(2)}% a.a.?`)) return;
+
+  const anos = Object.keys(st.metasExpulsoria || METAS_EXPULSORIAS_PADRAO).sort((a, b) => (+a) - (+b));
+  anos.forEach(ano => {
+    if (+ano <= anoBase) return;
+    const exp = (+ano) - anoBase;
+    st.metasExpulsoria[ano] = +(valBase * Math.pow(1 + nom, exp)).toFixed(2);
+  });
+  renderAba5();
+  calcular(false);
+}
+
+function addAnoMetaExpulsoria() {
+  const ano = prompt("Digite o novo ano de meta (ex: 2039):");
+  if (!ano || !/^\d{4}$/.test(ano.trim())) return;
+  const k = ano.trim();
+  const anos = Object.keys(st.metasExpulsoria).sort((a, b) => (+a) - (+b));
+  const ultVal = anos.length ? st.metasExpulsoria[anos[anos.length - 1]] : 350000;
+  st.metasExpulsoria[k] = +(ultVal * 1.15).toFixed(2);
+  renderAba5();
+  salvarLocal();
+}
+
+function renderAba5() {
+  const selic = typeof st.selicSharpe === "number" ? st.selicSharpe : 11.25;
+  const inpSelic = document.getElementById("selicSharpeInp");
+  if (inpSelic) inpSelic.value = selic;
+  const lblAno = document.getElementById("lblAnoBenchAtual");
+  if (lblAno) lblAno.textContent = st.ano;
+    
+    const elPts = document.getElementById("a5IbovPts");
+  const elDia = document.getElementById("a5IbovDia");
+  const elAno = document.getElementById("a5IbovAno");
+  if (elPts && elDia && elAno) {
+    const live = st.ibovLive;
+    const rowAtual = (st.benchmarking || []).find(r => r.ano === st.ano);
+    if (live && live.pts > 0) {
+      elPts.textContent = Math.round(live.pts).toLocaleString("pt-BR") + " pts";
+      const d = live.varDiaPct || 0;
+      elDia.textContent = (d >= 0 ? "+" : "") + d.toFixed(2).replace(".", ",") + "%";
+      elDia.style.color = d > 0 ? "#2e7d32" : (d < 0 ? "#c62828" : "#546e7a");
+    }
+    if (rowAtual && typeof rowAtual.ibov === "number") {
+      const a = rowAtual.ibov;
+      elAno.textContent = (a >= 0 ? "+" : "") + a.toFixed(2).replace(".", ",") + "%";
+      elAno.style.color = a >= 0 ? "#2e7d32" : "#c62828";
+    }
+  }
+
+  // Sincroniza automaticamente 2022 até o ano vigente com a rentabilidade TWR pura da Aba 3
+  Object.keys(st.rentabilidadeTWR || {}).forEach(anoStr => {
+    const meses = st.rentabilidadeTWR[anoStr] || [];
+    if (meses.length) {
+      let fator = 1;
+      meses.forEach(p => { fator *= (1 + (+p || 0) / 100); });
+      const retAnual = +((fator - 1) * 100).toFixed(2);
+      const row = (st.benchmarking || []).find(r => String(r.ano) === String(anoStr));
+      if (row && retAnual !== 0) row.port = retAnual;
+    }
+  });
+
+  const tbB = document.getElementById("tbodyBenchmark");
+  const tfB = document.getElementById("tfootBenchmark");
+  if (tbB && tfB) {
+    const lista = st.benchmarking || [];
+    tbB.innerHTML = lista.map((r, idx) => {
+      const corP = r.port === null ? "#546e7a" : (r.port >= 0 ? "#2e7d32" : "#c62828");
+      const corI = r.ibov === null ? "#546e7a" : (r.ibov >= 0 ? "#1b365d" : "#c62828");
+      const bgAno = r.ano === st.ano ? "background:#fffde7" : "background:#fef9c3";
+      return `<tr>
+        <td style="${bgAno};font-weight:bold;color:#1b365d">${r.ano}</td>
+        <td><input type="number" step="0.01" placeholder="—" value="${r.port !== null ? r.port.toFixed(2) : ''}" style="width:78px;color:${corP}" onchange="editarBenchmark(${idx},'port',this.value)"> %</td>
+        <td><input type="number" step="0.01" placeholder="—" value="${r.ibov !== null ? r.ibov.toFixed(2) : ''}" style="width:78px;color:${corI}" onchange="editarBenchmark(${idx},'ibov',this.value)"> %</td>
+      </tr>`;
+    }).join("");
+
+    const calcStats = (arr) => {
+      const validos = arr.filter(v => typeof v === "number" && !isNaN(v));
+      const n = validos.length;
+      if (!n) return { media: 0, dp: 0, cagrM: 0, sharpe: 0 };
+      const media = validos.reduce((s, v) => s + v, 0) / n;
+      const variancia = n > 1 ? validos.reduce((s, v) => s + Math.pow(v - media, 2), 0) / (n - 1) : 0;
+      const dp = Math.sqrt(variancia);
+      let prod = 1;
+      validos.forEach(v => { prod *= Math.max(0.0001, 1 + v / 100); });
+      const cagrM = (Math.pow(prod, 1 / (n * 12)) - 1) * 100;
+      const sharpe = dp > 0 ? ((media - selic) / dp) : 0;
+      return { media, dp, cagrM, sharpe };
+    };
+
+    const stP = calcStats(lista.map(r => r.port));
+    const stI = calcStats(lista.map(r => r.ibov));
+    const fmtB = v => v.toFixed(2).replace(".", ",") + "%";
+
+    tfB.innerHTML = `
+      <tr style="border-top:2px solid #1b365d">
+        <td style="text-align:left;padding-left:8px">Retorno médio</td>
+        <td style="color:${stP.media>=0?'#1565c0':'#c62828'}">${fmtB(stP.media)}</td>
+        <td style="color:${stI.media>=0?'#1b365d':'#c62828'}">${fmtB(stI.media)}</td>
+      </tr>
+      <tr>
+        <td style="text-align:left;padding-left:8px">Desvio Padrão a.a.</td>
+        <td style="color:#1565c0">${fmtB(stP.dp)}</td>
+        <td style="color:#1b365d">${fmtB(stI.dp)}</td>
+      </tr>
+      <tr>
+        <td style="text-align:left;padding-left:8px">CAGR mensal</td>
+        <td style="color:${stP.cagrM>=0?'#1565c0':'#c62828'}">${fmtB(stP.cagrM)}</td>
+        <td style="color:${stI.cagrM>=0?'#1b365d':'#c62828'}">${fmtB(stI.cagrM)}</td>
+      </tr>
+      <tr>
+        <td style="text-align:left;padding-left:8px">I. Sharpe</td>
+        <td style="color:${stP.sharpe>=0?'#1565c0':'#c62828'}">${fmtB(stP.sharpe)}</td>
+        <td style="color:${stI.sharpe>=0?'#1b365d':'#c62828'}">${fmtB(stI.sharpe)}</td>
+      </tr>`;
+  }
+
+  // Tabela de Metas Anuais até a Expulsória
+  const tbM = document.getElementById("tbodyMetasExpulsoria");
+  const tfM = document.getElementById("tfootMetasExpulsoria");
+  if (tbM && tfM) {
+    const anosM = Object.keys(st.metasExpulsoria || {}).sort((a, b) => (+a) - (+b));
+    const histMap = {};
+    st.hist.forEach(h => { histMap[h[0]] = h[1]; });
+    histMap[String(st.ano)] = (+st.pago || 0) + (+st.prov || 0);
+    histMap[String(st.ano + 1)] = (+st.pago2027 || 0) + (+st.prov2027 || 1913.35);
+
+    tbM.innerHTML = anosM.map(ano => {
+      const alvo = +st.metasExpulsoria[ano] || 0;
+      const realVal = histMap[ano] !== undefined ? histMap[ano] : null;
+      const dif = realVal !== null ? (realVal - alvo) : null;
+      const pct = (realVal !== null && alvo > 0) ? ((realVal / alvo) * 100) : null;
+      const dest = (+ano === st.ano) ? "background:#e8f5e9" : ((+ano === 2038) ? "background:#e3f2fd" : "");
+      return `<tr style="${dest}">
+        <td><b>${ano}${+ano === 2038 ? " 🎓" : ""}</b></td>
+        <td><input type="number" step="500" value="${alvo.toFixed(2)}" style="width:95px" onchange="editarMetaExpulsoria('${ano}',this.value)"></td>
+        <td style="color:#546e7a">${fmt(alvo / 12)}/mês</td>
+        <td style="font-weight:bold;color:#1b365d">${realVal !== null ? fmt(realVal) : "—"}</td>
+        <td style="font-weight:bold;color:#00897b">${realVal !== null ? fmt(realVal / 12) + "/mês" : "—"}</td>
+        <td style="font-weight:bold;color:${dif === null ? '#78909c' : (dif >= 0 ? '#2e7d32' : '#c62828')}">${dif !== null ? ((dif >= 0 ? "+" : "") + fmt(dif)) : "—"}</td>
+        <td style="font-weight:bold;color:${pct === null ? '#78909c' : (pct >= 100 ? '#2e7d32' : '#1565c0')}">${pct !== null ? pct.toFixed(1) + "%" : "—"}</td>
+      </tr>`;
+    }).join("");
+
+    const alvo2038 = obterAlvoAnoVigente(2038);
+    tfM.innerHTML = `<tr><td>META FINAL 2038</td><td>${fmt(alvo2038)}/ano</td><td>${fmt(alvo2038 / 12)}/mês</td><td colspan="4">Independência Previdenciária Compulsória</td></tr>`;
+  }
+}
+
+// =========================================================================
+// 9. INICIALIZAÇÃO DO SISTEMA
+// =========================================================================
+window.addEventListener("DOMContentLoaded", () => {
+  if (localStorage.getItem("barsi_tema") === "dark") {
+    document.body.classList.add("dark");
+    document.querySelectorAll("#btnTema").forEach(b => b.textContent = "☀️ CLARO");
+  }
+
+  const inp = document.getElementById("inpSenhaWeb");
+  if (inp) inp.focus();
+
+  document.getElementById("real").value = st.real ?? 20;
+  document.getElementById("inf").value = st.inf ?? 5;
+  document.getElementById("yteto").value = st.yteto ?? 6;
+  document.getElementById("resMeta").value = (st.reserva && st.reserva.meta) || 100000;
+  document.getElementById("patMetaInput").value = st.patMeta || 1000000;
+  document.getElementById("resContarPat").checked = !!(st.reserva && st.reserva.contarPat);
+  document.getElementById("travaRE").checked = st.travaRE !== false;
+  document.getElementById("rvContarPat").checked = !!(st.reservaValor && st.reservaValor.contarPat);
+  document.getElementById("alvoAcoes").value = (st.classes && st.classes.Acoes) ?? 70;
+  document.getElementById("alvoRF").value = (st.classes && st.classes.RF) ?? 30;
+  if (st.cenarioRenda && document.getElementById("cenarioRenda")) document.getElementById("cenarioRenda").value = st.cenarioRenda;
+
+  renderReserva();
+  renderRV();
+  renderTabela();
+  sincronizarCaixaProventos();
+  calcular(true);
+  renderAba3();
+  renderOrcamento();
+  renderAba5();
+
+  setTimeout(() => atualizarCotacoes(true), 800);
+});
+
+setInterval(() => {
+  atualizarCotacoes(true);
+}, 5 * 60 * 1000);
+</script>
+</body>
+</html>
+
+
+
+
