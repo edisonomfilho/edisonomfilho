@@ -348,7 +348,7 @@
           <option value="ANUAL">4. Anual Consolidada (2019 a 2027 + YoY %)</option>
         </select>
         <select id="selAnoProvGraf" style="width:85px;font-size:11.5px;padding:4px" onchange="desenharGraficoProventos()"></select>
-        <button id="btnTipoProvGraf" class="btn" style="background:#37474f" onclick="window.tipoProvGraf=window.tipoProvGraf==='linha'?'barras':'linha';this.textContent=window.tipoProvGraf==='linha'?'📊 BARRAS':'📈 LINHA';desenharGraficoProventos()">📊 BARRAS</button>
+           <button id="btnTipoProvGraf" class="btn" style="background:#37474f" onclick="window.tipoProvGraf=(window.tipoProvGraf||'barras')==='barras'?'linha':'barras';this.textContent=window.tipoProvGraf==='linha'?'📊 BARRAS':'📈 LINHA';desenharGraficoProventos()">📈 LINHA</button>
       </div>
       <canvas id="grafProvA3" width="1360" height="330" style="width:100%;height:330px;display:block;border-radius:8px"></canvas>
     </div>
@@ -380,8 +380,10 @@
             <option value="TODOS">Todos os Status</option>
             <option value="A Receber" selected>Somente A Receber</option>
             <option value="Pago">Somente Pagos</option>
-          </select>
-          <input id="filtroProvAtivo" type="text" placeholder="Filtrar ativo..." style="width:95px" oninput="renderTabelaProventos()">
+          </select>         
+                   <select id="filtroProvAtivo" style="width:125px" onchange="renderTabelaProventos()">
+            <option value="">Todos os Ativos</option>
+          </select>                 
         </div>
       </div>
       <div style="overflow-x:auto;max-height:290px">
@@ -1971,10 +1973,23 @@ function excluirProvento(id) {
   sincronizarCaixaProventos();
   renderAba3();
 }
+
 function renderTabelaProventos() {
   const tb = document.getElementById("tbodyMeusProventos"); if (!tb) return;
   const fStatus = document.getElementById("filtroProvStatus").value;
-  const fAtivo = (document.getElementById("filtroProvAtivo").value || "").toUpperCase().trim();
+  const selAtivo = document.getElementById("filtroProvAtivo");
+  const prevAtivo = (selAtivo && selAtivo.value || "").toUpperCase().trim();
+  if (selAtivo) {
+    const tickersSet = new Set([
+      ...(st.ativos || []).filter(a => a.classe !== "RF" && a.ticker).map(a => a.ticker.toUpperCase().trim()),
+      ...(st.proventosLista || []).filter(p => p.ativo).map(p => p.ativo.toUpperCase().trim())
+    ]);
+    const listaTickers = Array.from(tickersSet).sort();
+    selAtivo.innerHTML = `<option value="">Todos os Ativos</option>` +
+      listaTickers.map(tk => `<option value="${tk}" ${tk === prevAtivo ? "selected" : ""}>${tk}</option>`).join("");
+  }
+
+  const fAtivo = (selAtivo && selAtivo.value || "").toUpperCase().trim();
   const lista = (st.proventosLista || []).filter(p => (fStatus === "TODOS" || p.status === fStatus) && (!fAtivo || p.ativo.includes(fAtivo)));
   const totRec = (st.proventosLista || []).filter(p => p.status === "A Receber").reduce((s, p) => s + (+p.liquido || 0), 0);
   const badge = document.getElementById("a3TotReceberBadge");
@@ -2003,25 +2018,52 @@ function addAnoProvento() {
 function renderAba3() {
   const despInp = document.getElementById("a3DespesaInp"); if (despInp) despInp.value = st.despesaMensal || 12000;
   renderTabelaProventos();
-  const anos = Object.keys(st.proventosMensal || {}).sort((a, b) => (+b) - (+a));
+
+  const provPorMes = {};
+  (st.proventosLista || []).forEach(p => {
+    if (p.status === "A Receber" && p.dataPag && p.dataPag.includes("-")) {
+      const [ano, mes] = p.dataPag.split("-");
+      const idxM = parseInt(mes, 10) - 1;
+      if (idxM >= 0 && idxM < 12) {
+        if (!provPorMes[ano]) provPorMes[ano] = Array(12).fill(0);
+        provPorMes[ano][idxM] = +((provPorMes[ano][idxM] || 0) + (+p.liquido || 0)).toFixed(2);
+      }
+    }
+  });
+
+  const anosSet = new Set([...Object.keys(st.proventosMensal || {}), ...Object.keys(provPorMes)]);
+  const anos = Array.from(anosSet).sort((a, b) => (+b) - (+a));
+
   const tbHist = document.getElementById("tbodyHistMensal");
   let somaGeral = 0, somaColunas = Array(12).fill(0);
   if (tbHist) {
     tbHist.innerHTML = anos.map(ano => {
-      const vals = st.proventosMensal[ano] || Array(12).fill(0), totAno = vals.reduce((s, v) => s + (+v || 0), 0);
-      somaGeral += totAno; vals.forEach((v, i) => somaColunas[i] += (+v || 0));
-      const cells = vals.map((v, i) => `<td><input type="number" step="0.01" value="${(+v || 0).toFixed(2)}" style="width:62px;font-size:11px;padding:2px" onchange="editarCelulaProvento('${ano}',${i},this.value)"></td>`).join("");
-      return `<tr><td><b>${ano}</b></td>${cells}<td style="font-weight:bold;color:#1565c0">${fmt(totAno/12)}</td><td style="font-weight:bold;color:#2e7d32">${fmt(totAno)}</td></tr>`;
+      const valsPg = st.proventosMensal[ano] || Array(12).fill(0);
+      const valsPr = provPorMes[ano] || Array(12).fill(0);
+      let totAno = 0;
+
+      const cells = valsPg.map((v, i) => {
+        const pg = +v || 0, pr = +valsPr[i] || 0, totMes = pg + pr;
+        totAno += totMes; somaColunas[i] += totMes;
+        const badgeProv = pr > 0 ? `<div style="font-size:9.5px;color:#0277bd;font-weight:bold;margin-top:2px" title="Provisionado">⏳ +${fmt(pr)}</div>` : "";
+        return `<td><input type="number" step="0.01" value="${pg.toFixed(2)}" style="width:62px;font-size:11px;padding:2px" onchange="editarCelulaProvento('${ano}',${i},this.value)">${badgeProv}</td>`;
+      }).join("");
+
+      somaGeral += totAno;
+      const totPrAno = valsPr.reduce((s, x) => s + (+x || 0), 0);
+      const subTotAno = totPrAno > 0 ? `<br><small style="color:#0277bd;font-weight:normal">(incl. ${fmt(totPrAno)} prov.)</small>` : "";
+      return `<tr><td><b>${ano}</b></td>${cells}<td style="font-weight:bold;color:#1565c0">${fmt(totAno/12)}</td><td style="font-weight:bold;color:#2e7d32">${fmt(totAno)}${subTotAno}</td></tr>`;
     }).join("");
     const tfHist = document.getElementById("tfootHistMensal");
     if (tfHist) tfHist.innerHTML = `<tr><td>TOTAL</td>${somaColunas.map(v => `<td>${fmt(v)}</td>`).join("")}<td>${fmt(somaGeral / Math.max(1, anos.length * 12))}</td><td>${fmt(somaGeral)}</td></tr>`;
   }
+
   const m2026 = st.proventosMensal["2026"] || Array(12).fill(0), tot12m = m2026.reduce((s, v) => s + (+v || 0), 0), media12m = tot12m / 12;
   const desp = Math.max(1, +st.despesaMensal || 12000);
   if (document.getElementById("a3Media12m")) document.getElementById("a3Media12m").textContent = fmt(media12m);
   if (document.getElementById("a3Meta5kTxt")) document.getElementById("a3Meta5kTxt").textContent = `${((media12m / 5000) * 100).toFixed(2).replace(".", ",")}% da Meta 1 (R$ 5.000/mês)`;
   if (document.getElementById("a3Tot12m")) document.getElementById("a3Tot12m").textContent = fmt(tot12m);
-  if (document.getElementById("a3TotGeral")) document.getElementById("a3TotGeral").textContent = `Acumulado Histórico: ${fmt(somaGeral)}`;
+  if (document.getElementById("a3TotGeral")) document.getElementById("a3TotGeral").textContent = `Acumulado Histórico (+Prov.): ${fmt(somaGeral)}`;
   if (document.getElementById("a3CobPct")) document.getElementById("a3CobPct").textContent = ((media12m / desp) * 100).toFixed(1).replace(".", ",") + "%";
   const p5k = Math.min(100, (media12m / 5000) * 100), p9k = Math.min(100, (media12m / 9000) * 100);
   if (document.getElementById("a3Pct5k")) document.getElementById("a3Pct5k").textContent = p5k.toFixed(1) + "%";
@@ -2034,7 +2076,6 @@ function renderAba3() {
   const proj2038 = media12m * Math.pow(1 + nom, Math.max(1, 2038 - st.ano));
   if (document.getElementById("a3Proj2038Txt")) document.getElementById("a3Proj2038Txt").textContent = `Projeção 2038 (CAGR ${(nom*100).toFixed(1)}%): ${fmt(proj2038)}/mês`;
 
-  // Alerta automático de Data Com (MDI mês atual e próximo)
   const mesesNomesFull = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
   const mesAtual = new Date().getMonth(), proxMes = (mesAtual + 1) % 12;
   const acoesAtivas = st.ativos.filter(a => a.classe !== "RF");
@@ -2063,7 +2104,6 @@ function renderAba3() {
     if (tfAgf) tfAgf.innerHTML = `<tr><td>TOTAIS</td><td>${sumQtd.toLocaleString("pt-BR")}</td><td>${sumMeta.toLocaleString("pt-BR")}</td><td>${sumFalta.toLocaleString("pt-BR")}</td><td>${sumMeta > 0 ? ((sumQtd / sumMeta) * 100).toFixed(1) : 0}%</td><td>—</td><td>+${sumAcoesGratis.toLocaleString("pt-BR")}</td><td>—</td><td>—</td><td>${fmt(sumRendaReal)}</td><td colspan="12">Mapa do Dividendo Inteligente (Mês atual em destaque)</td></tr>`;
   }
 
-  // Relatório Consolidado de Imposto de Renda (Bens e Direitos)
   const tbIr = document.getElementById("tbodyIrRelatorio");
   if (tbIr) {
     let totCustoIr = 0, totMercIr = 0, totProvIr = 0;
@@ -2103,7 +2143,21 @@ function desenharGraficoProventos() {
   const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#263238"); bg.addColorStop(1, "#141a1d");
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
-  const anosAsc = Object.keys(st.proventosMensal || {}).sort((a, b) => (+a) - (+b));
+  const provPorMes = {};
+  (st.proventosLista || []).forEach(p => {
+    if (p.status === "A Receber" && p.dataPag && p.dataPag.includes("-")) {
+      const [ano, mes] = p.dataPag.split("-");
+      const idxM = parseInt(mes, 10) - 1;
+      if (idxM >= 0 && idxM < 12) {
+        if (!provPorMes[ano]) provPorMes[ano] = Array(12).fill(0);
+        provPorMes[ano][idxM] = +((provPorMes[ano][idxM] || 0) + (+p.liquido || 0)).toFixed(2);
+      }
+    }
+  });
+
+  const anosSet = new Set([...Object.keys(st.proventosMensal || {}), ...Object.keys(provPorMes)]);
+  const anosAsc = Array.from(anosSet).sort((a, b) => (+a) - (+b));
+
   const selAno = document.getElementById("selAnoProvGraf");
   if (selAno && selAno.options.length !== anosAsc.length) {
     const prev = selAno.value || "2026";
@@ -2111,47 +2165,59 @@ function desenharGraficoProventos() {
   }
 
   const modoVis = document.getElementById("selModoProvGraf").value;
-  const estilo = window.tipoProvGraf || (modoVis === "MENSAL_CONT" ? "linha" : "barras");
+  const estilo = window.tipoProvGraf || "barras";
   const mesesNomes = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
   let pontos = [], titulo = "", sub = "";
 
   if (modoVis === "MENSAL_ANO") {
     const anoSel = (selAno && selAno.value) || "2026";
-    const arr = st.proventosMensal[anoSel] || Array(12).fill(0);
-    pontos = arr.map((v, i) => ({ lbl: mesesNomes[i], val: +v || 0 }));
-    const tot = pontos.reduce((s, p) => s + p.val, 0);
-    titulo = `Proventos Mensais — ${anoSel}`;
-    sub = `Total ${anoSel}: ${fmt(tot)}  |  Média Mensal: ${fmt(tot / 12)}`;
+    const arrPg = st.proventosMensal[anoSel] || Array(12).fill(0);
+    const arrPr = provPorMes[anoSel] || Array(12).fill(0);
+    pontos = mesesNomes.map((m, i) => {
+      const pg = +arrPg[i] || 0, pr = +arrPr[i] || 0;
+      return { lbl: m, pago: pg, prov: pr, val: +(pg + pr).toFixed(2) };
+    });
+    const totPg = pontos.reduce((s, p) => s + p.pago, 0), totPr = pontos.reduce((s, p) => s + p.prov, 0);
+    titulo = `Proventos Mensais — ${anoSel} (Pagos + Provisionados)`;
+    sub = `Pago: ${fmt(totPg)}  |  Provisionado: ${fmt(totPr)}  |  Total: ${fmt(totPg + totPr)}`;
   } else if (modoVis === "MENSAL_CONT") {
     anosAsc.forEach(ano => {
-      (st.proventosMensal[ano] || Array(12).fill(0)).forEach((v, i) => {
-        pontos.push({ lbl: `${mesesNomes[i]}/${ano.slice(2)}`, val: +v || 0, showLbl: i === 0 || i === 6 });
-      });
+      const arrPg = st.proventosMensal[ano] || Array(12).fill(0);
+      const arrPr = provPorMes[ano] || Array(12).fill(0);
+      for (let i = 0; i < 12; i++) {
+        const pg = +arrPg[i] || 0, pr = +arrPr[i] || 0;
+        pontos.push({ lbl: `${mesesNomes[i]}/${ano.slice(2)}`, pago: pg, prov: pr, val: +(pg + pr).toFixed(2), showLbl: i === 0 || i === 6 });
+      }
     });
-    const tot = pontos.reduce((s, p) => s + p.val, 0);
+    const totPg = pontos.reduce((s, p) => s + p.pago, 0), totPr = pontos.reduce((s, p) => s + p.prov, 0);
     titulo = `Evolução Mensal Contínua (${anosAsc[0] || "2019"} a ${anosAsc[anosAsc.length-1] || "2027"})`;
-    sub = `${pontos.length} meses mapeados  |  Acumulado Geral: ${fmt(tot)}  |  Linha Amarela: Média Móvel 12M`;
+    sub = `Pago: ${fmt(totPg)}  |  Provisionado (Azul): ${fmt(totPr)}  |  Linha Amarela: Média Móvel 12M`;
   } else if (modoVis === "TRIMESTRAL") {
     anosAsc.forEach(ano => {
-      const m = st.proventosMensal[ano] || Array(12).fill(0);
+      const mPg = st.proventosMensal[ano] || Array(12).fill(0);
+      const mPr = provPorMes[ano] || Array(12).fill(0);
       for (let t = 0; t < 4; t++) {
-        const vTri = (+m[t*3]||0) + (+m[t*3+1]||0) + (+m[t*3+2]||0);
-        pontos.push({ lbl: `${t+1}T/${ano.slice(2)}`, val: vTri, showLbl: true });
+        const pgTri = (+mPg[t*3]||0) + (+mPg[t*3+1]||0) + (+mPg[t*3+2]||0);
+        const prTri = (+mPr[t*3]||0) + (+mPr[t*3+1]||0) + (+mPr[t*3+2]||0);
+        pontos.push({ lbl: `${t+1}T/${ano.slice(2)}`, pago: +pgTri.toFixed(2), prov: +prTri.toFixed(2), val: +(pgTri + prTri).toFixed(2), showLbl: true });
       }
     });
     const maxT = pontos.reduce((m, p) => p.val > m.val ? p : m, { lbl: "-", val: 0 });
-    titulo = `Evolução Trimestral (${anosAsc[0] || "2019"} a ${anosAsc[anosAsc.length-1] || "2027"})`;
-    sub = `Recorde Trimestral: ${maxT.lbl} (${fmt(maxT.val)})`;
+    const totPr = pontos.reduce((s, p) => s + p.prov, 0);
+    titulo = `Evolução Trimestral (${anosAsc[0] || "2019"} a ${anosAsc[anosAsc.length-1] || "2027"}) — Verde: Pago | Azul: Provisionado`;
+    sub = `Recorde Trimestral: ${maxT.lbl} (${fmt(maxT.val)})  |  Total Provisionado Futuro: ${fmt(totPr)}`;
   } else {
     anosAsc.forEach((ano, idx) => {
-      const tot = (st.proventosMensal[ano] || Array(12).fill(0)).reduce((s, v) => s + (+v || 0), 0);
+      const pg = (st.proventosMensal[ano] || Array(12).fill(0)).reduce((s, v) => s + (+v || 0), 0);
+      const pr = (provPorMes[ano] || Array(12).fill(0)).reduce((s, v) => s + (+v || 0), 0);
+      const tot = +(pg + pr).toFixed(2);
       const ant = idx > 0 ? pontos[idx - 1].val : 0;
-      const yoy = ant > 0 ? ((tot / ant - 1) * 100) : null;
-      pontos.push({ lbl: ano, val: tot, yoy, showLbl: true });
+      const yoy = (ant > 0 && pg > 0) ? ((tot / ant - 1) * 100) : null;
+      pontos.push({ lbl: ano, pago: +pg.toFixed(2), prov: +pr.toFixed(2), val: tot, yoy, showLbl: true });
     });
-    const tot = pontos.reduce((s, p) => s + p.val, 0);
+    const totPg = pontos.reduce((s, p) => s + p.pago, 0), totPr = pontos.reduce((s, p) => s + p.prov, 0);
     titulo = `Evolução Anual de Proventos (${anosAsc[0] || "2019"} a ${anosAsc[anosAsc.length-1] || "2027"})`;
-    sub = `Total Acumulado Histórico: ${fmt(tot)}`;
+    sub = `Pago Acumulado: ${fmt(totPg)}  |  Provisionado (2026/2027): ${fmt(totPr)}`;
   }
 
   const padL = 90, padR = 35, padT = 62, padB = 34, plotW = W - padL - padR, plotH = H - padT - padB, by = H - padB;
@@ -2180,52 +2246,54 @@ function desenharGraficoProventos() {
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     });
     ctx.stroke();
-
     ctx.fillStyle = "rgba(0, 230, 118, 0.12)";
     ctx.lineTo(padL + (pontos.length - 1) * step + step / 2, by);
     ctx.lineTo(padL + step / 2, by); ctx.closePath(); ctx.fill();
   }
 
-  // Linha de Média Móvel de 12 Meses no modo MENSAL_CONT
   if (modoVis === "MENSAL_CONT" && pontos.length >= 12) {
-    ctx.save();
-    ctx.strokeStyle = "#ffd54f";
-    ctx.lineWidth = 2.2;
-    ctx.setLineDash([6, 4]);
-    ctx.beginPath();
+    ctx.save(); ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 2.2; ctx.setLineDash([6, 4]); ctx.beginPath();
     for (let i = 11; i < pontos.length; i++) {
-      let soma12 = 0;
-      for (let j = i - 11; j <= i; j++) soma12 += pontos[j].val;
-      const mm12 = soma12 / 12;
-      const x = padL + i * step + step / 2, y = by - (mm12 / maxV) * plotH;
+      let soma12 = 0; for (let j = i - 11; j <= i; j++) soma12 += pontos[j].val;
+      const mm12 = soma12 / 12, x = padL + i * step + step / 2, y = by - (mm12 / maxV) * plotH;
       if (i === 11) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
-    ctx.stroke();
-    ctx.restore();
+    ctx.stroke(); ctx.restore();
   }
 
   pontos.forEach((p, i) => {
     const cx = padL + i * step + step / 2, h = (p.val / maxV) * plotH, y = by - h;
     if (estilo === "barras") {
       const bw = Math.max(4, Math.min(34, step * 0.62));
-      const g = ctx.createLinearGradient(0, y, 0, by);
-      g.addColorStop(0, "#00e676"); g.addColorStop(1, "#00695c");
-      ctx.fillStyle = g; ctx.fillRect(cx - bw / 2, y, bw, h);
+      const hPg = (p.pago / maxV) * plotH, hPr = (p.prov / maxV) * plotH;
+      if (hPg > 0) {
+        const g = ctx.createLinearGradient(0, by - hPg, 0, by);
+        g.addColorStop(0, "#00e676"); g.addColorStop(1, "#00695c");
+        ctx.fillStyle = g; ctx.fillRect(cx - bw / 2, by - hPg, bw, hPg);
+      }
+      if (hPr > 0) {
+        const gPr = ctx.createLinearGradient(0, y, 0, by - hPg);
+        gPr.addColorStop(0, "#4fc3f7"); gPr.addColorStop(1, "#0277bd");
+        ctx.fillStyle = gPr; ctx.fillRect(cx - bw / 2, y, bw, hPr);
+      }
     } else if (p.val > 0) {
-      ctx.fillStyle = "#00e676"; ctx.beginPath(); ctx.arc(cx, y, pontos.length > 40 ? 2.5 : 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = p.prov > 0 && p.pago === 0 ? "#4fc3f7" : "#00e676";
+      ctx.beginPath(); ctx.arc(cx, y, pontos.length > 40 ? 3 : 4.5, 0, Math.PI * 2); ctx.fill();
     }
 
     ctx.textAlign = "center";
     if (pontos.length <= 40 && p.val > 0) {
-      ctx.fillStyle = "#ffffff"; ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
+      ctx.fillStyle = p.prov > 0 && p.pago === 0 ? "#4fc3f7" : "#ffffff";
+      ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
       ctx.fillText(p.val >= 1000 ? (p.val/1000).toFixed(1).replace(".",",")+"k" : p.val.toFixed(0), cx, y - 6);
       if (typeof p.yoy === "number") {
         ctx.fillStyle = p.yoy >= 0 ? "#81c784" : "#ff8a80";
         ctx.fillText((p.yoy >= 0 ? "+" : "") + p.yoy.toFixed(0) + "%", cx, y - 18);
       }
-    } else if (pontos.length > 40 && p.val >= 4000) {
-      ctx.fillStyle = "#ffd54f"; ctx.font = "bold 9px 'Segoe UI', sans-serif";
-      ctx.fillText((p.val/1000).toFixed(1).replace(".",",")+"k", cx, y - 6);
+    } else if (pontos.length > 40 && (p.val >= 4000 || (p.prov > 0 && p.pago === 0))) {
+      ctx.fillStyle = p.prov > 0 && p.pago === 0 ? "#4fc3f7" : "#ffd54f";
+      ctx.font = "bold 9px 'Segoe UI', sans-serif";
+      ctx.fillText(p.val >= 1000 ? (p.val/1000).toFixed(1).replace(".",",")+"k" : p.val.toFixed(0), cx, y - 6);
     }
 
     if (pontos.length <= 36 || p.showLbl) {
@@ -2234,6 +2302,7 @@ function desenharGraficoProventos() {
     }
   });
 }
+
 // =========================================================================
 // 7. ABA 4 — ORÇAMENTO MENSAL INTEGRADO
 // =========================================================================
@@ -2639,29 +2708,24 @@ function addAnoMetaExpulsoria() {
 
 function desenharGraficoRentabHist(lista) {
   const cv = document.getElementById("cvRentabHist");
-  lista = (lista || []).filter(r => (+r.ano) >= 2022);
-  if (!cv || !lista.length) return;
-  const ctx = cv.getContext("2d");
-  const dpr = window.devicePixelRatio || 1;
-  const rect = cv.getBoundingClientRect();
-  const W = Math.max(320, rect.width || 760);
-  const H = 300;
-  cv.width = W * dpr;
-  cv.height = H * dpr;
-  ctx.scale(dpr, dpr);
-  ctx.clearRect(0, 0, W, H);
+  const anoCorrente = +st.ano || 2026;
+  const listaFiltrada = (lista || []).filter(r => (+r.ano) >= 2022 && (+r.ano) <= anoCorrente);
+  if (!cv || !listaFiltrada.length) return;
 
+  cv._listaRentab = lista;
   const dark = document.body.classList.contains("dark");
   const modo = document.getElementById("modoGrafRentab")?.value || "ACUM";
-  const anos = lista.map(r => String(r.ano));
+  const anos = listaFiltrada.map(r => String(r.ano));
 
-  const idivHist = { "2019": 45.16, "2020": -1.00, "2021": -6.41, "2022": 12.65, "2023": 26.84, "2024": -2.62, "2025": 29.99, "2026": 2.58 };
+  const idivHist = { "2022": 12.65, "2023": 26.84, "2024": -2.62, "2025": 29.99, "2026": 2.58 };
+  const cdiHist  = { "2022": 12.39, "2023": 13.04, "2024": 10.88, "2025": 14.32, "2026": 13.18 };
+  const ipcaHist = { "2022": 5.79,  "2023": 4.62,  "2024": 4.83,  "2025": 4.26,  "2026": 4.10 };
   const usd2026 = (+st.usd > 0) ? (((+st.usd) / 5.4525) - 1) * 100 : 4.60;
-  const usdHist = { "2019": 4.02, "2020": 28.93, "2021": 7.39, "2022": -6.50, "2023": -7.21, "2024": 27.91, "2025": -11.18, "2026": +usd2026.toFixed(2) };
+  const usdHist  = { "2022": -6.50, "2023": -7.21, "2024": 27.91, "2025": -11.18, "2026": +usd2026.toFixed(2) };
 
   const montarSerie = (getter) => {
     let fator = 1;
-    return lista.map(r => {
+    return listaFiltrada.map(r => {
       const v = (+getter(r) || 0) / 100;
       if (modo === "ACUM") {
         fator *= (1 + v);
@@ -2672,18 +2736,56 @@ function desenharGraficoRentabHist(lista) {
   };
 
   const todasSeries = [
-    { id: "chkGrafCart", nome: "Carteira", cor: "#1565c0", grossura: 3.2, dash: [], vals: montarSerie(r => r.port ?? r.cart ?? 0) },
-    { id: "chkGrafIdiv", nome: "IDIV",     cor: "#00897b", grossura: 2.3, dash: [], vals: montarSerie(r => r.idiv ?? idivHist[String(r.ano)] ?? 0) },
-    { id: "chkGrafCdi",  nome: "CDI",      cor: "#ef6c00", grossura: 2.1, dash: [], vals: montarSerie(r => r.cdi ?? 0) },
-    { id: "chkGrafIbov", nome: "IBOV",     cor: "#2e7d32", grossura: 2.1, dash: [], vals: montarSerie(r => r.ibov ?? 0) },
-    { id: "chkGrafUsd",  nome: "Dólar",    cor: "#d81b60", grossura: 2.0, dash: new Array(6, 3), vals: montarSerie(r => r.usd ?? usdHist[String(r.ano)] ?? 0) },
-    { id: "chkGrafIpca", nome: "IPCA",     cor: "#8e24aa", grossura: 1.9, dash: new Array(4, 4), vals: montarSerie(r => r.ipca ?? 0) }
+    { id: "chkGrafCart", nome: "Carteira", cor: "#1565c0", grossura: 3.2, dash: new Array(), vals: montarSerie(r => r.port ?? r.cart ?? 0) },
+    { id: "chkGrafIdiv", nome: "IDIV",     cor: "#00897b", grossura: 2.3, dash: new Array(), vals: montarSerie(r => r.idiv ?? idivHist[String(r.ano)] ?? 0) },
+    { id: "chkGrafCdi",  nome: "CDI",      cor: "#ef6c00", grossura: 2.1, dash: new Array(), vals: montarSerie(r => r.cdi  ?? cdiHist[String(r.ano)]  ?? 0) },
+    { id: "chkGrafIbov", nome: "IBOV",     cor: "#2e7d32", grossura: 2.1, dash: new Array(), vals: montarSerie(r => r.ibov ?? 0) },
+    { id: "chkGrafUsd",  nome: "Dólar",    cor: "#d81b60", grossura: 2.0, dash: new Array(6, 3), vals: montarSerie(r => r.usd  ?? usdHist[String(r.ano)]  ?? 0) },
+    { id: "chkGrafIpca", nome: "IPCA",     cor: "#8e24aa", grossura: 1.9, dash: new Array(4, 4), vals: montarSerie(r => r.ipca ?? ipcaHist[String(r.ano)] ?? 0) }
   ];
 
   const series = todasSeries.filter(s => {
     const el = document.getElementById(s.id);
     return !el || el.checked;
   });
+
+  if (!cv._anim) {
+    cv._anim = { hoverAtivo: false, alvoMouseX: null, atualGuiaX: null, atualCardX: null, rafId: null };
+  }
+
+  const agendarQuadro = () => {
+    if (cv._anim.rafId) return;
+    cv._anim.rafId = requestAnimationFrame(() => {
+      cv._anim.rafId = null;
+      desenharGraficoRentabHist(cv._listaRentab);
+    });
+  };
+
+  if (!cv._eventosConfigurados) {
+    cv._eventosConfigurados = true;
+    cv.style.cursor = "crosshair";
+    cv.addEventListener("mousemove", ev => {
+      const r = cv.getBoundingClientRect();
+      cv._anim.hoverAtivo = true;
+      cv._anim.alvoMouseX = ev.clientX - r.left;
+      agendarQuadro();
+    });
+    cv.addEventListener("mouseleave", () => {
+      cv._anim.hoverAtivo = false;
+      cv._anim.alvoMouseX = null;
+      agendarQuadro();
+    });
+  }
+
+  const ctx = cv.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  const rect = cv.getBoundingClientRect();
+  const W = Math.max(320, rect.width || 760);
+  const H = 300;
+  cv.width = W * dpr;
+  cv.height = H * dpr;
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, W, H);
 
   if (!series.length) {
     ctx.fillStyle = dark ? "#b0bec5" : "#546e7a";
@@ -2698,11 +2800,42 @@ function desenharGraficoRentabHist(lista) {
   const minV = Math.min(...todosVals, 0) * 1.12;
   const rangeV = Math.max(1, maxV - minV);
 
-  const padL = 56, padR = 26, padT = 36, padB = 34;
+  const larguraCard = 215;
+  const padL = 56, padR = larguraCard + 28, padT = 36, padB = 34;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
   const getX = i => padL + (anos.length > 1 ? (i / (anos.length - 1)) * plotW : plotW / 2);
   const getY = v => padT + ((maxV - v) / rangeV) * plotH;
+
+  // Interpolação suave da linha guia e do card flutuante
+  const repousoCardX = W - larguraCard - 10;
+  const repousoGuiaX = getX(anos.length - 1);
+  let alvoGuiaX = repousoGuiaX;
+  let alvoCardX = repousoCardX;
+  let idxAtivo = anos.length - 1;
+
+  if (cv._anim.hoverAtivo && cv._anim.alvoMouseX !== null) {
+    alvoGuiaX = Math.max(padL, Math.min(padL + plotW, cv._anim.alvoMouseX));
+    let menorDist = Infinity;
+    anos.forEach((_, idx) => {
+      const d = Math.abs(alvoGuiaX - getX(idx));
+      if (d < menorDist) { menorDist = d; idxAtivo = idx; }
+    });
+    alvoCardX = (alvoGuiaX + 18 + larguraCard <= W - 8)
+      ? (alvoGuiaX + 18)
+      : Math.max(padL + 8, alvoGuiaX - larguraCard - 18);
+  }
+
+  if (cv._anim.atualGuiaX === null) cv._anim.atualGuiaX = alvoGuiaX;
+  if (cv._anim.atualCardX === null) cv._anim.atualCardX = alvoCardX;
+
+  const suavidade = 0.24;
+  cv._anim.atualGuiaX += (alvoGuiaX - cv._anim.atualGuiaX) * suavidade;
+  cv._anim.atualCardX += (alvoCardX - cv._anim.atualCardX) * suavidade;
+
+  const precisaContinuar =
+    Math.abs(alvoGuiaX - cv._anim.atualGuiaX) > 0.35 ||
+    Math.abs(alvoCardX - cv._anim.atualCardX) > 0.35;
 
   ctx.font = "11px 'Segoe UI', sans-serif";
   ctx.textAlign = "right";
@@ -2722,24 +2855,39 @@ function desenharGraficoRentabHist(lista) {
   ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(W - padR, y0); ctx.stroke();
 
+  // Linha guia vertical acompanhando suavemente o cursor
+  if (cv._anim.hoverAtivo || precisaContinuar) {
+    const gx = cv._anim.atualGuiaX;
+    ctx.save();
+    ctx.strokeStyle = dark ? "rgba(144, 202, 249, 0.7)" : "rgba(21, 101, 192, 0.55)";
+    ctx.lineWidth = 1.3;
+    ctx.setLineDash(new Array(4, 4));
+    ctx.beginPath();
+    ctx.moveTo(gx, padT);
+    ctx.lineTo(gx, H - padB);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
   anos.forEach((ano, i) => {
-    ctx.fillStyle = dark ? "#cfd8dc" : "#37474f";
+    const destacado = (i === idxAtivo);
+    ctx.fillStyle = destacado ? (dark ? "#90caf9" : "#1565c0") : (dark ? "#cfd8dc" : "#37474f");
+    ctx.font = destacado ? "bold 11.5px 'Segoe UI', sans-serif" : "11px 'Segoe UI', sans-serif";
     ctx.fillText(ano, getX(i), H - padB + 8);
   });
 
   let lx = padL;
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
+  ctx.font = "11px 'Segoe UI', sans-serif";
   series.forEach(s => {
-    const ult = s.vals[s.vals.length - 1];
-    const lbl = `${s.nome} (${ult >= 0 ? "+" : ""}${ult.toFixed(1).replace(".", ",")}%)`;
     ctx.fillStyle = s.cor;
     ctx.fillRect(lx, 14, 12, 4);
     ctx.fillStyle = dark ? "#eceff1" : "#263238";
-    ctx.fillText(lbl, lx + 16, 16);
-    lx += ctx.measureText(lbl).width + 24;
+    ctx.fillText(s.nome, lx + 16, 16);
+    lx += ctx.measureText(s.nome).width + 28;
   });
 
   series.forEach(s => {
@@ -2758,19 +2906,82 @@ function desenharGraficoRentabHist(lista) {
 
     s.vals.forEach((v, i) => {
       const x = getX(i), y = getY(v);
+      const isFoco = (i === idxAtivo);
       ctx.fillStyle = s.cor;
       ctx.beginPath();
-      ctx.arc(x, y, s.nome === "Carteira" ? 4 : 2.8, 0, Math.PI * 2);
+      ctx.arc(x, y, isFoco ? 5.5 : (s.nome === "Carteira" ? 4 : 2.8), 0, Math.PI * 2);
       ctx.fill();
-      if (s.nome === "Carteira" || series.length <= 2) {
-        ctx.fillStyle = dark ? "#eceff1" : s.cor;
+      if (isFoco) {
+        ctx.strokeStyle = dark ? "#1e1e1e" : "#ffffff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      if (s.nome === "Carteira") {
+        ctx.fillStyle = dark ? "#90caf9" : s.cor;
         ctx.font = "bold 10px 'Segoe UI', sans-serif";
         ctx.textAlign = "center";
-        const offsetY = (s.nome === "Carteira") ? -10 : 14;
-        ctx.fillText((v >= 0 ? "+" : "") + v.toFixed(1).replace(".", ",") + "%", x, y + offsetY);
+        ctx.fillText((v >= 0 ? "+" : "") + v.toFixed(1).replace(".", ",") + "%", x, y - 12);
       }
     });
   });
+
+  const ranking = series
+    .map(s => ({ nome: s.nome, cor: s.cor, val: s.vals[idxAtivo] }))
+    .sort((a, b) => b.val - a.val);
+
+  const rowH = 26;
+  const headerH = 28;
+  const cardH = headerH + ranking.length * rowH + 10;
+  const cardY = Math.max(padT, (H - cardH) / 2);
+  const cardX = cv._anim.atualCardX;
+
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.20)";
+  ctx.shadowBlur = 12;
+  ctx.shadowOffsetY = 3;
+  ctx.fillStyle = dark ? "rgba(37, 43, 49, 0.96)" : "rgba(255, 255, 255, 0.96)";
+  ctx.strokeStyle = cv._anim.hoverAtivo ? (dark ? "#90caf9" : "#1565c0") : (dark ? "#37474f" : "#cfd8dc");
+  ctx.lineWidth = cv._anim.hoverAtivo ? 1.5 : 1;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(cardX, cardY, larguraCard, cardH, 8);
+  else ctx.rect(cardX, cardY, larguraCard, cardH);
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.stroke();
+
+  const anoTitulo = anos[idxAtivo];
+  ctx.fillStyle = dark ? "#90caf9" : "#1b365d";
+  ctx.font = "bold 11.5px 'Segoe UI', sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(`${modo === "ACUM" ? "Acumulado 2022–" : "Retorno Ano "}${anoTitulo}`, cardX + 12, cardY + 15);
+
+  ctx.strokeStyle = dark ? "#37474f" : "#eceff1";
+  ctx.beginPath();
+  ctx.moveTo(cardX + 10, cardY + headerH);
+  ctx.lineTo(cardX + larguraCard - 10, cardY + headerH);
+  ctx.stroke();
+
+  ranking.forEach((item, idx) => {
+    const ry = cardY + headerH + 15 + idx * rowH;
+    ctx.fillStyle = item.cor;
+    ctx.beginPath();
+    ctx.arc(cardX + 16, ry, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = dark ? "#eceff1" : "#263238";
+    ctx.font = item.nome === "Carteira" ? "bold 11.5px 'Segoe UI', sans-serif" : "11.5px 'Segoe UI', sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(item.nome, cardX + 27, ry);
+    const valTxt = (item.val >= 0 ? "+" : "") + item.val.toFixed(2).replace(".", ",") + "%";
+    ctx.fillStyle = item.val >= 0 ? (dark ? "#81c784" : "#2e7d32") : "#e53935";
+    ctx.font = "bold 11.5px 'Segoe UI', sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(valTxt, cardX + larguraCard - 12, ry);
+  });
+  ctx.restore();
+
+  if (precisaContinuar) agendarQuadro();
 }
 
 function renderAba5() {
