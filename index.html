@@ -96,6 +96,17 @@
   body.dark .resumo-header { color: #81c784 !important; border-color: #2e7d32 !important; }
   body.dark .resumo-item { background: #1e1e1e !important; border-color: #2e7d32 !important; }
   body.dark tr.linha-sugerida { background: #1b3320 !important; }
+  /* Efeito visual estilo ADVFN ao mudar cotação */
+  @keyframes flashAltaAdvfn {
+    0% { background-color: rgba(16, 185, 129, 0.45); transform: scale(1.03); }
+    100% { background-color: transparent; transform: scale(1); }
+  }
+  @keyframes flashBaixaAdvfn {
+    0% { background-color: rgba(239, 68, 68, 0.45); transform: scale(1.03); }
+    100% { background-color: transparent; transform: scale(1); }
+  }
+  .advfn-alta { animation: flashAltaAdvfn 1.4s ease-out; border-color: #10b981 !important; }
+  .advfn-baixa { animation: flashBaixaAdvfn 1.4s ease-out; border-color: #ef4444 !important; }
 </style>
 </head>
 <body>
@@ -228,7 +239,7 @@
 
     <div class="wrap" style="margin-bottom:12px">
       <div style="background:#1565c0;color:#fff;padding:6px 12px;font-weight:bold;font-size:12px;display:flex;justify-content:space-between;align-items:center">
-        <span>📈 BLOCO 3 — AÇÕES (RENDA VARIÁVEL + ADVFN & BESST) <span id="lblLive60s" class="live-badge">⏱️ Ao vivo: 5m</span></span>
+            <span>📈 BLOCO 3 — AÇÕES (RENDA VARIÁVEL + ADVFN & BESST) <span id="lblLive60s" class="live-badge">⏱️ Monitor 30s</span></span>
         <button class="btn" style="background:#0d47a1;border:1px solid #90caf9;padding:3px 9px" onclick="addAtivo()">+ ITEM</button>
       </div>
       <table class="main">
@@ -242,7 +253,7 @@
       </table>
     </div>
     <div class="wrap" style="margin-bottom:12px">
-      <div style="background:#2e7d32;color:#fff;padding:6px 12px;font-weight:bold;font-size:12px;display:flex;justify-content:space-between;align-items:center"><span>🏛️ BLOCO 4 — RENDA FIXA (TESOURO DIRETO / PÓS / IPCA+ / PREFIXADO)</span><button class="btn" style="background:#1b5e20;border:1px solid #a5d6a7;padding:3px 9px" onclick="addTesouro()">+ ITEM</button></div>
+       <div style="background:#2e7d32;color:#fff;padding:6px 12px;font-weight:bold;font-size:12px;display:flex;justify-content:space-between;align-items:center"><span>🏛️ BLOCO 4 — RENDA FIXA (TESOURO DIRETO / PÓS / IPCA+ / PREFIXADO) <span id="lblTdSync" class="live-badge">📅 TD: verificando...</span></span><button class="btn" style="background:#1b5e20;border:1px solid #a5d6a7;padding:3px 9px" onclick="addTesouro()">+ ITEM</button></div>
       <table class="main">
         <thead><tr><th>Título Público</th><th>Qtd Títulos</th><th>Preço Resgate (PU)</th><th>Preço Compra</th><th>Cupom/Renda Ano</th><th>Alvo na Classe %</th><th>Valor Atual</th><th>% na Classe</th><th>Progresso</th><th>Mov. (+/-)</th><th>Valor Oper.</th><th>Renda Anual</th></tr></thead>
         <tbody id="tbodyRF"></tbody>
@@ -1557,14 +1568,32 @@ const MAPA_TESOURO_OFICIAL = {
 
 const URL_GOOGLE_COTACOES = "https://script.google." + "com/macros/s/AKfycbxQqp9yjJxTpiuSHqpp1mTh8cdYsz1qk4E3fa6v2_CgRbMC4fGIQk3ya1TNtNc8T-_1/exec";
 
+let _atualizandoCotacoes = false;
+function dentroDoPregaoB3() {
+  const agora = new Date();
+  const dia = agora.getDay(); // 0 = Dom, 6 = Sáb
+  const hora = agora.getHours();
+  if (dia === 0 || dia === 6) return false;
+  return hora >= 10 && hora < 18;
+}
+
 async function atualizarCotacoes(sil = false) {
+  if (_atualizandoCotacoes) return;
+  _atualizandoCotacoes = true;
+
   const lbl = document.getElementById("lblLive60s");
-  if (lbl) lbl.textContent = "🔄 Atualizando cotações...";
+  const lblTd = document.getElementById("lblTdSync");
+  if (lbl && !sil) lbl.textContent = "🔄 Sincronizando...";
   let ok = 0;
 
   try {
     const res = await fetch(URL_GOOGLE_COTACOES);
     const dados = await res.json();
+
+    // Exibe data/hora da última rotina diária do Tesouro Direto
+    if (lblTd && dados.tdAtualizadoEm) {
+      lblTd.textContent = `📅 TD Diário: ${dados.tdAtualizadoEm}`;
+    }
 
     const buscarPU = (sym) => {
       const nomeOficial = MAPA_TESOURO_OFICIAL[sym];
@@ -1572,6 +1601,7 @@ async function atualizarCotacoes(sil = false) {
       return dados.td[nomeOficial.toLowerCase()] || null;
     };
 
+    // 1. Atualiza Reservas
     for (let it of [...st.reserva.itens, ...st.reservaValor.itens]) {
       if (!it.symbol || ["CAIXA_CDB", "POUPANCA", "POUP_CEF", "POUP_BB", "WISE_BRL", "OURO_GR"].includes(it.symbol)) continue;
       if (it.symbol.endsWith("_USD")) {
@@ -1584,7 +1614,8 @@ async function atualizarCotacoes(sil = false) {
     renderReserva();
     renderRV();
 
-    for (let a of st.ativos) {
+    // 2. Atualiza Ativos (sem destruir a tabela, aplicando efeito flash ADVFN)
+    st.ativos.forEach((a, idx) => {
       if (a.classe === "RF" && a.symbol && a.symbol !== "CDB_POS") {
         const tit = buscarPU(a.symbol);
         if (tit) {
@@ -1595,16 +1626,39 @@ async function atualizarCotacoes(sil = false) {
       } else if (a.classe !== "RF" && a.ticker && dados.acoes && dados.acoes[a.ticker]) {
         const info = dados.acoes[a.ticker];
         if (info.preco > 0) {
-          const precoAnt = info.ant > 0 ? info.ant : info.preco;
+          const precoAntMonitor = a.preco;
+          const precoFechAnt = info.ant > 0 ? info.ant : info.preco;
+
           a.preco = info.preco;
-          a.varDia = +(info.preco - precoAnt).toFixed(4);
-          a.varDiaPct = precoAnt > 0 ? +(((info.preco - precoAnt) / precoAnt) * 100).toFixed(2) : 0;
-          ok++;
+          a.varDia = +(info.preco - precoFechAnt).toFixed(4);
+          a.varDiaPct = precoFechAnt > 0 ? +(((info.preco - precoFechAnt) / precoFechAnt) * 100).toFixed(2) : 0;
+          ok++;          
+          
+          // Atualiza o input na linha da tabela e dispara o piscar verde/vermelho nas 4 colunas
+          const elVa = document.getElementById(`va_${idx}`);
+          const elLtot = document.getElementById(`ltot_${idx}`);
+          const elLhoje = document.getElementById(`lhoje_${idx}`);
+          const linhaTr = elVa?.closest("tr");
+          const inpPreco = linhaTr ? linhaTr.querySelectorAll("input")[2] : null;
+
+          if (inpPreco && document.activeElement !== inpPreco) {
+            inpPreco.value = a.preco.toFixed(2);
+            if (precoAntMonitor > 0 && a.preco !== precoAntMonitor) {
+              const classeFlash = a.preco > precoAntMonitor ? "advfn-alta" : "advfn-baixa";
+              [inpPreco, elVa, elLtot, elLhoje].forEach(el => {
+                if (el) {
+                  el.classList.remove("advfn-alta", "advfn-baixa");
+                  void el.offsetWidth;
+                  el.classList.add(classeFlash);
+                }
+              });
+            }
+          }
         }
       }
-    }
+    });
 
-       // Atualiza variação diária e anual do Ibovespa no ano vigente (base fechamento 2025: 161.125 pts)
+    // 3. Atualiza Ibovespa Ao Vivo (Aba 5)
     const ibovObj = dados.ibov || (dados.acoes && dados.acoes.IBOV) || {};
     const ibovPts = Number(ibovObj.preco) || 0;
     const ibovAnt = Number(ibovObj.ant) || ibovPts;
@@ -1620,21 +1674,27 @@ async function atualizarCotacoes(sil = false) {
       }
       if (typeof renderAba5 === "function") renderAba5();
     }
-     
+
   } catch (e) {
     console.error("Erro ao buscar no Google:", e);
+  } finally {
+    _atualizandoCotacoes = false;
   }
 
   if (lbl) {
-    lbl.textContent = ok > 0
-      ? `🟢 Atualizado às ${new Date().toLocaleTimeString("pt-BR")} (Auto: 5m)`
-      : `⚠️ Verifique a URL do Google Apps Script`;
+    const horaTxt = new Date().toLocaleTimeString("pt-BR");
+    if (ok > 0) {
+      lbl.textContent = dentroDoPregaoB3()
+        ? `🟢 Ao vivo (30s) • ${horaTxt}`
+        : `⏸️ Fechado • Última: ${horaTxt}`;
+    } else {
+      lbl.textContent = `⚠️ Verifique a URL do Google Apps Script`;
+    }
   }
 
   const temSugestaoAtiva = st.ativos.some(a => (a.mov || 0) > 0);
-  renderTabela();
   calcular(temSugestaoAtiva);
-  if (!sil) alert(`${ok} cotações (Ações, Dólar, Ibovespa e Tesouro Direto) atualizadas via Google!`);
+  if (!sil) alert(`${ok} cotações atualizadas via Google!`);
 }
 
 function desenharPizza(ac, rf, re, rv, incRE, incRV) {
@@ -3451,9 +3511,19 @@ window.addEventListener("DOMContentLoaded", () => {
   setTimeout(() => atualizarCotacoes(true), 800);
 });
 
+// Loop dinâmico de 30 segundos (ativo durante o pregão e quando a aba está visível)
 setInterval(() => {
-  atualizarCotacoes(true);
-}, 5 * 60 * 1000);
+  if (!document.hidden && dentroDoPregaoB3()) {
+    atualizarCotacoes(true);
+  }
+}, 30 * 1000);
+
+// Atualiza imediatamente ao voltar para a aba do navegador
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && dentroDoPregaoB3()) {
+    atualizarCotacoes(true);
+  }
+});
 </script>
 </body>
 </html>
