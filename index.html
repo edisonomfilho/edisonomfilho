@@ -869,6 +869,66 @@ function mudarItemReserva(idx, val) {
   }
 }
 
+function movimentarReserva(idx) {
+  const it = st.reserva.itens[idx];
+  if (!it) return;
+  const pu = +it.pu || 1;
+  const resp = prompt(
+    `Movimentar Reserva (${it.symbol}):\n` +
+    `Saldo atual: ${(+it.qtd || 0).toFixed(4)} un. (${fmt((+it.qtd || 0) * pu)})\n\n` +
+    `Digite a QUANTIDADE para adicionar ou resgatar (ex: -0.07 ou +0.05)\n` +
+    `OU digite R$ seguido do valor (ex: R$ -1500 para sacar R$ 1.500,00):`
+  );
+  if (!resp || !resp.trim()) return;
+
+  const limpo = resp.trim().toUpperCase();
+  let deltaQtd = 0;
+
+  if (limpo.startsWith("R$")) {
+    const valReais = parseFloat(limpo.replace("R$", "").replace(/\./g, "").replace(",", ".").trim()) || 0;
+    deltaQtd = pu > 0 ? (valReais / pu) : 0;
+  } else {
+    deltaQtd = parseFloat(limpo.replace(",", ".")) || 0;
+  }
+
+  if (Math.abs(deltaQtd) < 0.00001) return alert("Valor ou quantidade inválida.");
+
+  const qtdAnt = +it.qtd || 0;
+  const novaQtd = Math.max(0, +(qtdAnt + deltaQtd).toFixed(4));
+  const deltaRealQtd = +(novaQtd - qtdAnt).toFixed(4);
+  const valorMovReais = +(Math.abs(deltaRealQtd) * pu).toFixed(2);
+
+  it.qtd = novaQtd;
+  renderReserva();
+  calcular(false);
+
+  // Se foi um resgate (saída de dinheiro), pergunta o destino do recurso sem poluir a interface
+  if (deltaRealQtd < 0 && valorMovReais > 0) {
+    const dest = prompt(
+      `✅ Resgate de ${Math.abs(deltaRealQtd).toFixed(4)} un. (${fmt(valorMovReais)}) registrado na Reserva!\n\n` +
+      `Deseja lançar esse valor em algum destino?\n` +
+      `[1] Aba 4 — (+) Aportes / Resgates do Orçamento Mensal\n` +
+      `[2] Aba 1 — Somar ao Aporte R$ para reinvestir na Carteira\n` +
+      `[0 ou Cancelar] Não lançar em outro lugar`
+    );
+
+    if (dest && dest.trim() === "1") {
+      const m = getMesOrc();
+      m.apRecReal = +((+m.apRecReal || 0) + valorMovReais).toFixed(2);
+      salvarLocal();
+      if (typeof renderOrcamento === "function") renderOrcamento();
+      alert(`💵 ${fmt(valorMovReais)} adicionado em "(+) Aportes / Resgates (Real)" na Aba 4!`);
+    } else if (dest && dest.trim() === "2") {
+      const inpAp = document.getElementById("aporte");
+      const novoAp = +((+inpAp.value || 0) + valorMovReais).toFixed(2);
+      inpAp.value = novoAp.toFixed(2);
+      st.aporte = novoAp;
+      calcular(true);
+      alert(`📈 ${fmt(valorMovReais)} somado ao Aporte da Aba 1 (Novo total: ${fmt(novoAp)})!`);
+    }
+  }
+}
+
 function renderReserva() {
   const box = document.getElementById("resLista");
   box.innerHTML = "";
@@ -881,9 +941,17 @@ function renderReserva() {
   ];
   st.reserva.itens.forEach((it, idx) => {
     const selHtml = opts.map(([val, lbl]) => `<option value="${val}" ${it.symbol===val?"selected":""}>${lbl}</option>`).join("");
-    box.innerHTML += `<div style="display:flex;gap:4px;align-items:center;font-size:11px"><select style="width:142px;font-size:11px;padding:2px" onchange="mudarItemReserva(${idx},this.value)">${selHtml}</select><input type="number" step="0.01" value="${it.qtd}" style="width:60px;padding:2px" onchange="st.reserva.itens[${idx}].qtd=+this.value;renderReserva();calcular(false)"><input type="number" step="0.01" value="${(+it.pu).toFixed(2)}" style="width:70px;padding:2px" onchange="st.reserva.itens[${idx}].pu=+this.value;renderReserva();calcular(false)"><span style="min-width:72px;text-align:right;font-weight:bold;color:#1b5e20">${fmt((it.qtd||0)*(it.pu||0))}</span>${st.reserva.itens.length>1?`<button class="btn" style="background:#c62828;padding:2px 5px;font-size:10px" onclick="st.reserva.itens.splice(${idx},1);renderReserva();calcular(false)">✕</button>`:""}</div>`;
+    box.innerHTML += `<div style="display:flex;gap:4px;align-items:center;font-size:11px">
+      <select style="width:130px;font-size:11px;padding:2px" onchange="mudarItemReserva(${idx},this.value)">${selHtml}</select>
+      <input type="number" step="0.01" value="${(+it.qtd).toFixed(2)}" style="width:54px;padding:2px" onchange="st.reserva.itens[${idx}].qtd=+this.value;renderReserva();calcular(false)">
+      <input type="number" step="0.01" value="${(+it.pu).toFixed(2)}" style="width:64px;padding:2px" onchange="st.reserva.itens[${idx}].pu=+this.value;renderReserva();calcular(false)">
+      <span style="min-width:68px;text-align:right;font-weight:bold;color:#1b5e20">${fmt((it.qtd||0)*(it.pu||0))}</span>
+      <button class="btn" title="Aportar ou Resgatar (+/-)" style="background:#ef6c00;padding:2px 5px;font-size:10px" onclick="movimentarReserva(${idx})">💸</button>
+      ${st.reserva.itens.length>1?`<button class="btn" style="background:#c62828;padding:2px 5px;font-size:10px" onclick="st.reserva.itens.splice(${idx},1);renderReserva();calcular(false)">✕</button>`:""}
+    </div>`;
   });
 }
+
 function addItemReserva() { st.reserva.itens.push({ symbol: "POUP_CEF", qtd: 1000, pu: 1.00 }); renderReserva(); calcular(false); }
 
 function mudarItemRV(idx, val) {
@@ -1853,21 +1921,28 @@ function desenharGraficoCagr(pago, prov) {
     }
   });
 }
+
 // =========================================================================
 // 6. ABA 3 — PROVENTOS, INVESTIDOR10 PRO, MDI, TWR & IMPOSTO DE RENDA
 // =========================================================================
+const DATA_CORTE_HISTORICO = "2027-01-01";
+window.historicoDesbloqueado = false;
+
+function toggleTravaHistorico() {
+  if (!window.historicoDesbloqueado) {
+    if (!confirm("Os anos de 2019 a 2026 estão protegidos para evitar alterações acidentais. Deseja desbloquear temporariamente?")) return;
+    window.historicoDesbloqueado = true;
+  } else {
+    window.historicoDesbloqueado = false;
+  }
+  renderAba3();
+}
+
 function sincronizarCaixaProventos() {
   const anoStr = String(st.ano);
   const proxAnoStr = String(st.ano + 1);
 
-  const prov2026 = (st.proventosLista || [])
-    .filter(p => p.status === "A Receber" && p.dataPag && p.dataPag >= "2026-12-10" && p.dataPag.startsWith(anoStr))
-    .reduce((s, p) => s + (+p.liquido || 0), 0);
-
-  const baixadosPos10Dez = (st.proventosLista || [])
-    .filter(p => p.status === "Pago" && p.dataPag && p.dataPag >= "2026-12-10" && p.dataPag.startsWith(anoStr))
-    .reduce((s, p) => s + (+p.liquido || 0), 0);
-
+  // 2027+ é calculado dinamicamente pelos lançamentos futuros
   const meses2027 = st.proventosMensal[proxAnoStr] || Array(12).fill(0);
   st.pago2027 = +meses2027.reduce((s, v) => s + (+v || 0), 0).toFixed(2);
   st.prov2027 = +(st.proventosLista || [])
@@ -1875,11 +1950,31 @@ function sincronizarCaixaProventos() {
     .reduce((s, p) => s + (+p.liquido || 0), 0)
     .toFixed(2);
 
-  st.pago = +(23668.38 + baixadosPos10Dez).toFixed(2);
-  st.prov = +(prov2026 > 0 ? prov2026 : Math.max(0, 336.18 - baixadosPos10Dez)).toFixed(2);
+  // Se o ano corrente for 2026, preserva o consolidado de 2026 sem misturar com 2027+
+  if (anoStr === "2026") {
+    const prov2026Aberto = (st.proventosLista || [])
+      .filter(p => p.status === "A Receber" && p.dataPag && p.dataPag.startsWith("2026-"))
+      .reduce((s, p) => s + (+p.liquido || 0), 0);
 
-  document.getElementById("pago").value = st.pago.toFixed(2);
-  document.getElementById("prov").value = st.prov.toFixed(2);
+    const pago2026Lista = (st.proventosLista || [])
+      .filter(p => p.status === "Pago" && p.dataPag && p.dataPag.startsWith("2026-"))
+      .reduce((s, p) => s + (+p.liquido || 0), 0);
+
+    // Mantém os valores consolidados de 2026 se já definidos, ajustando apenas baixas de 2026
+    if (typeof st.pago !== "number" || st.pago <= 0) st.pago = 23668.38;
+    st.prov = +(prov2026Aberto > 0 ? prov2026Aberto : (typeof st.prov === "number" ? st.prov : 336.18)).toFixed(2);
+  } else {
+    // A partir de 2027 (quando você clicar em FECHAR ANO), tudo passa a ser 100% automático
+    const mesesAtual = st.proventosMensal[anoStr] || Array(12).fill(0);
+    st.pago = +mesesAtual.reduce((s, v) => s + (+v || 0), 0).toFixed(2);
+    st.prov = +(st.proventosLista || [])
+      .filter(p => p.status === "A Receber" && p.dataPag && p.dataPag.startsWith(anoStr))
+      .reduce((s, p) => s + (+p.liquido || 0), 0)
+      .toFixed(2);
+  }
+
+  document.getElementById("pago").value = (+st.pago || 0).toFixed(2);
+  document.getElementById("prov").value = (+st.prov || 0).toFixed(2);
   const temSugestao = st.ativos.some(a => (a.mov || 0) > 0);
   calcular(temSugestao);
 }
@@ -1892,7 +1987,6 @@ function importarTextoInvestidor10() {
   const parseBR = s => parseFloat(String(s || "0").replace(/[R$\s.]/g, "").replace(",", ".")) || 0;
   const toISO = d => (d && d.includes("/")) ? d.trim().split("/").reverse().join("-") : (d || "").trim();
 
-  // Normaliza linhas caso o Ctrl+C quebre o ticker e os dados em linhas separadas
   const linhasBrutas = texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   const blocos = [];
   let buffer = "";
@@ -1908,6 +2002,8 @@ function importarTextoInvestidor10() {
   if (buffer) blocos.push(buffer);
 
   let novos = 0;
+  let atualizados = 0;
+  let ignoradosPassado = 0;
   let duplicados = 0;
 
   blocos.forEach(bloco => {
@@ -1926,7 +2022,12 @@ function importarTextoInvestidor10() {
     const dataCom = toISO(datas[0]);
     const dataPag = toISO(datas[1]);
 
-    // Extrai quantidade (número inteiro/decimal isolado antes dos valores em R$)
+    // Trava definitiva: ignora qualquer pagamento anterior a 01/01/2027
+    if (dataPag < DATA_CORTE_HISTORICO) {
+      ignoradosPassado++;
+      return;
+    }
+
     const cols = bloco.split(/\t+/).map(c => c.trim());
     const idxDataPag = cols.findIndex(c => c.includes(datas[1]));
     let qtd = 0;
@@ -1937,44 +2038,65 @@ function importarTextoInvestidor10() {
     const bruto = valoresR.length >= 2 ? parseBR(valoresR[valoresR.length - 2]) : parseBR(valoresR[0]);
     const liquido = parseBR(valoresR[valoresR.length - 1]);
 
-    const existe = (st.proventosLista || []).some(p =>
+    if (liquido <= 0) return;
+
+    const idxExistente = (st.proventosLista || []).findIndex(p =>
       p.ativo === ativo &&
       p.dataPag === dataPag &&
-      Math.abs((+p.liquido || 0) - liquido) < 0.02
+      p.tipo === tipo &&
+      Math.abs((+p.qtd || 0) - qtd) < 1
     );
 
-    if (existe) {
-      duplicados++;
+    if (idxExistente >= 0) {
+      const ant = st.proventosLista[idxExistente];
+      if (ant.status !== status || Math.abs((+ant.liquido || 0) - liquido) >= 0.02) {
+        if (ant.status === "A Receber" && status === "Pago") {
+          const [ano, mes] = dataPag.split("-");
+          const idxMes = parseInt(mes, 10) - 1;
+          if (!st.proventosMensal[ano]) st.proventosMensal[ano] = Array(12).fill(0);
+          if (idxMes >= 0 && idxMes < 12) {
+            st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + liquido).toFixed(2);
+          }
+        }
+        st.proventosLista[idxExistente] = { ...ant, status, dataCom, qtd, bruto, liquido };
+        atualizados++;
+      } else {
+        duplicados++;
+      }
       return;
     }
 
-    if (liquido > 0) {
-      st.proventosLista.unshift({
-        id: Date.now() + Math.random(),
-        ativo, status, tipo, dataCom, dataPag, qtd, bruto, liquido
-      });
+    st.proventosLista.unshift({
+      id: Date.now() + Math.random(),
+      ativo, status, tipo, dataCom, dataPag, qtd, bruto, liquido
+    });
 
-      if (status === "Pago" && dataPag.includes("-")) {
-        const [ano, mes] = dataPag.split("-");
-        const idxMes = parseInt(mes, 10) - 1;
-        if (!st.proventosMensal[ano]) st.proventosMensal[ano] = Array(12).fill(0);
-        if (idxMes >= 0 && idxMes < 12) {
-          st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + liquido).toFixed(2);
-        }
+    if (status === "Pago" && dataPag.includes("-")) {
+      const [ano, mes] = dataPag.split("-");
+      const idxMes = parseInt(mes, 10) - 1;
+      if (!st.proventosMensal[ano]) st.proventosMensal[ano] = Array(12).fill(0);
+      if (idxMes >= 0 && idxMes < 12) {
+        st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + liquido).toFixed(2);
       }
-      novos++;
     }
+    novos++;
   });
 
-  if (novos === 0 && duplicados === 0) {
-    alert("⚠️ Nenhuma linha válida encontrada. Dica: selecione com o mouse apenas as linhas da tabela de proventos no Investidor10 (do Ticker até o Valor Líquido) e copie.");
+  if (novos === 0 && atualizados === 0 && duplicados === 0 && ignoradosPassado === 0) {
+    alert("⚠️ Nenhuma linha válida encontrada. Selecione as linhas da tabela de proventos no Investidor10 e copie.");
     return;
   }
 
   if (box) box.value = "";
   sincronizarCaixaProventos();
   renderAba3();
-  alert(`✅ Importação concluída!\n• Novos adicionados: ${novos}\n• Já existentes (ignorados): ${duplicados}`);
+  alert(
+    `✅ Importação 2027+ concluída!\n` +
+    `• Novos lançamentos (2027+): ${novos}\n` +
+    `• Atualizados (ex: baixa para Pago): ${atualizados}\n` +
+    `• Já existentes (mantidos): ${duplicados}\n` +
+    `• Histórico anterior a 01/01/2027 (protegido): ${ignoradosPassado}`
+  );
 }
 
 function darBaixaProvento(id) {
@@ -1985,7 +2107,13 @@ function darBaixaProvento(id) {
     const [ano, mes] = item.dataPag.split("-");
     const idxMes = parseInt(mes, 10) - 1;
     if (!st.proventosMensal[ano]) st.proventosMensal[ano] = Array(12).fill(0);
-    if (idxMes >= 0 && idxMes < 12) st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + (+item.liquido || 0)).toFixed(2);
+    if (idxMes >= 0 && idxMes < 12) {
+      st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + (+item.liquido || 0)).toFixed(2);
+    }
+    if (ano === "2026") {
+      st.pago = +((+st.pago || 0) + (+item.liquido || 0)).toFixed(2);
+      st.prov = +Math.max(0, (+st.prov || 0) - (+item.liquido || 0)).toFixed(2);
+    }
   }
   sincronizarCaixaProventos();
   renderAba3();
@@ -2045,6 +2173,7 @@ function renderTabelaProventos() {
 }
 
 function editarCelulaProvento(ano, idxMes, val) {
+  if (+ano < 2027 && !window.historicoDesbloqueado) return;
   if (!st.proventosMensal[ano]) st.proventosMensal[ano] = Array(12).fill(0);
   st.proventosMensal[ano][idxMes] = Math.max(0, +val || 0);
   if (String(ano) === String(st.ano)) sincronizarCaixaProventos();
@@ -2080,22 +2209,36 @@ function renderAba3() {
   const tbHist = document.getElementById("tbodyHistMensal");
   let somaGeral = 0, somaColunas = Array(12).fill(0);
   if (tbHist) {
+    const cardHistTitle = tbHist.closest(".card")?.querySelector(".card-title");
+    if (cardHistTitle) {
+      cardHistTitle.innerHTML = `<span>📆 HISTÓRICO MENSAL DE PROVENTOS (2019–2026 CONGELADO 🔒 | 2027+ LIVRE)</span>
+        <div style="display:flex;gap:6px">
+          <button class="btn" style="background:${window.historicoDesbloqueado ? '#e65100' : '#546e7a'};padding:3px 8px" onclick="toggleTravaHistorico()">${window.historicoDesbloqueado ? '🔓 BLOQUEAR 2019–2026' : '🔒 DESTRAVAR PASSADO'}</button>
+          <button class="btn" style="background:#1b365d;padding:3px 8px" onclick="addAnoProvento()">+ NOVO ANO</button>
+        </div>`;
+    }
+
     tbHist.innerHTML = anos.map(ano => {
       const valsPg = st.proventosMensal[ano] || Array(12).fill(0);
       const valsPr = provPorMes[ano] || Array(12).fill(0);
+      const bloqueado = (+ano < 2027) && !window.historicoDesbloqueado;
       let totAno = 0;
 
       const cells = valsPg.map((v, i) => {
         const pg = +v || 0, pr = +valsPr[i] || 0, totMes = pg + pr;
         totAno += totMes; somaColunas[i] += totMes;
         const badgeProv = pr > 0 ? `<div style="font-size:9.5px;color:#0277bd;font-weight:bold;margin-top:2px" title="Provisionado">⏳ +${fmt(pr)}</div>` : "";
+        if (bloqueado) {
+          return `<td style="color:#546e7a;font-size:11px">${fmt(pg)}${badgeProv}</td>`;
+        }
         return `<td><input type="number" step="0.01" value="${pg.toFixed(2)}" style="width:62px;font-size:11px;padding:2px" onchange="editarCelulaProvento('${ano}',${i},this.value)">${badgeProv}</td>`;
       }).join("");
 
       somaGeral += totAno;
       const totPrAno = valsPr.reduce((s, x) => s + (+x || 0), 0);
       const subTotAno = totPrAno > 0 ? `<br><small style="color:#0277bd;font-weight:normal">(incl. ${fmt(totPrAno)} prov.)</small>` : "";
-      return `<tr><td><b>${ano}</b></td>${cells}<td style="font-weight:bold;color:#1565c0">${fmt(totAno/12)}</td><td style="font-weight:bold;color:#2e7d32">${fmt(totAno)}${subTotAno}</td></tr>`;
+      const cadeado = bloqueado ? ` <span title="Ano consolidado e protegido">🔒</span>` : "";
+      return `<tr><td><b>${ano}</b>${cadeado}</td>${cells}<td style="font-weight:bold;color:#1565c0">${fmt(totAno/12)}</td><td style="font-weight:bold;color:#2e7d32">${fmt(totAno)}${subTotAno}</td></tr>`;
     }).join("");
     const tfHist = document.getElementById("tfootHistMensal");
     if (tfHist) tfHist.innerHTML = `<tr><td>TOTAL</td>${somaColunas.map(v => `<td>${fmt(v)}</td>`).join("")}<td>${fmt(somaGeral / Math.max(1, anos.length * 12))}</td><td>${fmt(somaGeral)}</td></tr>`;
@@ -2758,18 +2901,67 @@ function desenharGraficoRentabHist(lista) {
   cv._listaRentab = lista;
   const dark = document.body.classList.contains("dark");
   const modo = document.getElementById("modoGrafRentab")?.value || "ACUM";
-  const anos = listaFiltrada.map(r => String(r.ano));
+  const mesesNomes = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
-  const idivHist = { "2022": 12.65, "2023": 26.84, "2024": -2.62, "2025": 29.99, "2026": 2.58 };
-  const cdiHist  = { "2022": 12.39, "2023": 13.04, "2024": 10.88, "2025": 14.32, "2026": 13.18 };
-  const ipcaHist = { "2022": 5.79,  "2023": 4.62,  "2024": 4.83,  "2025": 4.26,  "2026": 4.10 };
-  const usd2026 = (+st.usd > 0) ? (((+st.usd) / 5.4525) - 1) * 100 : 4.60;
-  const usdHist  = { "2022": -6.50, "2023": -7.21, "2024": 27.91, "2025": -11.18, "2026": +usd2026.toFixed(2) };
+  const cdiMensal = {
+    "2022": [0.73, 0.75, 0.92, 0.83, 1.03, 1.01, 1.03, 1.17, 1.07, 1.02, 1.02, 1.12],
+    "2023": [1.12, 0.92, 1.17, 0.92, 1.12, 1.07, 1.07, 1.14, 0.97, 1.00, 0.92, 0.90],
+    "2024": [0.97, 0.80, 0.83, 0.89, 0.83, 0.79, 0.91, 0.87, 0.84, 0.93, 0.79, 0.93],
+    "2025": [1.01, 0.99, 0.96, 1.06, 1.14, 1.10, 1.28, 1.16, 1.22, 1.28, 1.05, 1.22],
+    "2026": [1.15, 1.05, 1.12, 1.08, 1.05, 1.08, 1.12, 1.05, 1.02, 1.05, 1.00, 1.04]
+  };
+  const ibovMensal = {
+    "2022": [6.98, 0.89, 6.06, -10.10, 3.22, -11.50, 4.69, 6.16, 0.47, 5.45, -3.06, -2.45],
+    "2023": [3.37, -7.49, -2.91, 2.50, 3.74, 9.00, 3.27, -5.09, 0.71, -2.94, 12.54, 5.38],
+    "2024": [-4.79, 0.99, -0.71, -1.70, -3.04, 1.48, 3.02, 6.54, -3.08, -1.60, -3.12, -4.28],
+    "2025": [4.86, -2.64, 6.08, 3.69, 1.45, 1.33, -4.17, 6.28, 3.40, 2.26, 6.37, 1.29],
+    "2026": [1.80, -0.90, 1.25, -0.60, 0.85, 1.10, -0.75, 0.95, 0.40, -0.50, 0.35, -0.35]
+  };
+  const idivMensal = {
+    "2022": [5.12, 1.15, 5.80, -6.20, 4.10, -8.40, 3.90, 6.80, -0.90, 4.85, -2.10, -0.85],
+    "2023": [2.85, -4.90, -1.85, 3.40, 4.15, 8.20, 2.90, -3.15, 1.45, -1.80, 10.40, 4.10],
+    "2024": [-3.20, 1.40, -0.45, -1.10, -2.15, 1.85, 2.65, 5.40, -2.40, -1.15, -1.90, -1.35],
+    "2025": [4.10, -1.80, 5.20, 3.10, 1.95, 1.60, -2.90, 5.40, 2.85, 1.90, 4.65, 0.85],
+    "2026": [1.45, -0.65, 0.95, -0.40, 0.65, 0.85, -0.55, 0.75, 0.30, -0.40, 0.25, -0.55]
+  };
+  const ipcaMensal = {
+    "2022": [0.54, 1.01, 1.62, 1.06, 0.47, 0.67, -0.68, -0.36, -0.29, 0.59, 0.41, 0.62],
+    "2023": [0.53, 0.84, 0.71, 0.61, 0.23, -0.08, 0.12, 0.23, 0.26, 0.24, 0.28, 0.56],
+    "2024": [0.42, 0.83, 0.16, 0.38, 0.46, 0.21, 0.38, -0.02, 0.44, 0.56, 0.39, 0.52],
+    "2025": [0.16, 1.31, 0.56, 0.43, 0.26, 0.24, 0.26, -0.11, 0.48, 0.09, 0.18, 0.33],
+    "2026": [0.35, 0.52, 0.38, 0.34, 0.31, 0.28, 0.32, 0.29, 0.33, 0.35, 0.31, 0.36]
+  };
+  const usdMensal = {
+    "2022": [-4.01, -3.72, -7.81, 4.31, -4.31, 10.75, -0.96, -0.19, 4.38, -2.75, 0.71, -1.46],
+    "2023": [-2.68, 2.13, -2.45, -1.61, 1.54, -5.04, -1.58, 3.80, 1.72, 1.01, -2.41, -1.54],
+    "2024": [2.33, 0.61, 0.25, 3.51, 1.35, 6.44, 1.12, -0.11, -3.65, 6.13, 3.69, 3.16],
+    "2025": [-5.64, 0.31, -2.51, -1.14, 0.82, -4.65, 2.38, -3.12, -1.85, 2.45, -1.20, 2.95],
+    "2026": [1.10, -0.45, 0.85, 0.60, -0.35, 0.90, 0.40, -0.25, 0.55, 0.30, 0.45, 0.42]
+  };
 
-  const montarSerie = (getter) => {
+  const pontos = [];
+  listaFiltrada.forEach(r => {
+    const anoStr = String(r.ano);
+    const twrAno = (st.rentabilidadeTWR && st.rentabilidadeTWR[anoStr]) || Array(12).fill(0);
+    for (let m = 0; m < 12; m++) {
+      pontos.push({
+        ano: anoStr,
+        mesIdx: m,
+        label: `${mesesNomes[m]}/${anoStr}`,
+        cart: +twrAno[m] || 0,
+        idiv: (idivMensal[anoStr] && idivMensal[anoStr][m]) ?? 0,
+        cdi:  (cdiMensal[anoStr]  && cdiMensal[anoStr][m])  ?? 0,
+        ibov: (ibovMensal[anoStr] && ibovMensal[anoStr][m]) ?? 0,
+        usd:  (usdMensal[anoStr]  && usdMensal[anoStr][m])  ?? 0,
+        ipca: (ipcaMensal[anoStr] && ipcaMensal[anoStr][m]) ?? 0
+      });
+    }
+  });
+
+  const montarSerieMensal = (campo) => {
     let fator = 1;
-    return listaFiltrada.map(r => {
-      const v = (+getter(r) || 0) / 100;
+    return pontos.map(p => {
+      const v = (+p[campo] || 0) / 100;
       if (modo === "ACUM") {
         fator *= (1 + v);
         return +((fator - 1) * 100).toFixed(2);
@@ -2779,12 +2971,12 @@ function desenharGraficoRentabHist(lista) {
   };
 
   const todasSeries = [
-    { id: "chkGrafCart", nome: "Carteira", cor: "#1565c0", grossura: 3.2, dash: new Array(), vals: montarSerie(r => r.port ?? r.cart ?? 0) },
-    { id: "chkGrafIdiv", nome: "IDIV",     cor: "#00897b", grossura: 2.3, dash: new Array(), vals: montarSerie(r => r.idiv ?? idivHist[String(r.ano)] ?? 0) },
-    { id: "chkGrafCdi",  nome: "CDI",      cor: "#ef6c00", grossura: 2.1, dash: new Array(), vals: montarSerie(r => r.cdi  ?? cdiHist[String(r.ano)]  ?? 0) },
-    { id: "chkGrafIbov", nome: "IBOV",     cor: "#2e7d32", grossura: 2.1, dash: new Array(), vals: montarSerie(r => r.ibov ?? 0) },
-    { id: "chkGrafUsd",  nome: "Dólar",    cor: "#d81b60", grossura: 2.0, dash: new Array(6, 3), vals: montarSerie(r => r.usd  ?? usdHist[String(r.ano)]  ?? 0) },
-    { id: "chkGrafIpca", nome: "IPCA",     cor: "#8e24aa", grossura: 1.9, dash: new Array(4, 4), vals: montarSerie(r => r.ipca ?? ipcaHist[String(r.ano)] ?? 0) }
+    { id: "chkGrafCart", nome: "Carteira", cor: "#1565c0", grossura: 2.8, dash: new Array(), vals: montarSerieMensal("cart") },
+    { id: "chkGrafIdiv", nome: "IDIV",     cor: "#00897b", grossura: 2.1, dash: new Array(), vals: montarSerieMensal("idiv") },
+    { id: "chkGrafCdi",  nome: "CDI",      cor: "#ef6c00", grossura: 2.0, dash: new Array(), vals: montarSerieMensal("cdi") },
+    { id: "chkGrafIbov", nome: "IBOV",     cor: "#2e7d32", grossura: 1.9, dash: new Array(), vals: montarSerieMensal("ibov") },
+    { id: "chkGrafUsd",  nome: "Dólar",    cor: "#d81b60", grossura: 1.8, dash: new Array(6, 3), vals: montarSerieMensal("usd") },
+    { id: "chkGrafIpca", nome: "IPCA",     cor: "#8e24aa", grossura: 1.8, dash: new Array(4, 4), vals: montarSerieMensal("ipca") }
   ];
 
   const series = todasSeries.filter(s => {
@@ -2847,20 +3039,19 @@ function desenharGraficoRentabHist(lista) {
   const padL = 56, padR = larguraCard + 28, padT = 36, padB = 34;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
-  const getX = i => padL + (anos.length > 1 ? (i / (anos.length - 1)) * plotW : plotW / 2);
+  const getX = i => padL + (pontos.length > 1 ? (i / (pontos.length - 1)) * plotW : plotW / 2);
   const getY = v => padT + ((maxV - v) / rangeV) * plotH;
 
-  // Interpolação suave da linha guia e do card flutuante
   const repousoCardX = W - larguraCard - 10;
-  const repousoGuiaX = getX(anos.length - 1);
+  const repousoGuiaX = getX(pontos.length - 1);
   let alvoGuiaX = repousoGuiaX;
   let alvoCardX = repousoCardX;
-  let idxAtivo = anos.length - 1;
+  let idxAtivo = pontos.length - 1;
 
   if (cv._anim.hoverAtivo && cv._anim.alvoMouseX !== null) {
     alvoGuiaX = Math.max(padL, Math.min(padL + plotW, cv._anim.alvoMouseX));
     let menorDist = Infinity;
-    anos.forEach((_, idx) => {
+    pontos.forEach((_, idx) => {
       const d = Math.abs(alvoGuiaX - getX(idx));
       if (d < menorDist) { menorDist = d; idxAtivo = idx; }
     });
@@ -2898,7 +3089,6 @@ function desenharGraficoRentabHist(lista) {
   ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(W - padR, y0); ctx.stroke();
 
-  // Linha guia vertical acompanhando suavemente o cursor
   if (cv._anim.hoverAtivo || precisaContinuar) {
     const gx = cv._anim.atualGuiaX;
     ctx.save();
@@ -2914,11 +3104,13 @@ function desenharGraficoRentabHist(lista) {
 
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
-  anos.forEach((ano, i) => {
-    const destacado = (i === idxAtivo);
-    ctx.fillStyle = destacado ? (dark ? "#90caf9" : "#1565c0") : (dark ? "#cfd8dc" : "#37474f");
-    ctx.font = destacado ? "bold 11.5px 'Segoe UI', sans-serif" : "11px 'Segoe UI', sans-serif";
-    ctx.fillText(ano, getX(i), H - padB + 8);
+  pontos.forEach((p, i) => {
+    if (p.mesIdx === 0) {
+      const destacado = (pontos[idxAtivo].ano === p.ano);
+      ctx.fillStyle = destacado ? (dark ? "#90caf9" : "#1565c0") : (dark ? "#cfd8dc" : "#37474f");
+      ctx.font = destacado ? "bold 11.5px 'Segoe UI', sans-serif" : "11px 'Segoe UI', sans-serif";
+      ctx.fillText(p.ano, getX(i) + (plotW / pontos.length) * 5.5, H - padB + 8);
+    }
   });
 
   let lx = padL;
@@ -2937,6 +3129,7 @@ function desenharGraficoRentabHist(lista) {
     ctx.save();
     ctx.strokeStyle = s.cor;
     ctx.lineWidth = s.grossura;
+    ctx.lineJoin = "round";
     ctx.setLineDash(s.dash);
     ctx.beginPath();
     s.vals.forEach((v, i) => {
@@ -2950,20 +3143,16 @@ function desenharGraficoRentabHist(lista) {
     s.vals.forEach((v, i) => {
       const x = getX(i), y = getY(v);
       const isFoco = (i === idxAtivo);
-      ctx.fillStyle = s.cor;
-      ctx.beginPath();
-      ctx.arc(x, y, isFoco ? 5.5 : (s.nome === "Carteira" ? 4 : 2.8), 0, Math.PI * 2);
-      ctx.fill();
-      if (isFoco) {
-        ctx.strokeStyle = dark ? "#1e1e1e" : "#ffffff";
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      }
-      if (s.nome === "Carteira") {
-        ctx.fillStyle = dark ? "#90caf9" : s.cor;
-        ctx.font = "bold 10px 'Segoe UI', sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText((v >= 0 ? "+" : "") + v.toFixed(1).replace(".", ",") + "%", x, y - 12);
+      if (isFoco || i === s.vals.length - 1 || pontos[i].mesIdx === 11) {
+        ctx.fillStyle = s.cor;
+        ctx.beginPath();
+        ctx.arc(x, y, isFoco ? 5.5 : (s.nome === "Carteira" ? 3.5 : 2.3), 0, Math.PI * 2);
+        ctx.fill();
+        if (isFoco) {
+          ctx.strokeStyle = dark ? "#1e1e1e" : "#ffffff";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
       }
     });
   });
@@ -2992,12 +3181,12 @@ function desenharGraficoRentabHist(lista) {
   ctx.shadowColor = "transparent";
   ctx.stroke();
 
-  const anoTitulo = anos[idxAtivo];
+  const tituloCard = pontos[idxAtivo].label;
   ctx.fillStyle = dark ? "#90caf9" : "#1b365d";
   ctx.font = "bold 11.5px 'Segoe UI', sans-serif";
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.fillText(`${modo === "ACUM" ? "Acumulado 2022–" : "Retorno Ano "}${anoTitulo}`, cardX + 12, cardY + 15);
+  ctx.fillText(`${modo === "ACUM" ? "Acumulado 2022–" : "Retorno Mês "}${tituloCard}`, cardX + 12, cardY + 15);
 
   ctx.strokeStyle = dark ? "#37474f" : "#eceff1";
   ctx.beginPath();
@@ -3016,6 +3205,7 @@ function desenharGraficoRentabHist(lista) {
     ctx.font = item.nome === "Carteira" ? "bold 11.5px 'Segoe UI', sans-serif" : "11.5px 'Segoe UI', sans-serif";
     ctx.textAlign = "left";
     ctx.fillText(item.nome, cardX + 27, ry);
+
     const valTxt = (item.val >= 0 ? "+" : "") + item.val.toFixed(2).replace(".", ",") + "%";
     ctx.fillStyle = item.val >= 0 ? (dark ? "#81c784" : "#2e7d32") : "#e53935";
     ctx.font = "bold 11.5px 'Segoe UI', sans-serif";
