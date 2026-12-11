@@ -1889,49 +1889,92 @@ function importarTextoInvestidor10() {
   const texto = (box && box.value || "").trim();
   if (!texto) return alert("Cole primeiro a tabela copiada do Investidor10 Pro (Ctrl+V).");
 
-  const linhas = texto.split(/\r?\n/);
-  const parseBR = s => parseFloat((s || "0").replace(/[R$\s.]/g, "").replace(",", ".")) || 0;
+  const parseBR = s => parseFloat(String(s || "0").replace(/[R$\s.]/g, "").replace(",", ".")) || 0;
   const toISO = d => (d && d.includes("/")) ? d.trim().split("/").reverse().join("-") : (d || "").trim();
-  let novos = 0;
 
-  linhas.forEach(linha => {
-    const cols = linha.split("\t").map(c => c.trim());
-    if (cols.length >= 10 && /^[A-Z]{4}\d{1,2}$/.test(cols[0]) && (cols[2] === "A Receber" || cols[2] === "Pago")) {
-      const ativo = cols[0];
-      const status = cols[2];
-      const tipo = cols[3];
-      const dataCom = toISO(cols[4]);
-      const dataPag = toISO(cols[5]);
-      const qtd = parseBR(cols[6]);
-      const bruto = parseBR(cols[8]);
-      const liquido = parseBR(cols[9]);
+  // Normaliza linhas caso o Ctrl+C quebre o ticker e os dados em linhas separadas
+  const linhasBrutas = texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const blocos = [];
+  let buffer = "";
 
-      const existe = (st.proventosLista || []).some(p =>
-        p.ativo === ativo && p.dataPag === dataPag && Math.abs((+p.liquido || 0) - liquido) < 0.02
-      );
-
-      if (!existe && liquido > 0) {
-        st.proventosLista.unshift({
-          id: Date.now() + Math.random(),
-          ativo, status, tipo, dataCom, dataPag, qtd, bruto, liquido
-        });
-        if (status === "Pago" && dataPag.includes("-")) {
-          const [ano, mes] = dataPag.split("-");
-          const idxMes = parseInt(mes, 10) - 1;
-          if (!st.proventosMensal[ano]) st.proventosMensal[ano] = Array(12).fill(0);
-          if (idxMes >= 0 && idxMes < 12) {
-            st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + liquido).toFixed(2);
-          }
-        }
-        novos++;
-      }
+  linhasBrutas.forEach(linha => {
+    if (/^[A-Z]{4}\d{1,2}\b/.test(linha)) {
+      if (buffer) blocos.push(buffer);
+      buffer = linha;
+    } else if (buffer) {
+      buffer += "\t" + linha;
     }
   });
+  if (buffer) blocos.push(buffer);
+
+  let novos = 0;
+  let duplicados = 0;
+
+  blocos.forEach(bloco => {
+    const matchTicker = bloco.match(/\b([A-Z]{4}\d{1,2})\b/);
+    const matchStatus = bloco.match(/\b(A Receber|Pago)\b/i);
+    const datas = bloco.match(/\b\d{2}\/\d{2}\/\d{4}\b/g) || [];
+    const valoresR = bloco.match(/R\$\s*[\d.,]+/g) || [];
+
+    if (!matchTicker || !matchStatus || datas.length < 2 || valoresR.length < 1) return;
+
+    const ativo = matchTicker[1].toUpperCase();
+    const status = matchStatus[1].toLowerCase() === "pago" ? "Pago" : "A Receber";
+    const tipoMatch = bloco.match(/\b(Dividendos?|JCP|JSCP|Rendimento|Bonifica[çc][ãa]o)\b/i);
+    const tipo = tipoMatch ? (tipoMatch[1].toUpperCase().startsWith("J") ? "JSCP" : "Dividendos") : "Dividendos";
+
+    const dataCom = toISO(datas[0]);
+    const dataPag = toISO(datas[1]);
+
+    // Extrai quantidade (número inteiro/decimal isolado antes dos valores em R$)
+    const cols = bloco.split(/\t+/).map(c => c.trim());
+    const idxDataPag = cols.findIndex(c => c.includes(datas[1]));
+    let qtd = 0;
+    if (idxDataPag >= 0 && cols[idxDataPag + 1]) {
+      qtd = parseBR(cols[idxDataPag + 1]);
+    }
+
+    const bruto = valoresR.length >= 2 ? parseBR(valoresR[valoresR.length - 2]) : parseBR(valoresR[0]);
+    const liquido = parseBR(valoresR[valoresR.length - 1]);
+
+    const existe = (st.proventosLista || []).some(p =>
+      p.ativo === ativo &&
+      p.dataPag === dataPag &&
+      Math.abs((+p.liquido || 0) - liquido) < 0.02
+    );
+
+    if (existe) {
+      duplicados++;
+      return;
+    }
+
+    if (liquido > 0) {
+      st.proventosLista.unshift({
+        id: Date.now() + Math.random(),
+        ativo, status, tipo, dataCom, dataPag, qtd, bruto, liquido
+      });
+
+      if (status === "Pago" && dataPag.includes("-")) {
+        const [ano, mes] = dataPag.split("-");
+        const idxMes = parseInt(mes, 10) - 1;
+        if (!st.proventosMensal[ano]) st.proventosMensal[ano] = Array(12).fill(0);
+        if (idxMes >= 0 && idxMes < 12) {
+          st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + liquido).toFixed(2);
+        }
+      }
+      novos++;
+    }
+  });
+
+  if (novos === 0 && duplicados === 0) {
+    alert("⚠️ Nenhuma linha válida encontrada. Dica: selecione com o mouse apenas as linhas da tabela de proventos no Investidor10 (do Ticker até o Valor Líquido) e copie.");
+    return;
+  }
 
   if (box) box.value = "";
   sincronizarCaixaProventos();
   renderAba3();
-  alert(`${novos} provento(s) importado(s) sem duplicidade!`);
+  alert(`✅ Importação concluída!\n• Novos adicionados: ${novos}\n• Já existentes (ignorados): ${duplicados}`);
 }
 
 function darBaixaProvento(id) {
