@@ -3306,8 +3306,8 @@ function renderAba5() {
       </tr>
       <tr>
         <td style="text-align:left;padding-left:8px">I. Sharpe</td>
-        <td style="color:${stP.sharpe>=0?'#1565c0':'#c62828'}">${fmtB(stP.sharpe)}</td>
-        <td style="color:${stI.sharpe>=0?'#1b365d':'#c62828'}">${fmtB(stI.sharpe)}</td>
+        <td style="color:${stP.sharpe>=0?'#1565c0':'#c62828'}">${(stP.sharpe>=0?'+':'')+stP.sharpe.toFixed(2).replace('.',',')}</td>
+        <td style="color:${stI.sharpe>=0?'#1b365d':'#c62828'}">${(stI.sharpe>=0?'+':'')+stI.sharpe.toFixed(2).replace('.',',')}</td>
       </tr>`;
   }
 
