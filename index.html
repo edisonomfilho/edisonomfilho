@@ -253,7 +253,26 @@
           <tr><td>TOTAL AÇÕES</td><td id="tQtdAc">0</td><td id="tPmAc">—</td><td>—</td><td>—</td><td id="tYocAc">0,00%</td><td>—</td><td>—</td><td id="tAlvoAc">100%</td><td id="tPatAc">R$ 0,00</td><td id="tLucroTotAc">R$ 0,00</td><td id="tLucroHojeAc">R$ 0,00</td><td>100,0%</td><td>Subtotal</td><td id="tMovAc">0</td><td id="tOperAc">R$ 0,00</td><td id="tRendaAc">R$ 0,00</td></tr>
         </tfoot>
       </table>
-    </div>
+    </div>   
+        <div class="wrap" style="margin-bottom:12px">
+      <div style="background:#00695c;color:#fff;padding:6px 12px;font-weight:bold;font-size:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <span>🌎 BLOCO 3B — STOCKS, REITs & ETFs (EXTERIOR — US$ ➔ R$) <span id="lblUsdStock" class="live-badge">💵 Dólar: R$ 0,00</span></span>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="btn" style="background:#ef6c00;border:1px solid #ffe082;padding:3px 9px" onclick="aplicarStocks()">✅ APLICAR</button>
+          <button class="btn" style="background:#004d40;border:1px solid #80cbc4;padding:3px 9px" onclick="importarStocksInvestidor10()">📋 COLAR INVESTIDOR10</button>
+          <button class="btn" style="background:#004d40;border:1px solid #80cbc4;padding:3px 9px" onclick="addStock()">+ ITEM</button>
+        </div>
+      </div>
+      <table class="main">
+        <thead>
+          <tr><th>Ativo (EUA)</th><th>Classe</th><th>Qtd (Fração)</th><th>PM (US$)</th><th>Cotação (US$)</th><th>Total (US$)</th><th>Total (R$)</th><th>Lucro/Prej. Total</th><th>Lucro Hoje</th><th>% Exterior</th><th>Mov. (+/-)</th><th>Valor Oper.</th></tr>
+        </thead>
+        <tbody id="tbodyStocks"></tbody>
+        <tfoot>
+          <tr><td>TOTAL EXTERIOR</td><td>—</td><td id="tQtdSt">0</td><td>—</td><td>—</td><td id="tPatStUsd">US$ 0,00</td><td id="tPatStBrl">R$ 0,00</td><td id="tLucroTotSt">US$ 0,00</td><td id="tLucroHojeSt">US$ 0,00</td><td>100,0%</td><td id="tMovSt">0</td><td id="tOperSt">US$ 0,00</td></tr>
+        </tfoot>
+      </table>
+    </div>    
     <div class="wrap" style="margin-bottom:12px">
        <div style="background:#2e7d32;color:#fff;padding:6px 12px;font-weight:bold;font-size:12px;display:flex;justify-content:space-between;align-items:center"><span>🏛️ BLOCO 4 — RENDA FIXA (TESOURO DIRETO / PÓS / IPCA+ / PREFIXADO) <span id="lblTdSync" class="live-badge">📅 TD: verificando...</span></span><button class="btn" style="background:#1b5e20;border:1px solid #a5d6a7;padding:3px 9px" onclick="addTesouro()">+ ITEM</button></div>
       <table class="main">
@@ -670,7 +689,7 @@ async function verificarSenhaWeb() {
       if (dados && dados.ativos) {
         st = dados;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
-        renderReserva(); renderRV(); renderTabela();
+        renderReserva(); renderRV(); renderTabela(); renderStocks();
         sincronizarCaixaProventos();
         renderAba3(); renderOrcamento(); renderAba5();
       }
@@ -1197,6 +1216,185 @@ function renderTabela() {
   });
 }
 
+if (!Array.isArray(st.stocks)) st.stocks = [];
+if (typeof st.usdLive !== "number" || st.usdLive <= 0) st.usdLive = 5.80;
+
+const fmtUsd = v => "US$ " + (+v || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function renderStocks() {
+  const tb = document.getElementById("tbodyStocks");
+  if (!tb) return;
+  tb.innerHTML = "";
+
+  const usd = st.usdLive || 5.80;
+  const lblUsd = document.getElementById("lblUsdStock");
+  if (lblUsd) lblUsd.textContent = `💵 Dólar: ${fmt(usd)}`;
+
+  let totUsd = 0, totCustoUsd = 0, totHojeUsd = 0, totQtd = 0, totMov = 0, totOperUsd = 0;
+
+  st.stocks.forEach((s, idx) => {
+    const qtd = +s.qtd || 0;
+    const pm = +s.pm || 0;
+    const preco = +s.preco || 0;
+    const varDia = +s.varDia || 0;
+    let mov = +s.mov || 0;
+    if (mov < 0) { mov = Math.max(-qtd, mov); s.mov = mov; }
+
+    const valUsd = qtd * preco;
+    const valBrl = valUsd * usd;
+    const custoUsd = qtd * pm;
+    const lucroUsd = valUsd - custoUsd;
+    const lucroPct = custoUsd > 0 ? (lucroUsd / custoUsd) * 100 : 0;
+    const hojeUsd = qtd * varDia;
+    const precoAnt = preco - varDia;
+    const hojePct = typeof s.varDiaPct === "number" ? s.varDiaPct : (precoAnt > 0 ? (varDia / precoAnt) * 100 : 0);
+    const operUsd = mov * preco;
+
+    totUsd += valUsd;
+    totCustoUsd += custoUsd;
+    totHojeUsd += hojeUsd;
+    totQtd += qtd;
+    totMov += mov;
+    totOperUsd += operUsd;
+
+    const classeSel = ["Stock", "REIT", "ETF"].map(c => `<option value="${c}" ${(s.tipo || "Stock") === c ? "selected" : ""}>${c}</option>`).join("");
+    const badge = `<span style="display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:#00695c;color:#fff;font-size:9px;font-weight:bold;margin-right:6px;vertical-align:middle">${s.ticker.slice(0, 2)}</span>`;
+
+    tb.innerHTML += `<tr>
+      <td style="text-align:left;padding-left:10px;white-space:nowrap">${badge}<b>${s.ticker}</b> <button class="btn" style="background:#c62828;padding:1px 5px;font-size:9px;margin-left:4px;opacity:0.8" onclick="if(confirm('Remover ${s.ticker}?')){st.stocks.splice(${idx},1);renderStocks();calcular(false)}">✕</button></td>
+      <td><select style="width:68px;font-size:11px;padding:2px" onchange="st.stocks[${idx}].tipo=this.value;salvarLocal()">${classeSel}</select></td>
+      <td><input type="number" step="0.00000001" value="${qtd}" style="width:88px" onchange="st.stocks[${idx}].qtd=+this.value;renderStocks();calcular(false)"></td>
+      <td><input type="number" step="0.01" value="${pm.toFixed(2)}" style="width:68px" onchange="st.stocks[${idx}].pm=+this.value;renderStocks();calcular(false)"></td>
+      <td><input id="st_px_${idx}" type="number" step="0.01" value="${preco.toFixed(2)}" style="width:68px" onchange="st.stocks[${idx}].preco=+this.value;renderStocks();calcular(false)"></td>
+      <td id="st_vusd_${idx}" style="font-weight:bold">${fmtUsd(valUsd)}</td>
+      <td id="st_vbrl_${idx}" style="font-weight:bold;color:#00695c">${fmt(valBrl)}</td>
+      <td id="st_ltot_${idx}" style="font-weight:bold;color:${lucroUsd >= 0 ? '#2e7d32' : '#c62828'}">${lucroUsd >= 0 ? '+' : ''}${fmtUsd(lucroUsd)}<br><small>(${fmtPct(lucroPct)})</small></td>
+      <td id="st_lhoje_${idx}" style="font-weight:bold;color:${hojeUsd > 0 ? '#2e7d32' : (hojeUsd < 0 ? '#c62828' : '#78909c')}">${hojeUsd >= 0 ? '+' : ''}${fmtUsd(hojeUsd)}<br><small>(${fmtPct(hojePct)})</small></td>
+      <td id="st_pct_${idx}">0,0%</td>
+      <td><input type="number" step="0.00000001" value="${mov || 0}" style="width:78px;background:#fffde7" onchange="st.stocks[${idx}].mov=+this.value;renderStocks();salvarLocal()"></td>
+      <td style="font-weight:bold;color:${mov < 0 ? '#c62828' : (mov > 0 ? '#2e7d32' : '#888')}">${fmtUsd(operUsd)}<br><small style="font-weight:normal">${fmt(operUsd * usd)}</small></td>
+    </tr>`;
+  });
+
+  // Preenche coluna % Exterior
+  st.stocks.forEach((s, idx) => {
+    const valUsd = (+s.qtd || 0) * (+s.preco || 0);
+    const elPct = document.getElementById(`st_pct_${idx}`);
+    if (elPct) elPct.textContent = (totUsd > 0 ? (valUsd / totUsd) * 100 : 0).toFixed(1).replace(".", ",") + "%";
+  });
+
+  const totBrl = totUsd * usd;
+  const lucroTotUsd = totUsd - totCustoUsd;
+  const lucroTotPct = totCustoUsd > 0 ? (lucroTotUsd / totCustoUsd) * 100 : 0;
+  const patAntUsd = totUsd - totHojeUsd;
+  const hojeTotPct = patAntUsd > 0 ? (totHojeUsd / patAntUsd) * 100 : 0;
+
+  if (document.getElementById("tQtdSt")) document.getElementById("tQtdSt").textContent = totQtd.toLocaleString("pt-BR", { maximumFractionDigits: 6 });
+  if (document.getElementById("tPatStUsd")) document.getElementById("tPatStUsd").textContent = fmtUsd(totUsd);
+  if (document.getElementById("tPatStBrl")) document.getElementById("tPatStBrl").textContent = fmt(totBrl);
+  const elLt = document.getElementById("tLucroTotSt");
+  if (elLt) {
+    elLt.innerHTML = `${lucroTotUsd >= 0 ? '+' : ''}${fmtUsd(lucroTotUsd)}<br><small>(${fmtPct(lucroTotPct)})</small>`;
+    elLt.style.color = lucroTotUsd >= 0 ? "#2e7d32" : "#c62828";
+  }
+  const elLh = document.getElementById("tLucroHojeSt");
+  if (elLh) {
+    elLh.innerHTML = `${totHojeUsd >= 0 ? '+' : ''}${fmtUsd(totHojeUsd)}<br><small>(${fmtPct(hojeTotPct)})</small>`;
+    elLh.style.color = totHojeUsd > 0 ? "#2e7d32" : (totHojeUsd < 0 ? "#c62828" : "#546e7a");
+  }
+  if (document.getElementById("tMovSt")) document.getElementById("tMovSt").textContent = (totMov >= 0 ? "+" : "") + totMov.toLocaleString("pt-BR", { maximumFractionDigits: 6 });
+  if (document.getElementById("tOperSt")) document.getElementById("tOperSt").innerHTML = `${fmtUsd(totOperUsd)}<br><small>${fmt(totOperUsd * usd)}</small>`;
+}
+
+function aplicarStocks() {
+  const temMov = (st.stocks || []).some(s => Math.abs(+s.mov || 0) > 0);
+  if (!temMov) return alert("Preencha primeiro a quantidade fracionada (ex: 0.4 ou -0.2) na coluna Mov. (+/-)!");
+  if (!confirm("Aplicar compras/vendas fracionadas no Exterior e recalcular automaticamente o Preço Médio (PM em US$)?")) return;
+
+  st.stocks.forEach(s => {
+    const mov = +s.mov || 0;
+    const qtdAnt = +s.qtd || 0;
+    const pmAnt = +s.pm || +s.preco || 0;
+    const precoOp = +s.preco || 0;
+
+    if (mov > 0) {
+      const novaQtd = +(qtdAnt + mov).toFixed(8);
+      if (novaQtd > 0) {
+        s.pm = +(((qtdAnt * pmAnt) + (mov * precoOp)) / novaQtd).toFixed(4);
+      }
+      s.qtd = novaQtd;
+    } else if (mov < 0) {
+      s.qtd = Math.max(0, +(qtdAnt + mov).toFixed(8));
+      if (s.qtd === 0) s.pm = 0;
+    }
+    s.mov = 0;
+  });
+
+  const zeradas = st.stocks.filter(s => (+s.qtd || 0) === 0);
+  if (zeradas.length && confirm(`Remover posições zeradas (${zeradas.map(x => x.ticker).join(", ")})?`)) {
+    st.stocks = st.stocks.filter(s => (+s.qtd || 0) > 0);
+  }
+
+  renderStocks();
+  calcular(false);
+}
+
+function addStock() {
+  const t = prompt("Ticker americano (ex: AAPL, NVDA, VOO, SPYD, O):");
+  if (!t) return;
+  const tk = t.toUpperCase().trim();
+  const tipo = prompt("Classe do ativo (digite Stock, REIT ou ETF):", "Stock") || "Stock";
+  st.stocks.push({ ticker: tk, tipo: tipo.trim(), qtd: 0, pm: 0, preco: 0, varDia: 0, varDiaPct: 0, mov: 0 });
+  renderStocks();
+  atualizarCotacoes(true);
+}
+
+function importarStocksInvestidor10() {
+  const txt = prompt("Cole aqui a linha ou tabela copiada de Stocks/REITs/ETFs do Investidor10:");
+  if (!txt || !txt.trim()) return;
+
+  const parseNum = s => parseFloat(String(s || "0").replace(/US\$|R\$|\s/gi, "").replace(/\./g, "").replace(",", ".")) || 0;
+  const linhas = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  let imp = 0;
+
+  const textoUnico = linhas.join("  ");
+  const regexAtivo = /\b([A-Z]{1,5})\s+([\d.,]+)\s+US\$\s*([\d.,]+)\s+US\$\s*([\d.,]+)/g;
+  let match;
+  while ((match = regexAtivo.exec(textoUnico)) !== null) {
+    const tk = match[1].toUpperCase();
+    if (["US", "BRL", "USD", "SIM", "NAO"].includes(tk)) continue;
+    const qtd = parseNum(match[2]);
+    const pm = parseNum(match[3]);
+    const preco = parseNum(match[4]);
+
+    const existente = st.stocks.find(s => s.ticker === tk);
+    if (existente) {
+      existente.qtd = qtd;
+      existente.pm = pm;
+      if (preco > 0) existente.preco = preco;
+    } else {
+      const ehEtf = ["VOO", "SPYD", "SCHD", "VT", "IVV", "QQQ", "VNQ"].includes(tk);
+      const ehReit = ["O", "VICI", "STAG", "PLD", "AMT", "EQIX", "DLR"].includes(tk);
+      st.stocks.push({
+        ticker: tk,
+        tipo: ehEtf ? "ETF" : (ehReit ? "REIT" : "Stock"),
+        qtd, pm, preco, varDia: 0, varDiaPct: 0, mov: 0
+      });
+    }
+    imp++;
+  }
+
+  if (imp === 0) {
+    alert("⚠️ Não consegui identificar o padrão (Ticker + Qtd + US$ PM + US$ Cotação). Você também pode cadastrar clicando em '+ ITEM'.");
+    return;
+  }
+
+  renderStocks();
+  calcular(false);
+  atualizarCotacoes(true);
+  alert(`✅ ${imp} ativo(s) americano(s) importado(s) com sucesso!`);
+}
+
 // =========================================================================
 // 4. MOTOR DE CÁLCULO, MARGEM DE SEGURANÇA, RADAR E APORTE SUGERIDO
 // =========================================================================
@@ -1569,7 +1767,7 @@ async function carregarDoDrive(silencioso = false) {
     if (dados && dados.ativos) {
       st = dados;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
-      renderReserva(); renderRV(); renderTabela();
+      renderReserva(); renderRV(); renderTabela(); renderStocks();
       sincronizarCaixaProventos(); calcular(true);
       renderAba3(); renderOrcamento(); renderAba5();
       if (!silencioso) alert("✅ Dados carregados com sucesso do Google Drive!");
@@ -1615,8 +1813,39 @@ async function atualizarCotacoes(sil = false) {
   let ok = 0;
 
   try {
-    const res = await fetch(URL_GOOGLE_COTACOES);
-    const dados = await res.json();
+   
+ const listaStTickers = (st.stocks || []).map(s => s.ticker).filter(Boolean).join(",");
+ const urlFetch = listaStTickers ? `${URL_GOOGLE_COTACOES}?stocks=${encodeURIComponent(listaStTickers)}` : URL_GOOGLE_COTACOES;
+ const res = await fetch(urlFetch);
+ const dados = await res.json();
+
+ if (dados.usd > 0) st.usdLive = dados.usd;
+ if (dados.stocks && Array.isArray(st.stocks)) {
+   st.stocks.forEach((s, idx) => {
+     const info = dados.stocks[s.ticker];
+     if (info && info.preco > 0) {
+       const antMon = +s.preco || 0;
+       const fechAnt = info.ant > 0 ? info.ant : info.preco;
+       s.preco = info.preco;
+       s.varDia = +(info.preco - fechAnt).toFixed(4);
+       s.varDiaPct = fechAnt > 0 ? +(((info.preco - fechAnt) / fechAnt) * 100).toFixed(2) : 0;
+       ok++;
+       if (antMon > 0 && s.preco !== antMon) {
+         s._flash = s.preco > antMon ? "advfn-alta" : "advfn-baixa";
+       }
+     }
+   });
+ }
+ renderStocks();
+ (st.stocks || []).forEach((s, idx) => {
+   if (s._flash) {
+     const cls = s._flash;
+     delete s._flash;
+     [document.getElementById(`st_px_${idx}`), document.getElementById(`st_vusd_${idx}`), document.getElementById(`st_vbrl_${idx}`), document.getElementById(`st_ltot_${idx}`), document.getElementById(`st_lhoje_${idx}`)].forEach(el => {
+       if (el) { el.classList.remove("advfn-alta", "advfn-baixa"); void el.offsetWidth; el.classList.add(cls); }
+     });
+   }
+ });
 
     // Exibe data/hora da última rotina diária do Tesouro Direto
     if (lblTd && dados.tdAtualizadoEm) {
@@ -3530,6 +3759,7 @@ window.addEventListener("DOMContentLoaded", () => {
   renderReserva();
   renderRV();
   renderTabela();
+  renderStocks();
   sincronizarCaixaProventos();
   calcular(true);
   renderAba3();
