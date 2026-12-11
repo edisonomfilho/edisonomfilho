@@ -415,7 +415,13 @@
           </select>         
                    <select id="filtroProvAtivo" style="width:125px" onchange="renderTabelaProventos()">
             <option value="">Todos os Ativos</option>
-          </select>                 
+          </select>  
+          
+                 <select id="ordemProvData" style="width:148px" onchange="renderTabelaProventos()">
+         <option value="ASC" selected>📅 Pagto: Crescente ⬆️</option>
+         <option value="DESC">📅 Pagto: Decrescente ⬇️</option>
+       </select>
+                         
         </div>
       </div>
       <div style="overflow-x:auto;max-height:290px">
@@ -2558,7 +2564,16 @@ function renderTabelaProventos() {
   }
 
   const fAtivo = (selAtivo && selAtivo.value || "").toUpperCase().trim();
-  const lista = (st.proventosLista || []).filter(p => (fStatus === "TODOS" || p.status === fStatus) && (!fAtivo || p.ativo.includes(fAtivo)));
+  const ordemData = document.getElementById("ordemProvData")?.value || "ASC";
+
+  const lista = (st.proventosLista || [])
+    .filter(p => (fStatus === "TODOS" || p.status === fStatus) && (!fAtivo || p.ativo.includes(fAtivo)))
+    .sort((a, b) => {
+      const dA = a.dataPag || (ordemData === "ASC" ? "9999-12-31" : "0000-01-01");
+      const dB = b.dataPag || (ordemData === "ASC" ? "9999-12-31" : "0000-01-01");
+      return ordemData === "ASC" ? dA.localeCompare(dB) : dB.localeCompare(dA);
+    });
+
   const totRec = (st.proventosLista || []).filter(p => p.status === "A Receber").reduce((s, p) => s + (+p.liquido || 0), 0);
   const badge = document.getElementById("a3TotReceberBadge");
   if (badge) badge.textContent = `A Receber: ${fmt(totRec)} (${(st.proventosLista || []).filter(p => p.status === "A Receber").length} lançamentos)`;
