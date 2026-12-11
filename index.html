@@ -960,15 +960,85 @@ function mudarItemRV(idx, val) {
   if (val.endsWith("_USD")) atualizarCotacoes(true); else calcular(false);
 }
 
+function movimentarRV(idx) {
+  const it = st.reservaValor.itens[idx];
+  if (!it) return;
+  const pu = +it.pu || 1;
+  const isUsd = it.symbol && it.symbol.endsWith("_USD");
+  const unLbl = isUsd ? "US$" : "un.";
+
+  const resp = prompt(
+    `Movimentar Reserva de Valor (${it.symbol}):\n` +
+    `Saldo atual: ${(+it.qtd || 0).toFixed(2)} ${unLbl} (${fmt((+it.qtd || 0) * pu)})\n\n` +
+    `Digite a quantidade em ${unLbl} para adicionar ou resgatar (ex: -150 ou +200)\n` +
+    `OU digite R$ seguido do valor em Reais (ex: R$ -1000):`
+  );
+  if (!resp || !resp.trim()) return;
+
+  const limpo = resp.trim().toUpperCase();
+  let deltaQtd = 0;
+
+  if (limpo.startsWith("R$")) {
+    const valReais = parseFloat(limpo.replace("R$", "").replace(/\./g, "").replace(",", ".").trim()) || 0;
+    deltaQtd = pu > 0 ? (valReais / pu) : 0;
+  } else {
+    deltaQtd = parseFloat(limpo.replace(",", ".")) || 0;
+  }
+
+  if (Math.abs(deltaQtd) < 0.0001) return alert("Valor ou quantidade inválida.");
+
+  const qtdAnt = +it.qtd || 0;
+  const novaQtd = Math.max(0, +(qtdAnt + deltaQtd).toFixed(2));
+  const deltaRealQtd = +(novaQtd - qtdAnt).toFixed(2);
+  const valorMovReais = +(Math.abs(deltaRealQtd) * pu).toFixed(2);
+
+  it.qtd = novaQtd;
+  renderRV();
+  calcular(false);
+
+  if (deltaRealQtd < 0 && valorMovReais > 0) {
+    const dest = prompt(
+      `✅ Resgate de ${Math.abs(deltaRealQtd).toFixed(2)} ${unLbl} (${fmt(valorMovReais)}) registrado!\n\n` +
+      `Deseja lançar esse valor em algum destino?\n` +
+      `[1] Aba 4 — (+) Aportes / Resgates do Orçamento Mensal\n` +
+      `[2] Aba 1 — Somar ao Aporte R$ para reinvestir na Carteira\n` +
+      `[0 ou Cancelar] Não lançar em outro lugar`
+    );
+
+    if (dest && dest.trim() === "1") {
+      const m = getMesOrc();
+      m.apRecReal = +((+m.apRecReal || 0) + valorMovReais).toFixed(2);
+      salvarLocal();
+      if (typeof renderOrcamento === "function") renderOrcamento();
+      alert(`💵 ${fmt(valorMovReais)} adicionado em "(+) Aportes / Resgates (Real)" na Aba 4!`);
+    } else if (dest && dest.trim() === "2") {
+      const inpAp = document.getElementById("aporte");
+      const novoAp = +((+inpAp.value || 0) + valorMovReais).toFixed(2);
+      inpAp.value = novoAp.toFixed(2);
+      st.aporte = novoAp;
+      calcular(true);
+      alert(`📈 ${fmt(valorMovReais)} somado ao Aporte da Aba 1 (Novo total: ${fmt(novoAp)})!`);
+    }
+  }
+}
+
 function renderRV() {
   const box = document.getElementById("rvLista");
   box.innerHTML = "";
   const opts = [["SCHWAB_USD","Charles Schwab (USD)"],["WISE_USD","Conta Wise (USD)"],["OURO_GR","Ouro / Reserva (R$)"],["EXT_USD","Outra Conta Exterior (USD)"]];
   st.reservaValor.itens.forEach((it, idx) => {
     const selHtml = opts.map(([val, lbl]) => `<option value="${val}" ${it.symbol===val?"selected":""}>${lbl}</option>`).join("");
-    box.innerHTML += `<div style="display:flex;gap:4px;align-items:center;font-size:11px"><select style="width:138px;font-size:11px;padding:2px" onchange="mudarItemRV(${idx},this.value)">${selHtml}</select><input type="number" step="0.01" value="${it.qtd}" style="width:62px;padding:2px" onchange="st.reservaValor.itens[${idx}].qtd=+this.value;renderRV();calcular(false)"><input type="number" step="0.01" value="${(+it.pu).toFixed(2)}" style="width:58px;padding:2px" onchange="st.reservaValor.itens[${idx}].pu=+this.value;renderRV();calcular(false)"><span style="min-width:72px;text-align:right;font-weight:bold;color:#e65100">${fmt((it.qtd||0)*(it.pu||0))}</span>${st.reservaValor.itens.length>1?`<button class="btn" style="background:#c62828;padding:2px 5px;font-size:10px" onclick="st.reservaValor.itens.splice(${idx},1);renderRV();calcular(false)">✕</button>`:""}</div>`;
+    box.innerHTML += `<div style="display:flex;gap:4px;align-items:center;font-size:11px">
+      <select style="width:128px;font-size:11px;padding:2px" onchange="mudarItemRV(${idx},this.value)">${selHtml}</select>
+      <input type="number" step="0.01" value="${(+it.qtd).toFixed(2)}" style="width:58px;padding:2px" onchange="st.reservaValor.itens[${idx}].qtd=+this.value;renderRV();calcular(false)">
+      <input type="number" step="0.01" value="${(+it.pu).toFixed(2)}" style="width:54px;padding:2px" onchange="st.reservaValor.itens[${idx}].pu=+this.value;renderRV();calcular(false)">
+      <span style="min-width:68px;text-align:right;font-weight:bold;color:#e65100">${fmt((it.qtd||0)*(it.pu||0))}</span>
+      <button class="btn" title="Aportar ou Resgatar (+/-)" style="background:#ef6c00;padding:2px 5px;font-size:10px" onclick="movimentarRV(${idx})">💸</button>
+      ${st.reservaValor.itens.length>1?`<button class="btn" style="background:#c62828;padding:2px 5px;font-size:10px" onclick="st.reservaValor.itens.splice(${idx},1);renderRV();calcular(false)">✕</button>`:""}
+    </div>`;
   });
 }
+
 function addItemRV() { st.reservaValor.itens.push({ symbol: "SCHWAB_USD", qtd: 0, pu: (st.reservaValor.itens[0]&&st.reservaValor.itens[0].pu)||5.80 }); renderRV(); calcular(false); }
 
 function ajustarAlvoClasse(cls, val) {
