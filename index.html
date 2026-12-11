@@ -96,17 +96,19 @@
   body.dark .resumo-header { color: #81c784 !important; border-color: #2e7d32 !important; }
   body.dark .resumo-item { background: #1e1e1e !important; border-color: #2e7d32 !important; }
   body.dark tr.linha-sugerida { background: #1b3320 !important; }
-  /* Efeito visual estilo ADVFN ao mudar cotação */
+  
+   /* Efeito visual estilo ADVFN ao mudar cotação (some 100% ao terminar) */
   @keyframes flashAltaAdvfn {
-    0% { background-color: rgba(16, 185, 129, 0.45); transform: scale(1.03); }
-    100% { background-color: transparent; transform: scale(1); }
+    0% { background-color: rgba(16, 185, 129, 0.45); box-shadow: inset 0 0 0 1.5px #10b981; }
+    100% { background-color: transparent; box-shadow: inset 0 0 0 0 transparent; }
   }
   @keyframes flashBaixaAdvfn {
-    0% { background-color: rgba(239, 68, 68, 0.45); transform: scale(1.03); }
-    100% { background-color: transparent; transform: scale(1); }
+    0% { background-color: rgba(239, 68, 68, 0.45); box-shadow: inset 0 0 0 1.5px #ef4444; }
+    100% { background-color: transparent; box-shadow: inset 0 0 0 0 transparent; }
   }
-  .advfn-alta { animation: flashAltaAdvfn 1.4s ease-out; border-color: #10b981 !important; }
-  .advfn-baixa { animation: flashBaixaAdvfn 1.4s ease-out; border-color: #ef4444 !important; }
+  .advfn-alta { animation: flashAltaAdvfn 1.4s ease-out forwards; }
+  .advfn-baixa { animation: flashBaixaAdvfn 1.4s ease-out forwards; }
+
 </style>
 </head>
 <body>
