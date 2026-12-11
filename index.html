@@ -651,6 +651,10 @@
 </div>
 
 <script>
+
+const URL_GOOGLE_COTACOES = "https://script.google." + "com/macros/s/AKfycbxQqp9yjJxTpiuSHqpp1mTh8cdYsz1qk4E3fa6v2_CgRbMC4fGIQk3ya1TNtNc8T-_1/exec";
+
+
 // =========================================================================
 // 1. CONTROLE DE ACESSO, TEMA E NAVEGAÇÃO ENTRE AS 5 ABAS
 // =========================================================================
@@ -677,27 +681,34 @@ async function verificarSenhaWeb() {
 
     // Valida diretamente no servidor privado do Google Apps Script
     const res = await fetch(`${URL_GOOGLE_COTACOES}?acao=ler_drive&token=${hex}`);
-    const dados = await res.json();
+    const texto = await res.text();
+    let dados = null;
+    try { dados = JSON.parse(texto); } catch (errParse) { dados = null; }
 
     if (dados && dados.erro === "Acesso negado") {
       msg.textContent = "Senha incorreta!";
       document.getElementById("inpSenhaWeb").select();
-    } else {
-      _tokenSessao = hex;
-      document.getElementById("telaSenha").style.display = "none";
-      document.getElementById("inpSenhaWeb").value = "";
-      if (dados && dados.ativos) {
-        st = dados;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
-        renderReserva(); renderRV(); renderTabela(); renderStocks();
-        sincronizarCaixaProventos();
-        renderAba3(); renderOrcamento(); renderAba5();
-      }
-      calcular(true);
-      atualizarCotacoes(true);
+      return;
     }
+
+    _tokenSessao = hex;
+    if (btn) btn.textContent = "CARREGANDO DADOS...";
+
+    if (dados && dados.ativos) {
+      st = dados;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+      renderReserva(); renderRV(); renderTabela(); renderStocks();
+      sincronizarCaixaProventos();
+      renderAba3(); renderOrcamento(); renderAba5();
+    }
+
+    await atualizarCotacoes(true);
+    calcular(true);
+    document.getElementById("inpSenhaWeb").value = "";
+    document.getElementById("telaSenha").style.display = "none";
   } catch (e) {
-    msg.textContent = "Erro de conexão com o servidor Google.";
+    console.error("Erro no login/Drive:", e);    
+    msg.textContent = "Detalhe: " + (e.message || e); 
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = "ENTRAR"; }
   }
@@ -1222,8 +1233,9 @@ if (typeof st.usdLive !== "number" || st.usdLive <= 0) st.usdLive = 5.80;
 const fmtUsd = v => "US$ " + (+v || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function renderStocks() {
+  if (!Array.isArray(st.stocks)) st.stocks = [];
   const tb = document.getElementById("tbodyStocks");
-  if (!tb) return;
+  if (!tb) return;  
   tb.innerHTML = "";
 
   const usd = st.usdLive || 5.80;
@@ -1791,8 +1803,6 @@ const MAPA_TESOURO_OFICIAL = {
   "tesouro-prefixado-com-juros-semestrais-01012037": "Tesouro Prefixado com Juros Semestrais 2037",
   "tesouro-renda-mais-aposentadoria-extra-15122045": "Tesouro RendA+ Aposentadoria Extra 2045"
 };
-
-const URL_GOOGLE_COTACOES = "https://script.google." + "com/macros/s/AKfycbxQqp9yjJxTpiuSHqpp1mTh8cdYsz1qk4E3fa6v2_CgRbMC4fGIQk3ya1TNtNc8T-_1/exec";
 
 let _atualizandoCotacoes = false;
 function dentroDoPregaoB3() {
