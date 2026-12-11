@@ -642,25 +642,50 @@ function toggleTema() {
   if (typeof calcular === "function") calcular(false);
 }
 
-const HASH_SENHA_WEB = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
+let _tokenSessao = ""; // Fica apenas na memória RAM enquanto a aba estiver aberta
+
 async function verificarSenhaWeb() {
   const val = document.getElementById("inpSenhaWeb").value;
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(val));
-  const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-  if (hex === HASH_SENHA_WEB) {
-    document.getElementById("telaSenha").style.display = "none";
-    document.getElementById("msgErroSenha").textContent = "";
-    document.getElementById("inpSenhaWeb").value = "";
-    calcular(true);
-    atualizarCotacoes(true);
-    carregarDoDrive(true);
-  } else {
-    document.getElementById("msgErroSenha").textContent = "Senha incorreta!";
-    document.getElementById("inpSenhaWeb").select();
+  if (!val) return;
+  const btn = document.querySelector("#telaSenha button");
+  const msg = document.getElementById("msgErroSenha");
+  if (btn) { btn.disabled = true; btn.textContent = "VERIFICANDO..."; }
+  msg.textContent = "";
+
+  try {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(val));
+    const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+
+    // Valida diretamente no servidor privado do Google Apps Script
+    const res = await fetch(`${URL_GOOGLE_COTACOES}?acao=ler_drive&token=${hex}`);
+    const dados = await res.json();
+
+    if (dados && dados.erro === "Acesso negado") {
+      msg.textContent = "Senha incorreta!";
+      document.getElementById("inpSenhaWeb").select();
+    } else {
+      _tokenSessao = hex;
+      document.getElementById("telaSenha").style.display = "none";
+      document.getElementById("inpSenhaWeb").value = "";
+      if (dados && dados.ativos) {
+        st = dados;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+        renderReserva(); renderRV(); renderTabela();
+        sincronizarCaixaProventos();
+        renderAba3(); renderOrcamento(); renderAba5();
+      }
+      calcular(true);
+      atualizarCotacoes(true);
+    }
+  } catch (e) {
+    msg.textContent = "Erro de conexão com o servidor Google.";
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "ENTRAR"; }
   }
 }
 
 function bloquearTelaWeb() {
+  _tokenSessao = "";
   document.getElementById("telaSenha").style.display = "flex";
   document.getElementById("inpSenhaWeb").focus();
 }
@@ -1519,13 +1544,14 @@ function importarJSON(ev) {
 }
 
 async function salvarNoDrive(silencioso = false) {
+  if (!_tokenSessao) return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
     await fetch(URL_GOOGLE_COTACOES, {
       method: "POST",
       mode: "no-cors",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ token: HASH_SENHA_WEB, dados: st })
+      body: JSON.stringify({ token: _tokenSessao, dados: st })
     });
     if (!silencioso) {
       alert("✅ Backup enviado para a pasta 'Backup Edison Wealth' no Google Drive!");
@@ -1534,11 +1560,11 @@ async function salvarNoDrive(silencioso = false) {
     if (!silencioso) alert("⚠️ Falha de conexão ao salvar no Google Drive.");
   }
 }
-
 async function carregarDoDrive(silencioso = false) {
+  if (!_tokenSessao) return;
   if (!silencioso && !confirm("Substituir os dados atuais deste aparelho pelo último backup do Google Drive?")) return;
   try {
-    const res = await fetch(`${URL_GOOGLE_COTACOES}?acao=ler_drive&token=${HASH_SENHA_WEB}`);
+    const res = await fetch(`${URL_GOOGLE_COTACOES}?acao=ler_drive&token=${_tokenSessao}`);
     const dados = await res.json();
     if (dados && dados.ativos) {
       st = dados;
