@@ -241,8 +241,11 @@
 
     <div class="wrap" style="margin-bottom:12px">
       <div style="background:#1565c0;color:#fff;padding:6px 12px;font-weight:bold;font-size:12px;display:flex;justify-content:space-between;align-items:center">
-            <span>📈 BLOCO 3 — AÇÕES (RENDA VARIÁVEL + ADVFN & BESST) <span id="lblLive60s" class="live-badge">⏱️ Monitor 30s</span></span>
-        <button class="btn" style="background:#0d47a1;border:1px solid #90caf9;padding:3px 9px" onclick="addAtivo()">+ ITEM</button>
+        <span>📈 BLOCO 3 — AÇÕES (RENDA VARIÁVEL + ADVFN & BESST) <span id="lblLive60s" class="live-badge">⏱️ Monitor 30s</span></span>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="btn" style="background:#00897b;border:1px solid #80cbc4;padding:3px 9px" title="Divide 100% igualmente entre as ações ativas" onclick="igualarAlvosAcoes()">⚖️ IGUALAR %</button>
+          <button class="btn" style="background:#0d47a1;border:1px solid #90caf9;padding:3px 9px" onclick="addAtivo()">+ ITEM</button>
+        </div>
       </div>
       <table class="main">
         <thead>
@@ -253,14 +256,15 @@
           <tr><td>TOTAL AÇÕES</td><td id="tQtdAc">0</td><td id="tPmAc">—</td><td>—</td><td>—</td><td id="tYocAc">0,00%</td><td>—</td><td>—</td><td id="tAlvoAc">100%</td><td id="tPatAc">R$ 0,00</td><td id="tLucroTotAc">R$ 0,00</td><td id="tLucroHojeAc">R$ 0,00</td><td>100,0%</td><td>Subtotal</td><td id="tMovAc">0</td><td id="tOperAc">R$ 0,00</td><td id="tRendaAc">R$ 0,00</td></tr>
         </tfoot>
       </table>
-    </div>   
+    </div>
+
         <div class="wrap" style="margin-bottom:12px">
       <div style="background:#00695c;color:#fff;padding:6px 12px;font-weight:bold;font-size:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
         <span>🌎 BLOCO 3B — STOCKS, REITs & ETFs (EXTERIOR — US$ ➔ R$) <span id="lblUsdStock" class="live-badge">💵 Dólar: R$ 0,00</span></span>
         <div style="display:flex;gap:6px;align-items:center">
           <button class="btn" style="background:#ef6c00;border:1px solid #ffe082;padding:3px 9px" onclick="aplicarStocks()">✅ APLICAR</button>
           <button class="btn" style="background:#004d40;border:1px solid #80cbc4;padding:3px 9px" onclick="importarStocksInvestidor10()">📋 COLAR INVESTIDOR10</button>
-          <button class="btn" style="background:#004d40;border:1px solid #80cbc4;padding:3px 9px" onclick="addStock()">+ ITEM</button>
+         <button class="btn" style="background:#004d40;border:1px solid #80cbc4;padding:3px 9px" onclick="addStock()">+ ITEM</button>
         </div>
       </div>
       <table class="main">
@@ -271,10 +275,17 @@
         <tfoot>
           <tr><td>TOTAL EXTERIOR</td><td>—</td><td id="tQtdSt">0</td><td>—</td><td>—</td><td id="tPatStUsd">US$ 0,00</td><td id="tPatStBrl">R$ 0,00</td><td id="tLucroTotSt">US$ 0,00</td><td id="tLucroHojeSt">US$ 0,00</td><td>100,0%</td><td id="tMovSt">0</td><td id="tOperSt">US$ 0,00</td></tr>
         </tfoot>
-      </table>
+     </table>
     </div>    
+      
     <div class="wrap" style="margin-bottom:12px">
-       <div style="background:#2e7d32;color:#fff;padding:6px 12px;font-weight:bold;font-size:12px;display:flex;justify-content:space-between;align-items:center"><span>🏛️ BLOCO 4 — RENDA FIXA (TESOURO DIRETO / PÓS / IPCA+ / PREFIXADO) <span id="lblTdSync" class="live-badge">📅 TD: verificando...</span></span><button class="btn" style="background:#1b5e20;border:1px solid #a5d6a7;padding:3px 9px" onclick="addTesouro()">+ ITEM</button></div>
+      <div style="background:#2e7d32;color:#fff;padding:6px 12px;font-weight:bold;font-size:12px;display:flex;justify-content:space-between;align-items:center">
+        <span>🏛️ BLOCO 4 — RENDA FIXA (TESOURO DIRETO / PÓS / IPCA+ / PREFIXADO) <span id="lblTdSync" class="live-badge">📅 TD: verificando...</span></span>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="btn" style="background:#00695c;border:1px solid #a5d6a7;padding:3px 9px" title="Divide 100% igualmente entre os títulos de Renda Fixa" onclick="igualarAlvosRF()">⚖️ IGUALAR %</button>
+          <button class="btn" style="background:#1b5e20;border:1px solid #a5d6a7;padding:3px 9px" onclick="addTesouro()">+ ITEM</button>
+        </div>
+      </div>
       <table class="main">
         <thead><tr><th>Título Público</th><th>Qtd Títulos</th><th>Preço Resgate (PU)</th><th>Preço Compra</th><th>Cupom/Renda Ano</th><th>Alvo na Classe %</th><th>Valor Atual</th><th>% na Classe</th><th>Progresso</th><th>Mov. (+/-)</th><th>Valor Oper.</th><th>Renda Anual</th></tr></thead>
         <tbody id="tbodyRF"></tbody>
@@ -793,7 +804,8 @@ const AGF_METAS_PADRAO = {
   CPFE3: { meta: 5000, lpa: 6.27, renda2026: 820.93, mdi: [0,0,0,1,0,1,1,1,1,1,1,0] },
   PETR4: { meta: 5000, lpa: 6.01, renda2026: 5051.73, mdi: [0,1,1,0,1,1,0,1,1,0,1,1] },
   ITSA4: { meta: 5000, lpa: 1.45, renda2026: 241.30, mdi: [1,0,1,0,0,1,0,0,1,0,0,1] },
-  BBDC3: { meta: 5000, lpa: 1.80, renda2026: 86.44, mdi: [1,1,1,1,1,1,1,1,1,1,1,1] }
+  BBDC3: { meta: 5000, lpa: 1.80, renda2026: 86.44, mdi: [1,1,1,1,1,1,1,1,1,1,1,1] },
+  ITUB4: { meta: 5000, lpa: 4.35, renda2026: 0, mdi: [1,1,1,1,1,1,1,1,1,1,1,1] }
 };
 
 const DIV_CENARIOS_BASE = {
@@ -804,8 +816,10 @@ const DIV_CENARIOS_BASE = {
   CPFE3: { payout: 0.60, div5a: 3.25, divAtual: 3.70 },
   PETR4: { payout: 0.45, div5a: 4.85, divAtual: 4.20 },
   ITSA4: { payout: 0.55, div5a: 0.72, divAtual: 0.85 },
-  BBDC3: { payout: 0.50, div5a: 0.88, divAtual: 1.05 }
+  BBDC3: { payout: 0.50, div5a: 0.88, divAtual: 1.05 },
+  ITUB4: { payout: 0.65, div5a: 2.15, divAtual: 3.10 }
 };
+
 
 const TWR_PADRAO = {
   "2026": [11.47, 1.16, -3.21, -2.56, -1.68, 5.97, 5.30, -2.54, 2.49, 3.20, -3.04, -5.05],
@@ -1732,11 +1746,57 @@ function addAtivo() {
   atualizarCotacoes(true);
 }
 
+function igualarAlvosAcoes() {
+  const acoesAtivas = st.ativos.filter(a => a.classe !== "RF" && (+a.alvo || 0) > 0);
+  const todasAcoes = st.ativos.filter(a => a.classe !== "RF");
+  if (!todasAcoes.length) return;
+
+  const incluirZeradas = acoesAtivas.length < todasAcoes.length &&
+    confirm(`Você tem ações marcadas como Saída (0%), como CMIG4.\n\nClique em OK para dividir 100% APENAS entre as ${acoesAtivas.length} ações ativas, ou Cancelar para dividir entre TODAS as ${todasAcoes.length} ações.`);
+
+  const listaAlvo = (acoesAtivas.length > 0 && incluirZeradas) ? acoesAtivas : todasAcoes;
+  const pesoBase = +(100 / listaAlvo.length).toFixed(2);
+  let soma = 0;
+
+  todasAcoes.forEach(a => { a.alvo = 0; });
+  listaAlvo.forEach((a, idx) => {
+    if (idx === listaAlvo.length - 1) {
+      a.alvo = +(100 - soma).toFixed(2);
+    } else {
+      a.alvo = pesoBase;
+      soma += pesoBase;
+    }
+  });
+
+  renderTabela();
+  calcular(true);
+}
+
 function addTesouro() {
   const p = LISTA_TITULOS_RF[3];
   st.ativos.push({classe:"RF",ticker:p.ticker,nome:p.nome,symbol:p.symbol,qtd:0,preco:p.preco,precoCompra:p.precoCompra,div:p.div,teto:p.precoCompra,alvo:50,mov:0});
   renderTabela();
   atualizarCotacoes(true);
+}
+
+function igualarAlvosRF() {
+  const titulosRF = st.ativos.filter(a => a.classe === "RF");
+  if (!titulosRF.length) return;
+
+  const pesoBase = +(100 / titulosRF.length).toFixed(2);
+  let soma = 0;
+
+  titulosRF.forEach((a, idx) => {
+    if (idx === titulosRF.length - 1) {
+      a.alvo = +(100 - soma).toFixed(2);
+    } else {
+      a.alvo = pesoBase;
+      soma += pesoBase;
+    }
+  });
+
+  renderTabela();
+  calcular(true);
 }
 
 function fecharAno() {
@@ -1842,29 +1902,34 @@ async function atualizarCotacoes(sil = false) {
   let ok = 0;
 
   try {
-   
- const listaStTickers = (st.stocks || []).map(s => s.ticker).filter(Boolean).join(",");
- const urlFetch = listaStTickers ? `${URL_GOOGLE_COTACOES}?stocks=${encodeURIComponent(listaStTickers)}` : URL_GOOGLE_COTACOES;
- const res = await fetch(urlFetch);
- const dados = await res.json();
+    const listaAcTickers = (st.ativos || []).filter(a => a.classe !== "RF" && a.ticker).map(a => a.ticker.trim()).join(",");
+    const listaStTickers = (st.stocks || []).map(s => s.ticker).filter(Boolean).join(",");
+    const params = new URLSearchParams();
+    if (listaAcTickers) params.set("acoes", listaAcTickers);
+    if (listaStTickers) params.set("stocks", listaStTickers);
+    const urlFetch = params.toString() ? `${URL_GOOGLE_COTACOES}?${params.toString()}` : URL_GOOGLE_COTACOES;
 
- if (dados.usd > 0) st.usdLive = dados.usd;
- if (dados.stocks && Array.isArray(st.stocks)) {
-   st.stocks.forEach((s, idx) => {
-     const info = dados.stocks[s.ticker];
-     if (info && info.preco > 0) {
-       const antMon = +s.preco || 0;
-       const fechAnt = info.ant > 0 ? info.ant : info.preco;
-       s.preco = info.preco;
-       s.varDia = +(info.preco - fechAnt).toFixed(4);
-       s.varDiaPct = fechAnt > 0 ? +(((info.preco - fechAnt) / fechAnt) * 100).toFixed(2) : 0;
-       ok++;
-       if (antMon > 0 && s.preco !== antMon) {
-         s._flash = s.preco > antMon ? "advfn-alta" : "advfn-baixa";
-       }
-     }
-   });
- }
+    const res = await fetch(urlFetch);
+    const dados = await res.json();
+
+    if (dados.usd > 0) st.usdLive = dados.usd;
+    if (dados.stocks && Array.isArray(st.stocks)) {
+      st.stocks.forEach((s, idx) => {
+        const info = dados.stocks[s.ticker];
+        if (info && info.preco > 0) {
+          const antMon = +s.preco || 0;
+          const fechAnt = info.ant > 0 ? info.ant : info.preco;
+          s.preco = info.preco;
+          s.varDia = +(info.preco - fechAnt).toFixed(4);
+          s.varDiaPct = fechAnt > 0 ? +(((info.preco - fechAnt) / fechAnt) * 100).toFixed(2) : 0;
+          ok++;
+          if (antMon > 0 && s.preco !== antMon) {
+            s._flash = s.preco > antMon ? "advfn-alta" : "advfn-baixa";
+          }
+        }
+      });
+    }
+ 
  renderStocks();
  (st.stocks || []).forEach((s, idx) => {
    if (s._flash) {
@@ -2153,6 +2218,20 @@ function desenharGrafico(pago, prov, proj, alvo, patAc=0, patRF=0, patRes=0, ren
   const pago2027 = (typeof st.pago2027 === "number") ? st.pago2027 : 0.00;
   const prev2027 = pago2027 + prov2027;
   serie.push({ ano: String(st.ano + 1), v: prev2027, pg: pago2027, pr: prov2027, pct: "", at: true, is2027: true });
+  const anosFuturosSet = new Set([
+    ...Object.keys(st.proventosMensal || {}).filter(a => +a > st.ano + 1),
+    ...(st.proventosLista || []).filter(p => p.dataPag && +p.dataPag.slice(0, 4) > st.ano + 1).map(p => p.dataPag.slice(0, 4))
+  ]);
+  Array.from(anosFuturosSet).sort((a, b) => (+a) - (+b)).forEach(anoFut => {
+    const pgFut = (st.proventosMensal[anoFut] || []).reduce((s, v) => s + (+v || 0), 0);
+    const prFut = (st.proventosLista || [])
+      .filter(p => p.status === "A Receber" && p.dataPag && p.dataPag.startsWith(anoFut + "-"))
+      .reduce((s, p) => s + (+p.liquido || 0), 0);
+    const totFut = +(pgFut + prFut).toFixed(2);
+    if (totFut > 0) {
+      serie.push({ ano: anoFut, v: totFut, pg: pgFut, pr: prFut, pct: "", at: true, is2027: true });
+    }
+  });
 
   const maxV = Math.max(...serie.map(s => s.v), 1) * 1.12;
   desenharEixoY(maxV);
