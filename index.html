@@ -2286,32 +2286,28 @@ function desenharGrafico(pago, prov, proj, alvo, patAc=0, patRF=0, patRes=0, ren
       ctx.fillStyle = "#ff5252"; ctx.beginPath(); ctx.arc(cx, by - hm, 4, 0, Math.PI*2); ctx.fill();
     }
 
-    const topV = by - ha;
-    if (s.is2027) {
-      const rX = cx + 18, rY = Math.max(padT + 20, topV - 46);
-      ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(cx - 4, topV - 4); ctx.lineTo(rX, rY - 3); ctx.lineTo(rX + 8, rY - 3); ctx.stroke();
-      ctx.textAlign = "left"; ctx.fillStyle = "#ffffff"; ctx.font = "bold 11px 'Segoe UI', sans-serif";
-      ctx.fillText(fmt(s.v), rX + 10, rY);
-    } else {
-      const lblX = cx - 22, lblY = Math.max(padT + 14, topV - 14);
-      ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(cx - bw/2 - 3, topV); ctx.lineTo(lblX, lblY - 3); ctx.lineTo(lblX - 8, lblY - 3); ctx.stroke();
-      ctx.textAlign = "right"; ctx.fillStyle = "#ffffff"; ctx.font = "bold 11px 'Segoe UI', sans-serif";
-      ctx.fillText(fmt(s.v), lblX - 10, lblY);
+    const topV = by - ha, lblY = Math.max(padT + 16, topV - 12);
+    ctx.textAlign = "center"; ctx.fillStyle = "#ffffff"; ctx.font = "bold 10.5px 'Segoe UI', sans-serif";
+    ctx.fillText(fmt(s.v), cx - bw / 2 - 2, lblY);
 
-      if (s.pct) {
-        const neg = s.pct.startsWith("-");
-        ctx.fillStyle = neg ? "#ff8a80" : "#eceff1";
-        ctx.fillText((neg ? "" : "+") + s.pct, lblX - 10, lblY - 15);
+    if (s.pct) {
+      const neg = s.pct.startsWith("-");
+      ctx.fillStyle = neg ? "#ff8a80" : "#81c784";
+      ctx.font = "bold 10px 'Segoe UI', sans-serif";
+      ctx.fillText((neg ? "" : "+") + s.pct, cx - bw / 2 - 2, lblY - 14);
+    }
+
+    if (s.at && !s.is2027 && s.pg > 0) {
+        if (s.pr > 0) {
+        ctx.textAlign = "center"; ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
+        ctx.fillStyle = "#4fc3f7";
+        ctx.fillText(`+Prov: ${fmt(s.pr)}`, cx - bw / 2 - 2, lblY - 28);
       }
     }
 
-    const topM = by - hm, mX = cx + bw + 12, mY = Math.min(by - 8, topM - 8);
-    ctx.strokeStyle = "rgba(255,213,79,0.5)";
-    ctx.beginPath(); ctx.moveTo(cx + 4 + bw/2, topM); ctx.lineTo(mX, mY - 3); ctx.stroke();
-    ctx.textAlign = "left"; ctx.fillStyle = "#ffd54f"; ctx.font = "bold 10px 'Segoe UI', sans-serif";
-    ctx.fillText(fmt(s.v / 12), mX + 3, mY);
+    const topM = by - hm, mY = Math.min(by - 6, topM - 8);
+    ctx.textAlign = "left"; ctx.fillStyle = "#ffd54f"; ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
+    ctx.fillText(fmt(s.v / 12), cx + bw + 8, mY);
 
     ctx.textAlign = "center"; ctx.fillStyle = "#e0e0e0"; ctx.font = "bold 11px 'Segoe UI', sans-serif";
     ctx.fillText(s.ano, cx, by + 18);
