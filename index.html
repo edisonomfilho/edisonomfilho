@@ -43,7 +43,7 @@
   table.main td input { width: 62px; text-align: center; padding: 3px; border: 1px solid #ccc; border-radius: 3px; font-weight: bold; font-size: 11.5px; }
   tfoot td { background: #dee2e6; font-weight: bold; color: #1b365d; padding: 6px; }
   .gbox { margin: 12px 15px 15px; background: #1e1e1e; border-radius: 6px; padding: 12px; }
- canvas#graf { width: 100%; height: 540px; display: block; border-radius: 8px; }
+ canvas#graf { width: 100%; height: 460px; display: block; border-radius: 8px; }
 canvas#grafCagr { width: 100%; height: 450px; display: block; border-radius: 8px; }
   .grid-graf-triplo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 15px 18px; }
   @media (max-width: 1280px) { .grid-graf-triplo { grid-template-columns: 1fr; } }
@@ -319,7 +319,7 @@ canvas#grafCagr { width: 100%; height: 450px; display: block; border-radius: 8px
         </select>
         <button id="btnGraf" class="btn" style="background:#37474f" onclick="window.tipoGraf=window.tipoGraf==='linha'?'barras':'linha';this.textContent=window.tipoGraf==='linha'?'📊 BARRAS':'📈 LINHA';calcular(false)">📈 LINHA</button>
       </div>      
-    <canvas id="graf" width="1536" height="540"></canvas>    
+    <canvas id="graf" width="1460" height="460"></canvas>    
     </div>
 
     <div class="gbox">
