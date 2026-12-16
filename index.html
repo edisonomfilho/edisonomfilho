@@ -43,7 +43,8 @@
   table.main td input { width: 62px; text-align: center; padding: 3px; border: 1px solid #ccc; border-radius: 3px; font-weight: bold; font-size: 11.5px; }
   tfoot td { background: #dee2e6; font-weight: bold; color: #1b365d; padding: 6px; }
   .gbox { margin: 12px 15px 15px; background: #1e1e1e; border-radius: 6px; padding: 12px; }
-  canvas#graf, canvas#grafCagr { width: 100%; height: 450px; display: block; border-radius: 8px; }
+ canvas#graf { width: 100%; height: 540px; display: block; border-radius: 8px; }
+canvas#grafCagr { width: 100%; height: 450px; display: block; border-radius: 8px; }
   .grid-graf-triplo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 15px 18px; }
   @media (max-width: 1280px) { .grid-graf-triplo { grid-template-columns: 1fr; } }
   .tag-besst { display: inline-block; font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 3px; color: #fff; margin-left: 5px; vertical-align: middle; text-transform: uppercase; }
@@ -317,8 +318,8 @@
           <option value="RES">4. Reserva de Emergência (Acumulado vs. Falta)</option>
         </select>
         <button id="btnGraf" class="btn" style="background:#37474f" onclick="window.tipoGraf=window.tipoGraf==='linha'?'barras':'linha';this.textContent=window.tipoGraf==='linha'?'📊 BARRAS':'📈 LINHA';calcular(false)">📈 LINHA</button>
-      </div>
-      <canvas id="graf" width="1280" height="450"></canvas>
+      </div>      
+    <canvas id="graf" width="1536" height="540"></canvas>    
     </div>
 
     <div class="gbox">
@@ -2236,12 +2237,17 @@ function barra3D(ctx, x, y, w, h, corTopo, corFrenteTop, corFrenteBot, corLado, 
 }
 
 function desenharGrafico(pago, prov, proj, alvo, patAc=0, patRF=0, patRes=0, rendaCarteira=0) {
-  const c = document.getElementById("graf"), ctx = c.getContext("2d"), W = c.width, H = c.height;
+ 
+  const c = document.getElementById("graf"), ctx = c.getContext("2d");
+  const escala = 1.2;
+  const W = c.width / escala, H = c.height / escala;
+  ctx.save();
+  ctx.scale(escala, escala); 
   ctx.clearRect(0, 0, W, H);
   const bgGrad = ctx.createLinearGradient(0, 0, 0, H); bgGrad.addColorStop(0, "#2c2e33"); bgGrad.addColorStop(1, "#191b1e");
   ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
   const modo = window.tipoGraf || "barras", visao = document.getElementById("selGrafModo").value;
-  const padL = 95, padR = 55, padT = 84, padB = 38, plotW = W - padL - padR, plotH = H - padT - padB, by = H - padB;
+  const padL = 95, padR = 115, padT = 84, padB = 38, plotW = W - padL - padR, plotH = H - padT - padB, by = H - padB;
   const desenharEixoY = maxV => { ctx.font = "10px 'Segoe UI', sans-serif"; ctx.textAlign = "right"; for (let i = 0; i <= 5; i++) { const val = (maxV / 5) * i, y = by - (val / maxV) * plotH; ctx.strokeStyle = i === 0 ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.06)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke(); ctx.fillStyle = "#9e9e9e"; ctx.fillText(i === 0 ? "R$ -" : fmt(val), padL - 10, y + 3); } };
 
   if (visao === "RES") {
@@ -2292,69 +2298,154 @@ function desenharGrafico(pago, prov, proj, alvo, patAc=0, patRF=0, patRes=0, ren
     ano: h[0], v: h[1], pg: 0, pr: 0,
     pct: i > 0 ? ((h[1] / st.hist[i-1][1] - 1) * 100).toFixed(2).replace(".", ",") + " %" : "",
     at: false, is2027: false
-  }));
-  const ult = st.hist[st.hist.length - 1][1];
-  const parseBR = v => typeof v === "number" ? v : (parseFloat(String(v||0).replace(/\./g,"").replace(",",".")) || 0);
-  const pg2026 = parseBR(pago) || 23711.15;
-  const pr2026 = parseBR(prov);
-  const tot2026 = pg2026 + pr2026;
-  serie.push({ ano: String(st.ano), v: tot2026, pg: pg2026, pr: pr2026, pct: ((tot2026 / ult - 1) * 100).toFixed(2).replace(".", ",") + " %", at: true, is2027: false });
+  }));  
+  
+    const ult = serie.length ? serie[serie.length - 1].v : 0;
 
-  const prov2027 = (typeof st.prov2027 === "number" && st.prov2027 > 0) ? st.prov2027 : 1913.35;
-  const pago2027 = (typeof st.pago2027 === "number") ? st.pago2027 : 0.00;
-  const prev2027 = pago2027 + prov2027;
-  serie.push({ ano: String(st.ano + 1), v: prev2027, pg: pago2027, pr: prov2027, pct: "", at: true, is2027: true });
+  // 2026: Pago (23.711,15) + Diferença a Receber (293,41) = Provisionado Total (24.004,56)
+ 
+  const parseBR = v => typeof v === "number" ? v : (parseFloat(String(v || 0).replace(/\./g, "").replace(",", ".")) || 0);
+  const pg2026 = Math.max(0, parseBR(pago));
+  const dif2026 = Math.max(0, parseBR(prov));
+  const totProv2026 = +(pg2026 + dif2026).toFixed(2);
 
-  const anosFuturosSet = new Set([
-    ...Object.keys(st.proventosMensal || {}).filter(a => +a > st.ano + 1),
-    ...(st.proventosLista || []).filter(p => p.dataPag && +p.dataPag.slice(0, 4) > st.ano + 1).map(p => p.dataPag.slice(0, 4))
-  ]);
-  Array.from(anosFuturosSet).sort((a, b) => (+a) - (+b)).forEach(anoFut => {
-    const pgFut = (st.proventosMensal[anoFut] || []).reduce((s, v) => s + (+v || 0), 0);
-    const prFut = (st.proventosLista || []).filter(p => p.status === "A Receber" && p.dataPag && p.dataPag.startsWith(anoFut + "-")).reduce((s, p) => s + (+p.liquido || 0), 0);
-    const totFut = +(pgFut + prFut).toFixed(2);
-    if (totFut > 0) serie.push({ ano: anoFut, v: totFut, pg: pgFut, pr: prFut, pct: "", at: true, is2027: true });
+  serie.push({
+    ano: String(st.ano),
+    v: totProv2026,
+    pg: pg2026,
+    dif: dif2026,
+    pct: ult > 0 ? (((totProv2026 / ult) - 1) * 100).toFixed(2).replace(".", ",") + " %" : "",
+    empilhado: true
   });
 
-  const maxV = Math.max(...serie.map(s => s.v), 1) * 1.12;
+  // 2027 e 2028: Sempre presentes, seguindo a mesma regra (Provisionado Total = Pago + Diferença)
+  [st.ano + 1, st.ano + 2].forEach(anoFutNum => {
+    const anoStr = String(anoFutNum);
+    const antVal = serie[serie.length - 1].v;
+    const pgFut = (st.proventosMensal && st.proventosMensal[anoStr])
+      ? +st.proventosMensal[anoStr].reduce((s, v) => s + (+v || 0), 0).toFixed(2)
+      : 0;
+    const difFut = +(st.proventosLista || [])
+      .filter(p => p.status === "A Receber" && p.dataPag && p.dataPag.startsWith(anoStr + "-"))
+      .reduce((s, p) => s + (+p.liquido || 0), 0)
+      .toFixed(2);
+    const totProvFut = +(pgFut + difFut).toFixed(2);
+
+    serie.push({
+      ano: anoStr,
+      v: totProvFut,
+      pg: pgFut,
+      dif: difFut,
+      pct: (antVal > 0 && totProvFut > 0) ? (((totProvFut / antVal) - 1) * 100).toFixed(2).replace(".", ",") + " %" : "",
+      empilhado: true
+    });
+  });  
+
+  const maxV = Math.max(...serie.map(s => s.v), 1) * 1.18;
   desenharEixoY(maxV);
 
   const realCagr = ((1 + (+document.getElementById("real").value||0)/100)*(1 + (+document.getElementById("inf").value||0)/100)-1)*100;
-  const alvo2027 = obterAlvoAnoVigente(st.ano + 1);
-  const difAlvo = prev2027 - alvo2027;
+  const alvo2027 = obterAlvoAnoVigente(st.ano + 1);  
+  const s2027 = serie.find(s => s.ano === String(st.ano + 1)) || { pg: 0, dif: 0, v: 0 };
+  const difAlvo = s2027.v - alvo2027;
 
   ctx.textAlign = "left"; ctx.fillStyle = "#ffd54f"; ctx.font = "bold 14px 'Segoe UI', sans-serif";
   ctx.fillText("Renda Passiva do Portfólio", padL, 24);
-  ctx.fillText(`Alvo: CAGR  ${realCagr.toFixed(2).replace(".",",")} %`, padL + 18, 46);
-  ctx.fillStyle = "#eceff1"; ctx.font = "bold 13px 'Segoe UI', sans-serif";
+  ctx.fillText(`Alvo: CAGR  ${realCagr.toFixed(2).replace(".", ",")} %`, padL + 18, 46);
+  ctx.fillStyle = "#eceff1"; ctx.font = "bold 12.5px 'Segoe UI', sans-serif";
   ctx.fillText(`Alvo ${st.ano}: ${fmt(alvo)}  |  Alvo ${st.ano + 1}: ${fmt(alvo2027)}`, padL + 10, 68);
 
   ctx.textAlign = "right"; ctx.fillStyle = "#ffd54f"; ctx.font = "bold 13px 'Segoe UI', sans-serif";
   ctx.fillText(`Diferença para o Alvo de ${st.ano + 1}`, W - padR, 24);
   ctx.fillStyle = difAlvo >= 0 ? "#81c784" : "#eceff1";
   ctx.fillText(`${difAlvo >= 0 ? "+" : "-"}${fmt(Math.abs(difAlvo))}`, W - padR - 25, 46);
-  ctx.fillStyle = "#a5d6a7"; ctx.font = "bold 12px 'Segoe UI', sans-serif";
-  ctx.fillText(`${st.ano}: Pago ${fmt(pg2026)}  +  Prov ${fmt(pr2026)}`, W - padR - 10, 68);
 
   const step = plotW / serie.length;
+  const bw = 18;
+
+  if (modo === "linha") {
+    ctx.save();
+    ctx.strokeStyle = "#00e676"; ctx.lineWidth = 2.6; ctx.beginPath();
+    serie.forEach((s, i) => {
+      const cx = padL + i * step + step / 2, y = by - (s.v / maxV) * plotH;
+      if (i === 0) ctx.moveTo(cx, y); else ctx.lineTo(cx, y);
+    });
+    ctx.stroke();
+
+    ctx.strokeStyle = "#ff5252"; ctx.lineWidth = 2.0; ctx.setLineDash([5, 4]); ctx.beginPath();
+    serie.forEach((s, i) => {
+      const cx = padL + i * step + step / 2, ym = by - ((s.v / 12) / maxV) * plotH;
+      if (i === 0) ctx.moveTo(cx, ym); else ctx.lineTo(cx, ym);
+    });
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const desenharPonteiro = (xCol, yCol, xTxt, yTxt, texto, cor) => {
+    ctx.save();
+    ctx.strokeStyle = cor;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(xCol, yCol);
+    ctx.lineTo(xTxt + (xTxt < xCol ? 3 : -3), yTxt);
+    ctx.stroke();
+
+    ctx.fillStyle = cor;
+    ctx.beginPath();
+    ctx.arc(xCol, yCol, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
+    ctx.textAlign = xTxt < xCol ? "right" : "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(texto, xTxt, yTxt);
+    ctx.restore();
+  };
+
   serie.forEach((s, i) => {
-    const cx = padL + i * step + step / 2, ha = (s.v / maxV) * plotH, hm = ((s.v / 12) / maxV) * plotH, bw = 18;
+    const cx = padL + i * step + step / 2;
+    const ha = (s.v / maxV) * plotH;
+    const hm = ((s.v / 12) / maxV) * plotH;   
+   
+    const xEsquerdaBarra = cx - bw - 5;
+    const xDireitaBarra = xEsquerdaBarra + bw + 8;
+
     if (modo === "barras") {
-      barra3D(ctx, cx - bw - 5, by - ha, bw, ha, "#69f0ae", "#00e676", "#00695c", "#003d33", 8);
-      if (s.at) {
-        const yPg = by - (Math.min(s.pg, s.v) / maxV) * plotH;
-        const yPr = by - (Math.min(s.pg + s.pr, s.v) / maxV) * plotH;
-        if (s.pg > 0) barra3D(ctx, cx - bw - 5, yPg, bw, by - yPg, "#66bb6a", "#2e7d32", "#1b5e20", "#0d3b12", 8);
-        if (s.pr > 0) barra3D(ctx, cx - bw - 5, yPr, bw, yPg - yPr, "#4fc3f7", "#03a9f4", "#0277bd", "#01436b", 8);
+      if (s.empilhado) {
+        const hPg = (s.pg / maxV) * plotH;
+        const hDif = (s.dif / maxV) * plotH;
+
+        if (hPg > 0) {
+          barra3D(ctx, xEsquerdaBarra, by - hPg, bw, hPg, "#69f0ae", "#00e676", "#1b5e20", "#0d3b12", 8);
+          const yMidPg = by - hPg / 2;
+          const yTxtPg = Math.min(by - hm - 14, yMidPg);
+          desenharPonteiro(xDireitaBarra, yMidPg, xDireitaBarra + 14, yTxtPg, fmt(s.pg), "#81c784");
+        }
+        if (hDif > 0) {
+          barra3D(ctx, xEsquerdaBarra, by - hPg - hDif, bw, hDif, "#81d4fa", "#29b6f6", "#0277bd", "#01436b", 8);
+          const yMidDif = by - hPg - hDif / 2;
+          const yTxtDif = hPg > 0
+            ? Math.min(yMidDif - 10, by - hPg - 14)
+            : Math.min(by - hm - 14, yMidDif);
+          desenharPonteiro(xDireitaBarra, yMidDif, xDireitaBarra + 14, yTxtDif, fmt(s.dif), "#4fc3f7");
+        }
+      } else {
+        barra3D(ctx, xEsquerdaBarra, by - ha, bw, ha, "#69f0ae", "#00e676", "#00695c", "#003d33", 8);
       }
       barra3D(ctx, cx + 4, by - hm, bw, hm, "#ff5252", "#ff1744", "#8e0000", "#560000", 8);
-    } else {
-      ctx.fillStyle = "#00e676"; ctx.beginPath(); ctx.arc(cx, by - ha, 5, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle = "#ff5252"; ctx.beginPath(); ctx.arc(cx, by - hm, 4, 0, Math.PI*2); ctx.fill();
+    } else {    
+    
+      ctx.fillStyle = s.empilhado && s.pg === 0 ? "#4fc3f7" : "#00e676";
+      ctx.beginPath(); ctx.arc(cx, by - ha, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ff5252";
+      ctx.beginPath(); ctx.arc(cx, by - hm, 4, 0, Math.PI * 2); ctx.fill();
     }
 
-    const topV = by - ha, lblY = Math.max(padT + 14, topV - 10);
-    ctx.textAlign = "center"; ctx.fillStyle = "#ffffff"; ctx.font = "bold 10.5px 'Segoe UI', sans-serif";
+    const topV = by - ha;
+    const lblY = topV - 10;
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 10.5px 'Segoe UI', sans-serif";
     ctx.fillText(fmt(s.v), cx - bw / 2 - 2, lblY);
 
     if (s.pct) {
@@ -2364,14 +2455,20 @@ function desenharGrafico(pago, prov, proj, alvo, patAc=0, patRF=0, patRes=0, ren
       ctx.fillText((neg ? "" : "+") + s.pct, cx - bw / 2 - 2, lblY - 14);
     }
 
-    const topM = by - hm, mY = Math.min(by - 6, topM - 8);
-    ctx.textAlign = "left"; ctx.fillStyle = "#ffd54f"; ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
-    ctx.fillText(fmt(s.v / 12), cx + bw + 8, mY);
-ctx.textAlign = "center"; ctx.fillStyle = "#e0e0e0"; ctx.font = "bold 11px 'Segoe UI', sans-serif";
-ctx.fillText(s.ano, cx, by + 18);
-});
-}
+    const topM = by - hm;
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffd54f";
+    ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
+    ctx.fillText(fmt(s.v / 12), cx + bw / 2 + 6, topM - 9);
 
+    ctx.textAlign = "center";
+    ctx.fillStyle = s.empilhado ? "#ffd54f" : "#e0e0e0";
+    ctx.font = "bold 11px 'Segoe UI', sans-serif";
+    ctx.fillText(s.ano, cx, by + 18);
+  });
+  ctx.restore();
+}
+  
 function desenharGraficoCagr(pago, prov) {
   const c = document.getElementById("grafCagr"); if (!c) return;
   const ctx = c.getContext("2d"), W = c.width, H = c.height;
