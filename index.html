@@ -544,6 +544,7 @@ canvas#grafCagr { width: 100%; height: 450px; display: block; border-radius: 8px
         <span style="font-size:11.5px;background:#e8f5e9;color:#1b5e20;padding:4px 8px;border-radius:4px;border:1px solid #a5d6a7">🛡️ Reserva Emerg. (Aba 1): <b id="a4ResEmergSync">R$ 0,00</b></span>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+        <button class="btn" style="background:#6a1b9a" onclick="addGrupoOrc()">➕ NOVO GRUPO</button>
         <button class="btn" style="background:#0277bd" onclick="clonarMesAnteriorOrc()">📋 CLONAR MÊS ANTERIOR</button>
         <button class="btn" style="background:#00897b" onclick="carregarMesPadraoNormal()">📅 MÊS NORMAL (24,6k)</button>
         <button class="btn" style="background:#455a64" onclick="zerarRealizadoOrc()">🔄 ZERAR REAL.</button>
@@ -614,6 +615,7 @@ canvas#grafCagr { width: 100%; height: 450px; display: block; border-radius: 8px
       </div>
     </div>
   </div>
+  
   <div id="aba5" class="tab-pane">
     <div class="bar" style="justify-content:space-between;margin:10px 15px 0;border-radius:6px;border:1px solid #cfd8dc">
       <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12.5px">
@@ -3424,8 +3426,33 @@ function desenharGraficoProventos() {
 }
 
 // =========================================================================
-// 7. ABA 4 — ORÇAMENTO MENSAL INTEGRADO
+// 7. ABA 4 — ORÇAMENTO MENSAL INTEGRADO (SOLUÇÃO HÍBRIDA: FIXOS + DINÂMICOS)
 // =========================================================================
+const PALETA_CORES_ORC = [
+  '#1565c0', '#2e7d32', '#ef6c00', '#6a1b9a', '#00838f',
+  '#c62828', '#283593', '#00695c', '#ad1457', '#4e342e', '#37474f'
+];
+
+const GRUPOS_BASE_HIBRIDOS = [
+  { id: 'despesas_mes', nome: 'DESPESAS DO MÊS', col: 'esq', cor: '#1565c0', fixo: true, itens: [
+    { desc: 'Condomínio / Água / Luz / Gás', proj: 0, real: 0, pago: false },
+    { desc: 'Internet / Celular / Assinaturas', proj: 0, real: 0, pago: false }
+  ]},
+  { id: 'financiamentos', nome: 'FINANCIAMENTOS', col: 'esq', cor: '#c62828', fixo: true, itens: [
+    { desc: 'Parcela Imóvel / Veículo', proj: 0, real: 0, pago: false }
+  ]},
+  { id: 'impostos', nome: 'IMPOSTOS', col: 'esq', cor: '#283593', fixo: true, itens: [
+    { desc: 'IPTU / IPVA / Taxas / IR', proj: 0, real: 0, pago: false }
+  ]},
+  { id: 'saude_cuidados', nome: 'SAÚDE E CUIDADOS PESSOAIS', col: 'cen', cor: '#00838f', fixo: true, itens: [
+    { desc: 'Plano de Saúde / Farmácia / Consultas', proj: 0, real: 0, pago: false },
+    { desc: 'Academia / Barbearia / Cuidados', proj: 0, real: 0, pago: false }
+  ]},
+  { id: 'despesas_pessoais', nome: 'DESPESAS PESSOAIS', col: 'cen', cor: '#ad1457', fixo: true, itens: [
+    { desc: 'Vestuário / Lazer / Restaurantes', proj: 0, real: 0, pago: false }
+  ]}
+];
+
 const GRUPOS_ORC_PADRAO = {
   dez2026: {
     salProj: 24671.04, salReal: 24671.04,
@@ -3433,32 +3460,34 @@ const GRUPOS_ORC_PADRAO = {
     dizProj: 3940.55,  dizReal: 3940.55,
     apRecProj: 0,      apRecReal: 0,
     grupos: [
-      { id: 'fixas', nome: '1. DESPESAS FIXAS', col: 'esq', cor: '#1565c0', itens: [
+      { id: 'despesas_mes', nome: 'DESPESAS DO MÊS', col: 'esq', cor: '#1565c0', fixo: true, itens: [
         { desc: 'Condomínio + Água', proj: 1185.00, real: 1185.00, pago: true },
-        { desc: 'Luz (Enel)', proj: 330.00, real: 330.00, pago: true },
-        { desc: 'Internet + Celular', proj: 245.00, real: 245.00, pago: true },
-        { desc: 'Gás', proj: 95.00, real: 95.00, pago: true },
-        { desc: 'Plano de Saúde / Odonto', proj: 1450.00, real: 1450.00, pago: true }
+        { desc: 'Luz (Enel) + Gás', proj: 425.00, real: 425.00, pago: true },
+        { desc: 'Internet + Celular', proj: 245.00, real: 245.00, pago: true }
       ]},
-      { id: 'educacao', nome: '2. EDUCAÇÃO & FILHOS', col: 'esq', cor: '#2e7d32', itens: [
+      { id: 'financiamentos', nome: 'FINANCIAMENTOS', col: 'esq', cor: '#c62828', fixo: true, itens: [
+        { desc: 'Financiamento / Consórcio', proj: 0, real: 0, pago: true }
+      ]},
+      { id: 'impostos', nome: 'IMPOSTOS', col: 'esq', cor: '#283593', fixo: true, itens: [
+        { desc: 'IPTU / IPVA / Taxas', proj: 620.00, real: 620.00, pago: true }
+      ]},
+      { id: 'educacao', nome: 'EDUCAÇÃO & FILHOS', col: 'esq', cor: '#2e7d32', itens: [
         { desc: 'Colégio / Mensalidade', proj: 2450.00, real: 2450.00, pago: true },
         { desc: 'Material / Cursos / Idiomas', proj: 480.00, real: 480.00, pago: true }
       ]},
-      { id: 'transporte', nome: '3. TRANSPORTE & VEÍCULO', col: 'esq', cor: '#ef6c00', itens: [
-        { desc: 'Combustível', proj: 850.00, real: 850.00, pago: true },
-        { desc: 'Seguro / IPVA / Manutenção', proj: 620.00, real: 620.00, pago: true },
-        { desc: 'Estacionamento / Pedágio / App', proj: 210.00, real: 210.00, pago: true }
+      { id: 'transporte', nome: 'TRANSPORTE & VEÍCULO', col: 'esq', cor: '#ef6c00', itens: [
+        { desc: 'Combustível / Estacionamento', proj: 1060.00, real: 1060.00, pago: true }
       ]},
-      { id: 'alimentacao', nome: '4. ALIMENTAÇÃO & CASA', col: 'cen', cor: '#6a1b9a', itens: [
-        { desc: 'Supermercado / Feira', proj: 2600.00, real: 2600.00, pago: true },
-        { desc: 'Padaria / Açougue / Farmácia', proj: 750.00, real: 750.00, pago: true }
+      { id: 'alimentacao', nome: 'ALIMENTAÇÃO & CASA', col: 'cen', cor: '#6a1b9a', itens: [
+        { desc: 'Supermercado / Feira / Padaria', proj: 3350.00, real: 3350.00, pago: true }
       ]},
-      { id: 'lazer', nome: '5. LAZER, CARTÕES & VARIÁVEIS', col: 'cen', cor: '#00838f', itens: [
-        { desc: 'Fatura Cartão / Compras', proj: 3200.00, real: 3200.00, pago: true },
-        { desc: 'Restaurantes / Passeios / Viagem', proj: 1850.00, real: 1850.00, pago: true },
-        { desc: 'Imprevistos / Presentes / 13º', proj: 2400.00, real: 2400.00, pago: true }
+      { id: 'saude_cuidados', nome: 'SAÚDE E CUIDADOS PESSOAIS', col: 'cen', cor: '#00838f', fixo: true, itens: [
+        { desc: 'Plano de Saúde / Odonto / Farmácia', proj: 1450.00, real: 1450.00, pago: true }
       ]},
-      { id: 'aportes', nome: '6. INVESTIMENTOS & RESERVAS (APORTES)', col: 'cen', cor: '#1b5e20', ehAporte: true, itens: [
+      { id: 'despesas_pessoais', nome: 'DESPESAS PESSOAIS', col: 'cen', cor: '#ad1457', fixo: true, itens: [
+        { desc: 'Fatura Cartão / Lazer / Viagem', proj: 7450.00, real: 7450.00, pago: true }
+      ]},
+      { id: 'aportes', nome: 'INVESTIMENTOS & RESERVAS (APORTES)', col: 'cen', cor: '#1b5e20', ehAporte: true, fixo: true, itens: [
         { desc: 'Aporte Carteira Ações / FIIs', proj: 8500.00, real: 8500.00, pago: true },
         { desc: 'Aporte Renda Fixa / Tesouro', proj: 4500.00, real: 4500.00, pago: true },
         { desc: 'Reserva de Emergência / Dólar', proj: 3749.97, real: 3749.97, pago: true }
@@ -3469,32 +3498,34 @@ const GRUPOS_ORC_PADRAO = {
     salProj: 24671.04, salReal: 0, outProj: 0, outReal: 0,
     dizProj: 2467.10,  dizReal: 0, apRecProj: 0, apRecReal: 0,
     grupos: [
-      { id: 'fixas', nome: '1. DESPESAS FIXAS', col: 'esq', cor: '#1565c0', itens: [
+      { id: 'despesas_mes', nome: 'DESPESAS DO MÊS', col: 'esq', cor: '#1565c0', fixo: true, itens: [
         { desc: 'Condomínio + Água', proj: 1185.00, real: 0, pago: false },
-        { desc: 'Luz (Enel)', proj: 330.00, real: 0, pago: false },
-        { desc: 'Internet + Celular', proj: 245.00, real: 0, pago: false },
-        { desc: 'Gás', proj: 95.00, real: 0, pago: false },
-        { desc: 'Plano de Saúde / Odonto', proj: 1450.00, real: 0, pago: false }
+        { desc: 'Luz (Enel) + Gás', proj: 425.00, real: 0, pago: false },
+        { desc: 'Internet + Celular', proj: 245.00, real: 0, pago: false }
       ]},
-      { id: 'educacao', nome: '2. EDUCAÇÃO & FILHOS', col: 'esq', cor: '#2e7d32', itens: [
+      { id: 'financiamentos', nome: 'FINANCIAMENTOS', col: 'esq', cor: '#c62828', fixo: true, itens: [
+        { desc: 'Financiamento / Consórcio', proj: 0, real: 0, pago: false }
+      ]},
+      { id: 'impostos', nome: 'IMPOSTOS', col: 'esq', cor: '#283593', fixo: true, itens: [
+        { desc: 'IPTU / IPVA / Taxas', proj: 620.00, real: 0, pago: false }
+      ]},
+      { id: 'educacao', nome: 'EDUCAÇÃO & FILHOS', col: 'esq', cor: '#2e7d32', itens: [
         { desc: 'Colégio / Mensalidade', proj: 2450.00, real: 0, pago: false },
         { desc: 'Material / Cursos / Idiomas', proj: 480.00, real: 0, pago: false }
       ]},
-      { id: 'transporte', nome: '3. TRANSPORTE & VEÍCULO', col: 'esq', cor: '#ef6c00', itens: [
-        { desc: 'Combustível', proj: 850.00, real: 0, pago: false },
-        { desc: 'Seguro / IPVA / Manutenção', proj: 620.00, real: 0, pago: false },
-        { desc: 'Estacionamento / Pedágio / App', proj: 210.00, real: 0, pago: false }
+      { id: 'transporte', nome: 'TRANSPORTE & VEÍCULO', col: 'esq', cor: '#ef6c00', itens: [
+        { desc: 'Combustível / Estacionamento', proj: 1060.00, real: 0, pago: false }
       ]},
-      { id: 'alimentacao', nome: '4. ALIMENTAÇÃO & CASA', col: 'cen', cor: '#6a1b9a', itens: [
-        { desc: 'Supermercado / Feira', proj: 2600.00, real: 0, pago: false },
-        { desc: 'Padaria / Açougue / Farmácia', proj: 750.00, real: 0, pago: false }
+      { id: 'alimentacao', nome: 'ALIMENTAÇÃO & CASA', col: 'cen', cor: '#6a1b9a', itens: [
+        { desc: 'Supermercado / Feira / Padaria', proj: 3350.00, real: 0, pago: false }
       ]},
-      { id: 'lazer', nome: '5. LAZER, CARTÕES & VARIÁVEIS', col: 'cen', cor: '#00838f', itens: [
-        { desc: 'Fatura Cartão / Compras', proj: 2800.00, real: 0, pago: false },
-        { desc: 'Restaurantes / Passeios', proj: 1200.00, real: 0, pago: false },
-        { desc: 'Imprevistos / Presentes', proj: 600.00, real: 0, pago: false }
+      { id: 'saude_cuidados', nome: 'SAÚDE E CUIDADOS PESSOAIS', col: 'cen', cor: '#00838f', fixo: true, itens: [
+        { desc: 'Plano de Saúde / Odonto / Farmácia', proj: 1450.00, real: 0, pago: false }
       ]},
-      { id: 'aportes', nome: '6. INVESTIMENTOS & RESERVAS (APORTES)', col: 'cen', cor: '#1b5e20', ehAporte: true, itens: [
+      { id: 'despesas_pessoais', nome: 'DESPESAS PESSOAIS', col: 'cen', cor: '#ad1457', fixo: true, itens: [
+        { desc: 'Fatura Cartão / Lazer / Passeios', proj: 4600.00, real: 0, pago: false }
+      ]},
+      { id: 'aportes', nome: 'INVESTIMENTOS & RESERVAS (APORTES)', col: 'cen', cor: '#1b5e20', ehAporte: true, fixo: true, itens: [
         { desc: 'Aporte Carteira Ações / FIIs', proj: 3500.00, real: 0, pago: false },
         { desc: 'Aporte Renda Fixa / Tesouro', proj: 1800.00, real: 0, pago: false },
         { desc: 'Reserva de Emergência / Dólar', proj: 1038.94, real: 0, pago: false }
@@ -3502,7 +3533,23 @@ const GRUPOS_ORC_PADRAO = {
     ]
   }
 };
+
 function clonarObjOrc(o) { return JSON.parse(JSON.stringify(o)); }
+
+function garantirGruposHibridos(mesObj) {
+  if (!Array.isArray(mesObj.grupos)) mesObj.grupos = [];
+  const idsAtuais = new Set(mesObj.grupos.map(g => g.id));
+  const nomesAtuais = new Set(mesObj.grupos.map(g => g.nome.replace(/^\d+\.\s*/, '').toUpperCase().trim()));
+  GRUPOS_BASE_HIBRIDOS.forEach(base => {
+    const nomeLimpo = base.nome.toUpperCase().trim();
+    if (!idsAtuais.has(base.id) && !nomesAtuais.has(nomeLimpo)) {
+      const idxAporte = mesObj.grupos.findIndex(g => g.ehAporte);
+      const copia = clonarObjOrc(base);
+      if (idxAporte >= 0) mesObj.grupos.splice(idxAporte, 0, copia);
+      else mesObj.grupos.push(copia);
+    }
+  });
+}
 
 function getMesOrc(mes) {
   if (!st.orc) st.orc = { mesAtual: '2026-12', caixa: { cartoes: 0, carteira: 0, banco: 0 }, meses: {} };
@@ -3511,6 +3558,7 @@ function getMesOrc(mes) {
   if (!st.orc.meses[chave]) {
     st.orc.meses[chave] = clonarObjOrc(chave === '2026-12' ? GRUPOS_ORC_PADRAO.dez2026 : GRUPOS_ORC_PADRAO.normal);
   }
+  garantirGruposHibridos(st.orc.meses[chave]);
   return st.orc.meses[chave];
 }
 
@@ -3522,9 +3570,47 @@ function mudarMesOrc(mes) {
   renderOrcamento();
 }
 
+function addGrupoOrc() {
+  const nomeRaw = prompt('Nome do novo grupo de despesas (ex: Viagens, Pets, Obras, Assinaturas):');
+  if (!nomeRaw || !nomeRaw.trim()) return;
+  const nome = nomeRaw.trim().toUpperCase();
+  const colResp = prompt('Em qual coluna exibir este grupo?\nDigite 1 para Coluna Esquerda ou 2 para Coluna Central:', '1');
+  const col = (colResp && colResp.trim() === '2') ? 'cen' : 'esq';
+  const m = getMesOrc();
+  const cor = PALETA_CORES_ORC[m.grupos.length % PALETA_CORES_ORC.length];
+  const novoGrupo = { id: 'grp_' + Date.now(), nome, col, cor, fixo: false, itens: [{ desc: 'Novo item', proj: 0, real: 0, pago: false }] };
+  const idxAporte = m.grupos.findIndex(g => g.ehAporte);
+  if (idxAporte >= 0) m.grupos.splice(idxAporte, 0, novoGrupo);
+  else m.grupos.push(novoGrupo);
+  salvarEstado();
+  renderOrcamento();
+}
+
+function renomearGrupoOrc(gIdx) {
+  const m = getMesOrc();
+  const grp = m.grupos[gIdx];
+  if (!grp) return;
+  const atual = grp.nome.replace(/^\d+\.\s*/, '');
+  const novoNome = prompt('Novo nome para o grupo:', atual);
+  if (!novoNome || !novoNome.trim()) return;
+  grp.nome = novoNome.trim().toUpperCase();
+  salvarEstado();
+  renderOrcamento();
+}
+
+function delGrupoOrc(gIdx) {
+  const m = getMesOrc();
+  const grp = m.grupos[gIdx];
+  if (!grp || grp.ehAporte) return;
+  if (!confirm(`Excluir o grupo "${grp.nome}" e todos os seus itens neste mês?`)) return;
+  m.grupos.splice(gIdx, 1);
+  salvarEstado();
+  renderOrcamento();
+}
+
 function carregarMesPadraoNormal() {
   const mes = st.orc.mesAtual || '2027-01';
-  if (!confirm(`Carregar o modelo padrão de Mês Normal (Salário R$ 24.671,04, Outros R$ 0,00, Dízimo R$ 2.467,10) em ${mes}?`)) return;
+  if (!confirm(`Carregar o modelo padrão de Mês Normal em ${mes}?`)) return;
   st.orc.meses[mes] = clonarObjOrc(GRUPOS_ORC_PADRAO.normal);
   salvarEstado();
   renderOrcamento();
@@ -3536,8 +3622,7 @@ function clonarMesAnteriorOrc() {
   if (idx <= 0) { alert('Este já é o primeiro mês da lista (Dez/2026).'); return; }
   const mesAnt = sel.options[idx - 1].value;
   const mesAtual = sel.value;
-  const origem = getMesOrc(mesAnt);
-  const copia = clonarObjOrc(origem);
+  const copia = clonarObjOrc(getMesOrc(mesAnt));
   copia.salReal = 0; copia.outReal = 0; copia.dizReal = 0; copia.apRecReal = 0;
   copia.grupos.forEach(g => g.itens.forEach(it => { it.real = 0; it.pago = false; }));
   st.orc.meses[mesAtual] = copia;
@@ -3545,88 +3630,19 @@ function clonarMesAnteriorOrc() {
   renderOrcamento();
 }
 
-function zerarRealizadoOrc() {
-  const m = getMesOrc();
-  if (!confirm('Zerar todos os valores REAIS e desmarcar os pagamentos deste mês?')) return;
-  m.salReal = 0; m.outReal = 0; m.dizReal = 0; m.apRecReal = 0;
-  m.grupos.forEach(g => g.itens.forEach(it => { it.real = 0; it.pago = false; }));
-  salvarEstado();
-  renderOrcamento();
-}
-
-function atualizarReceitaOrc() {
-  const m = getMesOrc();
-  m.salProj = +document.getElementById('orcSalProj').value || 0;
-  m.salReal = +document.getElementById('orcSalReal').value || 0;
-  m.outProj = +document.getElementById('orcOutProj').value || 0;
-  m.outReal = +document.getElementById('orcOutReal').value || 0;
-  m.dizProj = +document.getElementById('orcDizProj').value || 0;
-  m.dizReal = +document.getElementById('orcDizReal').value || 0;
-  m.apRecProj = +document.getElementById('orcApRecProj').value || 0;
-  m.apRecReal = +document.getElementById('orcApRecReal').value || 0;
-  salvarEstado();
-  renderOrcamento();
-}
-
-function atualizarCaixaOrc() {
-  if (!st.orc.caixa) st.orc.caixa = { cartoes: 0, carteira: 0, banco: 0 };
-  st.orc.caixa.cartoes = +document.getElementById('cxCartoes').value || 0;
-  st.orc.caixa.carteira = +document.getElementById('cxCarteira').value || 0;
-  st.orc.caixa.banco = +document.getElementById('cxBanco').value || 0;
-  salvarEstado();
-  renderOrcamento();
-}
-
-function editarItemOrc(gIdx, iIdx, campo, val) {
-  const m = getMesOrc();
-  const it = m.grupos[gIdx].itens[iIdx];
-  if (campo === 'desc') it.desc = val;
-  else if (campo === 'proj') it.proj = +val || 0;
-  else if (campo === 'real') {
-    it.real = +val || 0;
-    if (it.real > 0) it.pago = true;
-  } else if (campo === 'pago') {
-    it.pago = !!val;
-    if (it.pago && it.real === 0) it.real = it.proj;
-    if (!it.pago) it.real = 0;
+function criarElOrc(tag, attrs, texto) {
+  const el = document.createElement(tag);
+  if (attrs) {
+    Object.keys(attrs).forEach(k => {
+      if (k === 'style') el.style.cssText = attrs[k];
+      else if (k.startsWith('on')) el[k] = attrs[k];
+      else if (k === 'checked') el.checked = !!attrs[k];
+      else if (k === 'value') el.value = attrs[k];
+      else el.setAttribute(k, attrs[k]);
+    });
   }
-  salvarEstado();
-  renderOrcamento();
-}
-
-function addItemOrc(gIdx) {
-  const desc = prompt('Descrição da despesa ou investimento:');
-  if (!desc || !desc.trim()) return;
-  const proj = parseFloat(prompt('Valor Projetado (R$):', '0')) || 0;
-  const m = getMesOrc();
-  m.grupos[gIdx].itens.push({ desc: desc.trim(), proj, real: 0, pago: false });
-  salvarEstado();
-  renderOrcamento();
-}
-
-function delItemOrc(gIdx, iIdx) {
-  const m = getMesOrc();
-  if (!confirm(`Remover "${m.grupos[gIdx].itens[iIdx].desc}"?`)) return;
-  m.grupos[gIdx].itens.splice(iIdx, 1);
-  salvarEstado();
-  renderOrcamento();
-}
-
-function enviarAporteParaCarteira() {
-  const m = getMesOrc();
-  const grpAp = m.grupos.find(g => g.ehAporte);
-  if (!grpAp) return;
-  const totReal = grpAp.itens.reduce((s, it) => s + (it.pago ? it.real : 0), 0);
-  const totProj = grpAp.itens.reduce((s, it) => s + it.proj, 0);
-  const valor = totReal > 0 ? totReal : totProj;
-  if (valor <= 0) { alert('Nenhum valor de aporte preenchido neste mês.'); return; }
-  document.getElementById('aporte').value = valor.toFixed(2);
-  st.aporte = valor;
-  salvarEstado();
-  const btnTab1 = document.querySelector(".tabs-nav .tab-btn");
-  abrirAba('aba1', btnTab1);
-  calcular(true);
-  alert(`Aporte de ${fmt(valor)} enviado para a Aba 1 (Carteira) e sugestão atualizada!`);
+  if (texto !== undefined) el.textContent = texto;
+  return el;
 }
 
 function renderOrcamento() {
@@ -3637,6 +3653,7 @@ function renderOrcamento() {
   const totRE = (st.reserva && st.reserva.itens) ? st.reserva.itens.reduce((s, x) => s + ((+x.qtd || 0) * (+x.pu || 0)), 0) : 0;
   const elRE = document.getElementById('a4ResEmergSync');
   if (elRE) elRE.textContent = fmt(totRE);
+
   document.getElementById('orcSalProj').value = m.salProj || 0;
   document.getElementById('orcSalReal').value = m.salReal || 0;
   document.getElementById('orcOutProj').value = m.outProj || 0;
@@ -3667,39 +3684,75 @@ function renderOrcamento() {
 
   m.grupos.forEach((grp, gIdx) => {
     let gProj = 0, gReal = 0;
-    const linhas = grp.itens.map((it, iIdx) => {
+    const nomeLimpo = grp.nome.replace(/^\d+\.\s*/, '');
+
+    const card = criarElOrc('div', { class: 'card' });
+    const titleDiv = criarElOrc('div', { class: 'card-title', style: `border-left:4px solid ${grp.cor};padding-left:6px` });
+    const spanTitulo = criarElOrc('span', { style: 'cursor:pointer', title: 'Clique para renomear', onclick: () => renomearGrupoOrc(gIdx) }, `${gIdx + 1}. ${nomeLimpo} ✏️`);
+    const btnsDiv = criarElOrc('div', { style: 'display:flex;gap:4px;align-items:center' });
+    btnsDiv.appendChild(criarElOrc('button', { class: 'btn', style: `background:${grp.cor};padding:2px 7px;font-size:10px`, onclick: () => addItemOrc(gIdx) }, '+ ITEM'));
+    if (!grp.ehAporte) {
+      btnsDiv.appendChild(criarElOrc('button', { class: 'btn', title: 'Excluir grupo', style: 'background:#c62828;padding:2px 6px;font-size:10px', onclick: () => delGrupoOrc(gIdx) }, '🗑️'));
+    }
+    titleDiv.append(spanTitulo, btnsDiv);
+    card.appendChild(titleDiv);
+
+    const tbl = criarElOrc('table', { class: 'cls-table' });
+    const thead = criarElOrc('thead');
+    const trH = criarElOrc('tr');
+    trH.appendChild(criarElOrc('th', { style: 'text-align:left;padding-left:5px' }, 'Item'));
+    trH.appendChild(criarElOrc('th', null, 'Proj. R$'));
+    trH.appendChild(criarElOrc('th', null, 'Real R$'));
+    trH.appendChild(criarElOrc('th', null, 'Pago'));
+    trH.appendChild(criarElOrc('th', null, ''));
+    thead.appendChild(trH);
+    tbl.appendChild(thead);
+
+    const tbody = criarElOrc('tbody');
+    grp.itens.forEach((it, iIdx) => {
       const p = +it.proj || 0;
       const r = it.pago ? (+it.real || 0) : 0;
       gProj += p;
       gReal += r;
       if (!it.pago) difAPagar += p;
-      return `<tr>
-        <td style="text-align:left;padding-left:5px"><input type="text" value="${it.desc.replace(/"/g, '&quot;')}" style="width:100%;text-align:left;font-weight:normal;border:1px solid transparent;background:transparent" onchange="editarItemOrc(${gIdx},${iIdx},'desc',this.value)"></td>
-        <td><input type="number" step="10" value="${p.toFixed(2)}" style="width:74px" onchange="editarItemOrc(${gIdx},${iIdx},'proj',this.value)"></td>
-        <td><input type="number" step="10" value="${(+it.real || 0).toFixed(2)}" style="width:74px;background:#fffde7" onchange="editarItemOrc(${gIdx},${iIdx},'real',this.value)"></td>
-        <td><input type="checkbox" ${it.pago ? 'checked' : ''} style="width:auto;cursor:pointer" onchange="editarItemOrc(${gIdx},${iIdx},'pago',this.checked)"></td>
-        <td><button class="btn" style="background:#c62828;padding:2px 5px;font-size:10px" onclick="delItemOrc(${gIdx},${iIdx})">✕</button></td>
-      </tr>`;
-    }).join('');
+
+      const tr = criarElOrc('tr');
+      const tdDesc = criarElOrc('td', { style: 'text-align:left;padding-left:5px' });
+      tdDesc.appendChild(criarElOrc('input', { type: 'text', value: it.desc, style: 'width:100%;text-align:left;font-weight:normal;border:1px solid transparent;background:transparent', onchange: e => editarItemOrc(gIdx, iIdx, 'desc', e.target.value) }));
+
+      const tdProj = criarElOrc('td');
+      tdProj.appendChild(criarElOrc('input', { type: 'number', step: '10', value: p.toFixed(2), style: 'width:74px', onchange: e => editarItemOrc(gIdx, iIdx, 'proj', e.target.value) }));
+
+      const tdReal = criarElOrc('td');
+      tdReal.appendChild(criarElOrc('input', { type: 'number', step: '10', value: (+it.real || 0).toFixed(2), style: 'width:74px;background:#fffde7', onchange: e => editarItemOrc(gIdx, iIdx, 'real', e.target.value) }));
+
+      const tdPago = criarElOrc('td');
+      tdPago.appendChild(criarElOrc('input', { type: 'checkbox', checked: it.pago, style: 'width:auto;cursor:pointer', onchange: e => editarItemOrc(gIdx, iIdx, 'pago', e.target.checked) }));
+
+      const tdDel = criarElOrc('td');
+      tdDel.appendChild(criarElOrc('button', { class: 'btn', style: 'background:#c62828;padding:2px 5px;font-size:10px', onclick: () => delItemOrc(gIdx, iIdx) }, '✕'));
+
+      tr.append(tdDesc, tdProj, tdReal, tdPago, tdDel);
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+
+    const tfoot = criarElOrc('tfoot');
+    const trF = criarElOrc('tr', { style: 'background:#f1f3f5;font-weight:bold;color:#1b365d' });
+    trF.appendChild(criarElOrc('td', { style: 'text-align:left;padding-left:5px' }, 'SUBTOTAL'));
+    trF.appendChild(criarElOrc('td', null, fmt(gProj)));
+    trF.appendChild(criarElOrc('td', null, fmt(gReal)));
+    trF.appendChild(criarElOrc('td', { colspan: '2' }, gProj > 0 ? Math.round((gReal / gProj) * 100) + '%' : '—'));
+    tfoot.appendChild(trF);
+    tbl.appendChild(tfoot);
+    card.appendChild(tbl);
 
     despTotProj += gProj;
     despTotReal += gReal;
-    resumoGrupos.push({ nome: grp.nome.replace(/^\d+\.\s*/, ''), proj: gProj, real: gReal, cor: grp.cor });
+    resumoGrupos.push({ nome: nomeLimpo, proj: gProj, real: gReal, cor: grp.cor });
 
-    const cardHtml = `<div class="card">
-      <div class="card-title" style="border-left:4px solid ${grp.cor};padding-left:6px">
-        <span>${grp.nome}</span>
-        <button class="btn" style="background:${grp.cor};padding:2px 7px;font-size:10px" onclick="addItemOrc(${gIdx})">+ ITEM</button>
-      </div>
-      <table class="cls-table">
-        <thead><tr><th style="text-align:left;padding-left:5px">Item</th><th>Proj. R$</th><th>Real R$</th><th>Pago</th><th></th></tr></thead>
-        <tbody>${linhas}</tbody>
-        <tfoot><tr style="background:#f1f3f5;font-weight:bold;color:#1b365d"><td style="text-align:left;padding-left:5px">SUBTOTAL</td><td>${fmt(gProj)}</td><td>${fmt(gReal)}</td><td colspan="2">${gProj > 0 ? Math.round((gReal / gProj) * 100) + '%' : '—'}</td></tr></tfoot>
-      </table>
-    </div>`;
-
-    if (grp.col === 'cen') colCen.insertAdjacentHTML('beforeend', cardHtml);
-    else colEsq.insertAdjacentHTML('beforeend', cardHtml);
+    if (grp.col === 'cen') colCen.appendChild(card);
+    else colEsq.appendChild(card);
   });
 
   const saldoProj = recTotProj - despTotProj;
@@ -3710,17 +3763,36 @@ function renderOrcamento() {
   document.getElementById('a4DifAPagar').textContent = fmt(difAPagar);
   document.getElementById('a4DespTotProj').textContent = fmt(despTotProj);
   document.getElementById('a4DespTotReal').textContent = fmt(despTotReal);
-  document.getElementById('a4StatusOrc').innerHTML = difAPagar === 0
-    ? '<span style="color:#2e7d32">✅ 100% QUITADO</span>'
-    : '<span style="color:#e65100">⏳ PENDÊNCIAS ABERTAS</span>';
+  const stOrc = document.getElementById('a4StatusOrc');
+  stOrc.textContent = difAPagar === 0 ? '✅ 100% QUITADO' : '⏳ PENDÊNCIAS ABERTAS';
+  stOrc.style.color = difAPagar === 0 ? '#2e7d32' : '#e65100';
 
   const tbP = document.getElementById('tbodyEstPlanejada');
   const tbR = document.getElementById('tbodyEstReal');
-  tbP.innerHTML = resumoGrupos.map(g => `<tr><td style="text-align:left;padding-left:5px">${g.nome}</td><td>${fmt(g.proj)}</td><td>${recTotProj > 0 ? ((g.proj / recTotProj) * 100).toFixed(1) + '%' : '0,0%'}</td></tr>`).join('');
-  document.getElementById('tfootEstPlanejada').innerHTML = `<tr style="background:#e8eef5;font-weight:bold;color:#1b365d"><td style="text-align:left;padding-left:5px">TOTAL PLANEJADO</td><td>${fmt(despTotProj)}</td><td>${recTotProj > 0 ? ((despTotProj / recTotProj) * 100).toFixed(1) + '%' : '0,0%'}</td></tr>`;
+  tbP.innerHTML = '';
+  tbR.innerHTML = '';
 
-  tbR.innerHTML = resumoGrupos.map(g => `<tr><td style="text-align:left;padding-left:5px">${g.nome}</td><td>${fmt(g.real)}</td><td>${recTotReal > 0 ? ((g.real / recTotReal) * 100).toFixed(1) + '%' : '0,0%'}</td></tr>`).join('');
-  document.getElementById('tfootEstReal').innerHTML = `<tr style="background:#e8f5e9;font-weight:bold;color:#1b5e20"><td style="text-align:left;padding-left:5px">TOTAL REALIZADO</td><td>${fmt(despTotReal)}</td><td>${recTotReal > 0 ? ((despTotReal / recTotReal) * 100).toFixed(1) + '%' : '0,0%'}</td></tr>`;
+  resumoGrupos.forEach(g => {
+    const trP = criarElOrc('tr');
+    trP.append(criarElOrc('td', { style: 'text-align:left;padding-left:5px' }, g.nome), criarElOrc('td', null, fmt(g.proj)), criarElOrc('td', null, recTotProj > 0 ? ((g.proj / recTotProj) * 100).toFixed(1) + '%' : '0,0%'));
+    tbP.appendChild(trP);
+
+    const trR = criarElOrc('tr');
+    trR.append(criarElOrc('td', { style: 'text-align:left;padding-left:5px' }, g.nome), criarElOrc('td', null, fmt(g.real)), criarElOrc('td', null, recTotReal > 0 ? ((g.real / recTotReal) * 100).toFixed(1) + '%' : '0,0%'));
+    tbR.appendChild(trR);
+  });
+
+  const tfP = document.getElementById('tfootEstPlanejada');
+  tfP.innerHTML = '';
+  const trTfP = criarElOrc('tr', { style: 'background:#e8eef5;font-weight:bold;color:#1b365d' });
+  trTfP.append(criarElOrc('td', { style: 'text-align:left;padding-left:5px' }, 'TOTAL PLANEJADO'), criarElOrc('td', null, fmt(despTotProj)), criarElOrc('td', null, recTotProj > 0 ? ((despTotProj / recTotProj) * 100).toFixed(1) + '%' : '0,0%'));
+  tfP.appendChild(trTfP);
+
+  const tfR = document.getElementById('tfootEstReal');
+  tfR.innerHTML = '';
+  const trTfR = criarElOrc('tr', { style: 'background:#e8f5e9;font-weight:bold;color:#1b5e20' });
+  trTfR.append(criarElOrc('td', { style: 'text-align:left;padding-left:5px' }, 'TOTAL REALIZADO'), criarElOrc('td', null, fmt(despTotReal)), criarElOrc('td', null, recTotReal > 0 ? ((despTotReal / recTotReal) * 100).toFixed(1) + '%' : '0,0%'));
+  tfR.appendChild(trTfR);
 
   desenharPizzaOrc(resumoGrupos);
 }
@@ -3737,12 +3809,13 @@ function desenharPizzaOrc(resumoGrupos) {
   const bgCentro = isDark ? '#1e1e1e' : '#ffffff';
 
   ctx.clearRect(0, 0, cv.width, cv.height);
+  leg.innerHTML = '';
   const tot = dados.reduce((s, d) => s + d.val, 0);
 
   if (tot <= 0) {
     ctx.beginPath(); ctx.arc(cx, cy, rExt, 0, Math.PI * 2); ctx.fillStyle = '#eceff1'; ctx.fill();
     ctx.beginPath(); ctx.arc(cx, cy, rInt, 0, Math.PI * 2); ctx.fillStyle = bgCentro; ctx.fill();
-    leg.innerHTML = '<span style="color:#78909c;grid-column:1/-1;text-align:center">Sem valores lançados neste modo.</span>';
+    leg.appendChild(criarElOrc('span', { style: 'color:#78909c;grid-column:1/-1;text-align:center' }, 'Sem valores lançados neste modo.'));
     return;
   }
 
@@ -3761,15 +3834,16 @@ function desenharPizzaOrc(resumoGrupos) {
   ctx.fillStyle = isDark ? '#90caf9' : '#1b365d'; ctx.font = 'bold 13px Segoe UI, sans-serif';
   ctx.fillText(fmt(tot), cx, cy + 12);
 
-  leg.innerHTML = dados.map(d => {
+  dados.forEach(d => {
     const pct = ((d.val / tot) * 100).toFixed(1).replace('.', ',');
-    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px dashed #e0e0e0;padding-bottom:2px">
-      <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b style="color:${d.cor}">■</b> ${d.nome}</span>
-      <b>${pct}%</b>
-    </div>`;
-  }).join('');
+    const row = criarElOrc('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px dashed #e0e0e0;padding-bottom:2px' });
+    const left = criarElOrc('span', { style: 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis' });
+    left.appendChild(criarElOrc('b', { style: `color:${d.cor}` }, '■ '));
+    left.appendChild(document.createTextNode(d.nome));
+    row.append(left, criarElOrc('b', null, pct + '%'));
+    leg.appendChild(row);
+  });
 }
-
 // =========================================================================
 // 8. ABA 5 — BENCHMARKING WARREN BUFFETT (PDP) & METAS EXPULSÓRIA
 // =========================================================================
