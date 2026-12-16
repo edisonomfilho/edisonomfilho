@@ -96,8 +96,6 @@
   body.dark .resumo-header { color: #81c784 !important; border-color: #2e7d32 !important; }
   body.dark .resumo-item { background: #1e1e1e !important; border-color: #2e7d32 !important; }
   body.dark tr.linha-sugerida { background: #1b3320 !important; }
-  
-   /* Efeito visual estilo ADVFN ao mudar cotação (some 100% ao terminar) */
   @keyframes flashAltaAdvfn {
     0% { background-color: rgba(16, 185, 129, 0.45); box-shadow: inset 0 0 0 1.5px #10b981; }
     100% { background-color: transparent; box-shadow: inset 0 0 0 0 transparent; }
@@ -108,7 +106,6 @@
   }
   .advfn-alta { animation: flashAltaAdvfn 1.4s ease-out forwards; }
   .advfn-baixa { animation: flashBaixaAdvfn 1.4s ease-out forwards; }
-
 </style>
 </head>
 <body>
@@ -137,27 +134,26 @@
       <button class="btn" style="background:#455a64" onclick="bloquearTelaWeb()">🔒 BLOQUEAR</button>
     </div>
   </nav>
-
   <div id="aba1" class="tab-pane active">
     <div class="bar">
       <label>Aporte R$: <input id="aporte" type="number" step="100" value="1000" onchange="calcular(true)" oninput="calcular(true)"></label>
-        <label>Meta:
-     <select id="cenarioCagr" style="width:132px" onchange="aplicarCenarioCagr()">
-       <option value="AGRESSIVO" selected>🚀 Agressivo (20+5)</option>
-       <option value="EQUILIBRADO">⚖️ Equilibrado (15+5)</option>
-       <option value="CONSERVADOR">🛡️ Conservador (10+5)</option>
-       <option value="MANUAL">✏️ Manual</option>
-     </select>
-   </label>
-   <label>Real %: <input id="real" type="number" step="0.5" value="20.0" onchange="document.getElementById('cenarioCagr').value='MANUAL';st.cenarioCagr='MANUAL';calcular(false)"></label>
-   <label>Inf %: <input id="inf" type="number" step="0.5" value="5.0" onchange="document.getElementById('cenarioCagr').value='MANUAL';st.cenarioCagr='MANUAL';calcular(false)"></label>
-      <label>Pago R$: <input id="pago" type="number" step="10" value="23668.38" onchange="st.pago=+this.value;calcular(false)"></label>
-      <label>Prov R$: <input id="prov" type="number" step="10" value="336.18" onchange="st.prov=+this.value;calcular(false)"></label>
+      <label>Meta:
+        <select id="cenarioCagr" style="width:132px" onchange="aplicarCenarioCagr()">
+          <option value="AGRESSIVO" selected>🚀 Agressivo (20+5)</option>
+          <option value="EQUILIBRADO">⚖️ Equilibrado (15+5)</option>
+          <option value="CONSERVADOR">🛡️ Conservador (10+5)</option>
+          <option value="MANUAL">✏️ Manual</option>
+        </select>
+      </label>
+      <label>Real %: <input id="real" type="number" step="0.5" value="20.0" onchange="document.getElementById('cenarioCagr').value='MANUAL';st.cenarioCagr='MANUAL';calcular(false)"></label>
+      <label>Inf %: <input id="inf" type="number" step="0.5" value="5.0" onchange="document.getElementById('cenarioCagr').value='MANUAL';st.cenarioCagr='MANUAL';calcular(false)"></label>
+      <label>Pago R$: <input id="pago" type="number" step="10" value="23711.15" onchange="st.pago=+this.value;calcular(false)"></label>
+      <label>Prov R$: <input id="prov" type="number" step="10" value="293.41" onchange="st.prov=+this.value;calcular(false)"></label>
       <button class="btn" style="background:#00897b" onclick="abrirAba('aba3', document.getElementById('btnTab3')); setTimeout(()=>document.getElementById('cardMeusProventos').scrollIntoView({behavior:'smooth'}),100)">📒 PROVENTOS</button>
       <label>Teto %: <input id="yteto" type="number" step="0.5" value="6.0" onchange="calcular(true)"></label>
       <label><input id="trava" type="checkbox" checked style="width:auto" onchange="calcular(true)"> Trava Teto</label>
-            <label title="Regra Bastter: enquanto a Reserva de Emergência não atingir a meta, 100% do aporte vai para ela"><input id="travaRE" type="checkbox" checked style="width:auto" onchange="st.travaRE=this.checked;calcular(true)"> Priorizar RE</label>
-      <label>Cenário: 
+      <label title="Regra Bastter: enquanto a Reserva de Emergência não atingir a meta, 100% do aporte vai para ela"><input id="travaRE" type="checkbox" checked style="width:auto" onchange="st.travaRE=this.checked;calcular(true)"> Priorizar RE</label>
+      <label>Cenário:
         <select id="cenarioRenda" style="width:138px" onchange="aplicarCenarioRenda()">
           <option value="REALISTA" selected>🟢 Realista (AGF+)</option>
           <option value="PESSIMISTA">🔴 Pessimista (5a)</option>
@@ -170,11 +166,8 @@
         <option value="3">Até 3 ativos</option>
         <option value="4" selected>Até 4 ativos</option>
       </select>
-      
       <button class="btn" style="background:#00695c" onclick="calcular(true)">🔄 REFRESH</button>
       <button class="btn" style="background:#0277bd" onclick="atualizarCotacoes()">COTAÇÕES</button>
-      <button class="btn" style="background:#37474f" onclick="exportarJSON()">EXPORTAR JSON</button>
-      <button class="btn" style="background:#546e7a" onclick="document.getElementById('inpJson').click()">IMPORTAR JSON</button>
       <button class="btn" style="background:#00695c" onclick="salvarNoDrive()">☁️ SALVAR DRIVE</button>
       <button class="btn" style="background:#0277bd" onclick="carregarDoDrive()">📥 CARREGAR DRIVE</button>
       <button class="btn" style="background:#2e7d32" onclick="calcular(true)">SUGERIR</button>
@@ -186,6 +179,7 @@
       <button class="btn" style="background:#c62828" onclick="resetarCacheSeguro()">🧹 RESET CACHE</button>
       <input id="fileIn" type="file" accept=".json" style="display:none" onchange="importarJSON(event)">
     </div>
+
     <div id="painelResumoAporte" class="resumo-aporte">
       <div class="resumo-header">
         <span id="resumoTitulo">🎯 PLANO DE APORTE SUGERIDO</span>
@@ -236,8 +230,14 @@
         </table>
       </div>
     </div>
-
-    <div class="kpi"><div id="kpiRenda" style="color:#1b365d"></div><div id="kpiMeta" style="color:#2e7d32"></div><div class="pbar-bg"><div id="barVerde" class="pbar-fill" style="background:#2e7d32"></div><div id="barAzul" class="pbar-fill" style="background:#0288d1"></div><div id="barPago" class="pbar-fill" style="background:#1b5e20"></div><div id="barTxt" class="pbar-txt"></div></div></div>
+    <div class="kpi">
+      <div id="kpiRenda" style="color:#1b365d"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <div id="kpiMeta" style="color:#2e7d32;margin:0"></div>
+        <span id="badgeRitmoAba1" style="font-size:11px;padding:2px 8px;border-radius:10px;font-weight:bold"></span>
+      </div>
+      <div class="pbar-bg"><div id="barVerde" class="pbar-fill" style="background:#2e7d32"></div><div id="barAzul" class="pbar-fill" style="background:#0288d1"></div><div id="barPago" class="pbar-fill" style="background:#1b5e20"></div><div id="barTxt" class="pbar-txt"></div></div>
+    </div>
 
     <div class="wrap" style="margin-bottom:12px">
       <div style="background:#1565c0;color:#fff;padding:6px 12px;font-weight:bold;font-size:12px;display:flex;justify-content:space-between;align-items:center">
@@ -258,13 +258,13 @@
       </table>
     </div>
 
-        <div class="wrap" style="margin-bottom:12px">
+    <div class="wrap" style="margin-bottom:12px">
       <div style="background:#00695c;color:#fff;padding:6px 12px;font-weight:bold;font-size:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
         <span>🌎 BLOCO 3B — STOCKS, REITs & ETFs (EXTERIOR — US$ ➔ R$) <span id="lblUsdStock" class="live-badge">💵 Dólar: R$ 0,00</span></span>
         <div style="display:flex;gap:6px;align-items:center">
           <button class="btn" style="background:#ef6c00;border:1px solid #ffe082;padding:3px 9px" onclick="aplicarStocks()">✅ APLICAR</button>
           <button class="btn" style="background:#004d40;border:1px solid #80cbc4;padding:3px 9px" onclick="importarStocksInvestidor10()">📋 COLAR INVESTIDOR10</button>
-         <button class="btn" style="background:#004d40;border:1px solid #80cbc4;padding:3px 9px" onclick="addStock()">+ ITEM</button>
+          <button class="btn" style="background:#004d40;border:1px solid #80cbc4;padding:3px 9px" onclick="addStock()">+ ITEM</button>
         </div>
       </div>
       <table class="main">
@@ -275,9 +275,9 @@
         <tfoot>
           <tr><td>TOTAL EXTERIOR</td><td>—</td><td id="tQtdSt">0</td><td>—</td><td>—</td><td id="tPatStUsd">US$ 0,00</td><td id="tPatStBrl">R$ 0,00</td><td id="tLucroTotSt">US$ 0,00</td><td id="tLucroHojeSt">US$ 0,00</td><td>100,0%</td><td id="tMovSt">0</td><td id="tOperSt">US$ 0,00</td></tr>
         </tfoot>
-     </table>
-    </div>    
-      
+      </table>
+    </div>
+
     <div class="wrap" style="margin-bottom:12px">
       <div style="background:#2e7d32;color:#fff;padding:6px 12px;font-weight:bold;font-size:12px;display:flex;justify-content:space-between;align-items:center">
         <span>🏛️ BLOCO 4 — RENDA FIXA (TESOURO DIRETO / PÓS / IPCA+ / PREFIXADO) <span id="lblTdSync" class="live-badge">📅 TD: verificando...</span></span>
@@ -306,7 +306,6 @@
       </table>
     </div>
   </div>
-
   <div id="aba2" class="tab-pane">
     <div class="gbox">
       <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
@@ -328,6 +327,48 @@
         <span style="color:#b0bec5;font-size:11px">Atualizado automaticamente com o histórico e o ano corrente</span>
       </div>
       <canvas id="grafCagr" width="1280" height="450"></canvas>
+    </div>
+
+    <div class="gbox">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+        <span style="color:#ffd54f;font-size:11.5px;font-weight:bold">🚀 GRÁFICO 3 — AVANÇO PERCENTUAL DA META PREVIDENCIÁRIA</span>
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+          <label style="color:#eceff1;font-size:11px;font-weight:bold">📅 Ano Alvo:
+            <input id="inpAnoFinalPrev" type="number" min="2027" max="2060" step="1" value="2038" style="width:62px;padding:3px;border-radius:4px;border:1px solid #546e7a;text-align:center;font-weight:bold" onchange="atualizarParamsMetaPrev()">
+          </label>
+          <label style="color:#eceff1;font-size:11px;font-weight:bold">🎯 Meta Mensal R$:
+            <input id="inpMetaMensalPrev" type="number" step="500" value="10000" style="width:82px;padding:3px;border-radius:4px;border:1px solid #546e7a;text-align:center;font-weight:bold" onchange="atualizarParamsMetaPrev()">
+          </label>
+          <select id="selModoInflacaoPrev" style="width:195px;padding:3px 5px;font-size:11px;font-weight:bold;border-radius:4px" onchange="atualizarParamsMetaPrev()">
+            <option value="REAL_HOJE" selected>💵 Poder de Compra Hoje (+Inf Aba 1)</option>
+            <option value="NOMINAL">🔢 Valor Nominal Fixo no Ano Alvo</option>
+          </select>
+          <button class="btn" style="background:#00897b;padding:4px 8px" title="Sincroniza a tabela da Aba 5 até o Ano Alvo" onclick="aplicarMetaMensalNaTabela()">🔄 APLICAR NA ABA 5</button>
+          <button id="btnTipoGrafPrev" class="btn" style="background:#37474f;padding:4px 9px" onclick="window.tipoGrafPrev=(window.tipoGrafPrev||'barras')==='barras'?'linha':'barras';this.textContent=window.tipoGrafPrev==='linha'?'📊 BARRAS':'📈 LINHA';desenharAvancoMetaPrevidenciaria()">📈 LINHA</button>
+          <span id="badgeRitmoPrev" style="font-size:11px;padding:3px 9px;border-radius:10px;font-weight:bold">Calculando...</span>
+        </div>
+      </div>
+      <div id="txtDiagnosticoPrev" style="font-size:11.5px;color:#cfd8dc;margin-bottom:8px;line-height:1.45"></div>
+      <canvas id="cvAvancoMetaPrev" width="1280" height="310" style="width:100%;height:310px;display:block;border-radius:8px"></canvas>
+    </div>
+
+    <div class="gbox">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+        <span style="color:#ffd54f;font-size:11.5px;font-weight:bold">🏛️ GRÁFICO 4 — EVOLUÇÃO PATRIMONIAL MENSAL (MAI/2019 ATÉ HOJE)</span>
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+          <select id="selPeriodoPatMensal" style="width:165px;padding:3px 5px;font-size:11px;font-weight:bold;border-radius:4px" onchange="desenharPatrimonioMensal()">
+            <option value="TUDO" selected>📅 Todo Histórico (2019+)</option>
+            <option value="POS_2022">🚀 Pós-Recomeço (2022+)</option>
+            <option value="24M">⏱️ Últimos 24 Meses</option>
+            <option value="12M">📆 Últimos 12 Meses</option>
+          </select>
+          <label style="color:#eceff1;font-size:11px;cursor:pointer"><input id="chkMetaPatMensal" type="checkbox" checked style="width:auto;vertical-align:middle" onchange="desenharPatrimonioMensal()"> Linha Meta Planilha</label>
+          <button id="btnTipoPatMensal" class="btn" style="background:#37474f;padding:4px 9px" onclick="window.tipoPatMensal=(window.tipoPatMensal||'empilhado')==='empilhado'?'linha':'empilhado';this.textContent=window.tipoPatMensal==='linha'?'📊 EMPILHADO':'📈 LINHA';desenharPatrimonioMensal()">📈 LINHA</button>
+          <button class="btn" style="background:#00897b;padding:4px 8px" title="Grava ou atualiza o fechamento patrimonial do mês atual" onclick="registrarFechamentoMesAtual(true)">💾 GRAVAR MÊS ATUAL</button>
+        </div>
+      </div>
+      <div id="txtDiagnosticoPatMensal" style="font-size:11.5px;color:#cfd8dc;margin-bottom:8px;line-height:1.45"></div>
+      <canvas id="cvPatrimonioMensal" width="1280" height="330" style="width:100%;height:330px;display:block;border-radius:8px"></canvas>
     </div>
 
     <div class="grid-graf-triplo">
@@ -391,7 +432,7 @@
           <option value="ANUAL">4. Anual Consolidada (2019 a 2027 + YoY %)</option>
         </select>
         <select id="selAnoProvGraf" style="width:85px;font-size:11.5px;padding:4px" onchange="desenharGraficoProventos()"></select>
-           <button id="btnTipoProvGraf" class="btn" style="background:#37474f" onclick="window.tipoProvGraf=(window.tipoProvGraf||'barras')==='barras'?'linha':'barras';this.textContent=window.tipoProvGraf==='linha'?'📊 BARRAS':'📈 LINHA';desenharGraficoProventos()">📈 LINHA</button>
+        <button id="btnTipoProvGraf" class="btn" style="background:#37474f" onclick="window.tipoProvGraf=(window.tipoProvGraf||'barras')==='barras'?'linha':'barras';this.textContent=window.tipoProvGraf==='linha'?'📊 BARRAS':'📈 LINHA';desenharGraficoProventos()">📈 LINHA</button>
       </div>
       <canvas id="grafProvA3" width="1360" height="330" style="width:100%;height:330px;display:block;border-radius:8px"></canvas>
     </div>
@@ -423,16 +464,14 @@
             <option value="TODOS">Todos os Status</option>
             <option value="A Receber" selected>Somente A Receber</option>
             <option value="Pago">Somente Pagos</option>
-          </select>         
-                   <select id="filtroProvAtivo" style="width:125px" onchange="renderTabelaProventos()">
+          </select>
+          <select id="filtroProvAtivo" style="width:125px" onchange="renderTabelaProventos()">
             <option value="">Todos os Ativos</option>
-          </select>  
-          
-                 <select id="ordemProvData" style="width:148px" onchange="renderTabelaProventos()">
-         <option value="ASC" selected>📅 Pagto: Crescente ⬆️</option>
-         <option value="DESC">📅 Pagto: Decrescente ⬇️</option>
-       </select>
-                         
+          </select>
+          <select id="ordemProvData" style="width:148px" onchange="renderTabelaProventos()">
+            <option value="ASC" selected>📅 Pagto: Crescente ⬆️</option>
+            <option value="DESC">📅 Pagto: Decrescente ⬇️</option>
+          </select>
         </div>
       </div>
       <div style="overflow-x:auto;max-height:290px">
@@ -574,9 +613,7 @@
       </div>
     </div>
   </div>
-  
-  
-    <div id="aba5" class="tab-pane">  
+  <div id="aba5" class="tab-pane">
     <div class="bar" style="justify-content:space-between;margin:10px 15px 0;border-radius:6px;border:1px solid #cfd8dc">
       <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12.5px">
         <span>🇧🇷 <b>IBOVESPA AO VIVO:</b> <b id="a5IbovPts" style="color:#1b365d;font-size:14px">— pts</b></span>
@@ -584,17 +621,17 @@
         <span style="color:#546e7a;font-size:11.5px">(Acumulado 2026 vs. 161.125 pts: <b id="a5IbovAno">—</b>)</span>
       </div>
       <button class="btn" style="background:#0277bd;padding:6px 11px" onclick="atualizarCotacoes()">🔄 ATUALIZAR IBOVESPA</button>
-    </div>  
+    </div>
 
-    <!-- GRID DE 2 COLUNAS: TABELAS LADO A LADO -->
     <div style="display:grid;grid-template-columns:1.15fr 1.35fr;gap:14px;margin:12px 15px;align-items:start">
       <div class="card" style="border-left:5px solid #1b365d">
         <div class="card-title">
           <span>🏆 PDP — PORTFÓLIO VS. IBOVESPA (BENCHMARKING WARREN BUFFETT)</span>
-          <label style="font-size:11px;font-weight:normal">Taxa Livre Risco (Selic %): <input id="selicSharpeInp" type="number" step="0.25" value="11.25" style="width:55px;padding:2px" onchange="st.selicSharpe=+this.value;renderAba5();salvarLocal()"></label>
+          <label style="font-size:11px;font-weight:normal">Selic %: <input id="selicSharpeInp" type="number" step="0.25" value="11.25" style="width:55px;padding:2px" onchange="st.selicSharpe=+this.value;renderAba5();salvarLocal()"></label>
         </div>
-        <div style="font-size:11px;color:#546e7a;margin-bottom:8px">
-          * O ano corrente (<b id="lblAnoBenchAtual">2026</b>) é sincronizado automaticamente com a rentabilidade TWR da Aba 3. Os demais anos são editáveis.
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-size:11px;color:#546e7a">
+          <span>* <b id="lblAnoBenchAtual">2026</b> sincronizado com TWR da Aba 3.</span>
+          <label style="color:#1b365d;font-weight:bold;cursor:pointer" title="Exclui 2019–2021 (onde o saque de R$ 72k do carro distorceu a variação) para calcular o Sharpe puro"><input id="chkSharpePuro2022" type="checkbox" checked style="width:auto;vertical-align:middle" onchange="st.sharpePuro2022=this.checked;renderAba5();salvarLocal()"> Sharpe Era TWR (2022+)</label>
         </div>
         <table class="cls-table" style="border:2px solid #1b365d">
           <thead>
@@ -614,14 +651,14 @@
 
       <div class="card" style="border-left:5px solid #2e7d32">
         <div class="card-title">
-          <span>🎯 TRAJETÓRIA DE METAS ANUAIS DE DIVIDENDOS ATÉ A EXPULSÓRIA (2026–2038)</span>
-          <div style="display:flex;gap:5px">         
-            <button class="btn" style="background:#00897b;padding:3px 8px" title="Projeta 2027–2038 a partir do realizado de 2026 (R$ 24.004,56)" onclick="recalcularMetasPorCagr(false, 2026)">⚡ BASE 2026</button>
-            <button class="btn" style="background:#546e7a;padding:3px 8px" title="Projeta 2026–2038 a partir do realizado de 2025 (R$ 16.550,01)" onclick="recalcularMetasPorCagr(false, 2025)">📉 BASE 2025</button>
+          <span>🎯 TRAJETÓRIA DE METAS ANUAIS DE DIVIDENDOS ATÉ A EXPULSÓRIA</span>
+          <div style="display:flex;gap:5px">
+            <button class="btn" style="background:#00897b;padding:3px 8px" title="Projeta anos futuros a partir do realizado de 2026" onclick="recalcularMetasPorCagr(false, 2026)">⚡ BASE 2026</button>
+            <button class="btn" style="background:#546e7a;padding:3px 8px" title="Projeta anos futuros a partir do realizado de 2025" onclick="recalcularMetasPorCagr(false, 2025)">📉 BASE 2025</button>
           </div>
         </div>
         <div style="font-size:11px;color:#546e7a;margin-bottom:8px">
-          * Edite o <b>Alvo Anual R$</b> de cada ano livremente. O Gráfico 1 e os KPIs da Aba 1 leem automaticamente o alvo do ano vigente desta tabela!
+          * Edite o <b>Alvo Anual R$</b> de cada ano livremente ou sincronize pelo <b>Gráfico 3</b> na Aba 2.
         </div>
         <div style="overflow-x:auto">
           <table class="main">
@@ -631,7 +668,7 @@
                 <th>Alvo Anual R$ (Editável)</th>
                 <th>Alvo Mensal R$</th>
                 <th>Realizado / Previsto Anual</th>
-                <th>Realizado Mensal R$</th>               
+                <th>Realizado Mensal R$</th>
                 <th>Diferença R$</th>
                 <th>% Atingido</th>
               </tr>
@@ -643,7 +680,6 @@
       </div>
     </div>
 
-    <!-- GRÁFICO EM LARGURA TOTAL LOGO ABAIXO DAS TABELAS -->
     <div style="margin:0 15px 15px">
       <div class="card" style="border-left:5px solid #1565c0">
         <div class="card-title" style="flex-wrap:wrap;gap:8px">
@@ -668,13 +704,16 @@
 </div>
 
 <script>
+"use strict";
 
+// =========================================================================
+// 1. CONFIGURAÇÃO DE ENDPOINTS, ACESSO RESTRITO E NAVEGAÇÃO
+// =========================================================================
 const URL_GOOGLE_COTACOES = "https://script.google." + "com/macros/s/AKfycbxQqp9yjJxTpiuSHqpp1mTh8cdYsz1qk4E3fa6v2_CgRbMC4fGIQk3ya1TNtNc8T-_1/exec";
+const STORAGE_KEY = "edison_wealth_v8";
+const LEGACY_KEYS = ["edison_wealth_v7", "barsi_web_v2"];
+let _tokenSessao = "";
 
-
-// =========================================================================
-// 1. CONTROLE DE ACESSO, TEMA E NAVEGAÇÃO ENTRE AS 5 ABAS
-// =========================================================================
 function toggleTema() {
   const d = document.body.classList.toggle("dark");
   localStorage.setItem("barsi_tema", d ? "dark" : "light");
@@ -682,7 +721,56 @@ function toggleTema() {
   if (typeof calcular === "function") calcular(false);
 }
 
-let _tokenSessao = ""; // Fica apenas na memória RAM enquanto a aba estiver aberta
+function sha256Fallback(ascii) {
+  function rightRotate(value, amount) { return (value >>> amount) | (value << (32 - amount)); }
+  var mathPow = Math.pow, maxWord = mathPow(2, 32), i, j, result = '';
+  var words = [], asciiBitLength = ascii.length * 8;
+  var hash = sha256Fallback.h = sha256Fallback.h || [], k = sha256Fallback.k = sha256Fallback.k || [], primeCounter = k.length;
+  var isComposite = {};
+  for (var candidate = 2; primeCounter < 64; candidate++) {
+    if (!isComposite[candidate]) {
+      for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+      hash[primeCounter] = (mathPow(candidate, .5) * maxWord) | 0;
+      k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+    }
+  }
+  ascii += '\x80';
+  while (ascii.length % 64 - 56) ascii += '\x00';
+  for (i = 0; i < ascii.length; i++) {
+    j = ascii.charCodeAt(i);
+    words[i >> 2] |= j << ((3 - i) % 4) * 8;
+  }
+  words[words.length] = ((asciiBitLength / maxWord) | 0);
+  words[words.length] = (asciiBitLength);
+  for (j = 0; j < words.length;) {
+    var w = words.slice(j, j += 16), oldHash = hash;
+    hash = hash.slice(0, 8);
+    for (i = 0; i < 64; i++) {
+      var w15 = w[i - 15], w2 = w[i - 2], a = hash[0], e = hash[4];
+      var temp1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] +
+        (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+      var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash = [(temp1 + temp2) | 0].concat(hash);
+      hash[4] = (hash[4] + temp1) | 0;
+    }
+    for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+  }
+  for (i = 0; i < 8; i++) {
+    for (j = 3; j + 1; j--) {
+      var b = (hash[i] >> (j * 8)) & 255;
+      result += ((b < 16) ? 0 : '') + b.toString(16);
+    }
+  }
+  return result;
+}
+
+async function gerarHashSenha(texto) {
+  if (window.crypto && window.crypto.subtle) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  return sha256Fallback(unescape(encodeURIComponent(texto)));
+}
 
 async function verificarSenhaWeb() {
   const val = document.getElementById("inpSenhaWeb").value;
@@ -693,14 +781,11 @@ async function verificarSenhaWeb() {
   msg.textContent = "";
 
   try {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(val));
-    const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-
-    // Valida diretamente no servidor privado do Google Apps Script
+    const hex = await gerarHashSenha(val);
     const res = await fetch(`${URL_GOOGLE_COTACOES}?acao=ler_drive&token=${hex}`);
     const texto = await res.text();
     let dados = null;
-    try { dados = JSON.parse(texto); } catch (errParse) { dados = null; }
+    try { dados = JSON.parse(texto); } catch (_) { dados = null; }
 
     if (dados && dados.erro === "Acesso negado") {
       msg.textContent = "Senha incorreta!";
@@ -712,8 +797,10 @@ async function verificarSenhaWeb() {
     if (btn) btn.textContent = "CARREGANDO DADOS...";
 
     if (dados && dados.ativos) {
-      st = dados;
+      st = migrarEstado(dados);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+      if (typeof st.aporte === "number" && document.getElementById("aporte")) document.getElementById("aporte").value = st.aporte;
+      if (st.cenarioCagr && document.getElementById("cenarioCagr")) document.getElementById("cenarioCagr").value = st.cenarioCagr;
       renderReserva(); renderRV(); renderTabela(); renderStocks();
       sincronizarCaixaProventos();
       renderAba3(); renderOrcamento(); renderAba5();
@@ -723,9 +810,10 @@ async function verificarSenhaWeb() {
     calcular(true);
     document.getElementById("inpSenhaWeb").value = "";
     document.getElementById("telaSenha").style.display = "none";
+    _driveProntoParaSalvar = true;
   } catch (e) {
-    console.error("Erro no login/Drive:", e);    
-    msg.textContent = "Detalhe: " + (e.message || e); 
+    console.error("Erro no login/Drive:", e);
+    msg.textContent = "Detalhe: " + (e.message || e);
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = "ENTRAR"; }
   }
@@ -733,6 +821,7 @@ async function verificarSenhaWeb() {
 
 function bloquearTelaWeb() {
   _tokenSessao = "";
+  _driveProntoParaSalvar = false;
   document.getElementById("telaSenha").style.display = "flex";
   document.getElementById("inpSenhaWeb").focus();
 }
@@ -747,9 +836,8 @@ function abrirAba(idAba, btn) {
   if (idAba === "aba4" && typeof renderOrcamento === "function") renderOrcamento();
   if (idAba === "aba5" && typeof renderAba5 === "function") renderAba5();
 }
-
 // =========================================================================
-// 2. TABELAS DE REFERÊNCIA E DADOS PADRÃO
+// 2. TABELAS DE REFERÊNCIA E DADOS HISTÓRICOS CONSOLIDADOS
 // =========================================================================
 const LISTA_TITULOS_RF = [
   { symbol: "tesouro-selic-01032031", ticker: "LFT-2031", nome: "Selic 2031 (LFT)", preco: 20336.96, precoCompra: 20350.00, div: 0 },
@@ -760,6 +848,41 @@ const LISTA_TITULOS_RF = [
   { symbol: "tesouro-prefixado-com-juros-semestrais-01012037", ticker: "NTNF-2037", nome: "Pref. c/ Juros 2037", preco: 960.00, precoCompra: 968.00, div: 97.60 },
   { symbol: "tesouro-renda-mais-aposentadoria-extra-15122045", ticker: "RENDA+-2045", nome: "RendA+ 2045", preco: 1450.00, precoCompra: 1460.00, div: 0 },
   { symbol: "CDB_POS", ticker: "CDB-CDI", nome: "CDB / LCI / LCA Pós", preco: 1.00, precoCompra: 1.00, div: 0 }
+];
+
+// Série Mensal Real (Planilha Validada: mai/19 a dez/26 -> [mesISO, rv, rf, metaPlanilha])
+const PATRIMONIO_MENSAL_PADRAO = [
+  ["2019-05", 23206.00, 0, 23206.00], ["2019-06", 28556.00, 0, 24953.06], ["2019-07", 30778.00, 0, 26717.59],
+  ["2019-08", 32597.00, 0, 28499.77], ["2019-09", 34427.00, 0, 30299.76], ["2019-10", 36905.00, 0, 32117.76],
+  ["2019-11", 40579.00, 0, 33953.94], ["2019-12", 42300.00, 0, 35808.48],
+  ["2020-01", 48200.00, 0, 37681.56], ["2020-02", 4760.00, 57500.00, 39573.38], ["2020-03", 4760.00, 69409.85, 41484.11],
+  ["2020-04", 4760.00, 74050.00, 43413.95], ["2020-05", 4760.00, 79762.71, 45363.09], ["2020-06", 4760.00, 84120.00, 47331.72],
+  ["2020-07", 4760.00, 84188.98, 49320.04], ["2020-08", 4760.00, 91088.98, 51328.24], ["2020-09", 4760.00, 94070.00, 53356.52],
+  ["2020-10", 4922.84, 82800.00, 55405.09], ["2020-11", 4694.65, 90062.43, 57474.14], ["2020-12", 13990.30, 88743.33, 59563.88],
+  ["2021-01", 31182.09, 81911.21, 61674.52], ["2021-02", 32944.46, 71835.63, 63806.27], ["2021-03", 36765.13, 68580.42, 65959.33],
+  ["2021-04", 40776.96, 66215.45, 68133.92], ["2021-05", 43137.43, 62511.05, 70330.26], ["2021-06", 51318.40, 50020.32, 72548.56],
+  ["2021-07", 63558.03, 34441.93, 74789.05], ["2021-08", 71724.80, 35273.86, 77051.94], ["2021-09", 77705.38, 36421.03, 79337.46],
+  ["2021-10", 85900.51, 30548.38, 81645.83], ["2021-11", 89179.91, 22484.50, 83977.29], ["2021-12", 32544.98, 15771.00, 86332.07],
+  ["2022-01", 27432.72, 20609.92, 88710.39], ["2022-02", 39720.93, 2609.92, 91112.49], ["2022-03", 40100.41, 2912.91, 93538.61],
+  ["2022-04", 32970.59, 3155.08, 95989.00], ["2022-05", 33267.15, 0, 98463.89], ["2022-06", 40176.12, 0, 100963.53],
+  ["2022-07", 42483.44, 0, 103488.17], ["2022-08", 56049.75, 5878.49, 106038.05], ["2022-09", 58857.49, 1700.00, 108613.43],
+  ["2022-10", 60865.57, 2000.00, 111214.56], ["2022-11", 62028.26, 616.28, 113841.71], ["2022-12", 66925.29, 1089.96, 116495.12],
+  ["2023-01", 79789.48, 10961.43, 119175.08], ["2023-02", 81850.03, 917.92, 121881.83], ["2023-03", 82026.12, 0.78, 124615.64],
+  ["2023-04", 90773.08, -2681.87, 127376.80], ["2023-05", 98004.60, 5436.51, 130165.57], ["2023-06", 112341.00, 1699.35, 132982.22],
+  ["2023-07", 113038.55, 5.24, 135827.05], ["2023-08", 113029.11, 1421.85, 138700.32], ["2023-09", 117551.95, 578.59, 141602.32],
+  ["2023-10", 122226.17, -3063.88, 144533.34], ["2023-11", 129406.01, 3090.76, 147493.68], ["2023-12", 140916.07, 1456.88, 150483.61],
+  ["2024-01", 149661.06, 7878.57, 153503.45], ["2024-02", 154541.00, 1937.04, 156553.48], ["2024-03", 158697.57, 2016.35, 159634.02],
+  ["2024-04", 153060.00, 1542.96, 162745.36], ["2024-05", 152159.00, 4966.01, 165887.81], ["2024-06", 154770.05, 4835.13, 169061.69],
+  ["2024-07", 162413.82, -744.16, 172267.31], ["2024-08", 179019.75, -911.09, 175504.98], ["2024-09", 172818.19, -235.12, 178775.03],
+  ["2024-10", 168391.60, 43.02, 182077.78], ["2024-11", 167394.71, -308.20, 185413.56], ["2024-12", 174756.46, -3651.28, 188782.70],
+  ["2025-01", 202125.46, 2731.20, 192185.52], ["2025-02", 201051.05, 2684.98, 195622.38], ["2025-03", 210228.91, 6926.39, 199093.60],
+  ["2025-04", 207744.83, -287.45, 202599.54], ["2025-05", 183885.29, 5915.94, 206140.53], ["2025-06", 179416.60, 18163.76, 209716.94],
+  ["2025-07", 167758.12, 23752.71, 213329.11], ["2025-08", 173203.84, 23472.50, 216977.40], ["2025-09", 189566.28, 13220.15, 220662.17],
+  ["2025-10", 200129.32, 4889.53, 224383.79], ["2025-11", 195992.97, 4276.45, 228142.63], ["2025-12", 212743.97, 7793.89, 231939.06],
+  ["2026-01", 215972.48, 26409.37, 235773.45], ["2026-02", 255785.32, 26825.34, 239646.18], ["2026-03", 258000.00, 20356.64, 243557.65],
+  ["2026-04", 266516.15, -885.94, 247508.22], ["2026-05", 258599.07, 15177.71, 251498.30], ["2026-06", 286120.98, 7084.06, 255528.29],
+  ["2026-07", 305299.92, 2873.82, 259598.57], ["2026-08", 302640.61, -87.69, 263709.56], ["2026-09", 325108.47, 5447.04, 267861.65],
+  ["2026-10", 320855.44, 9044.56, 272055.27], ["2026-11", 317633.26, 1663.26, 276290.82], ["2026-12", 299175.63, 10071.76, 280568.73]
 ];
 
 const PROVENTOS_MENSAL_PADRAO = {
@@ -773,7 +896,6 @@ const PROVENTOS_MENSAL_PADRAO = {
   "2020": [0, 0, 246.70, 0, 0, 87.26, 0, 0, 99.52, 0, 0, 49.02],
   "2019": [0, 0, 60.39, 0, 0, 314.74, 0, 0, 312.04, 0, 0, 285.57]
 };
-
 const PROVENTOS_LISTA_PADRAO = [
   { id: 1, ativo: "CPFE3", status: "Pago", tipo: "Dividendos", dataCom: "2026-04-29", dataPag: "2026-12-10", qtd: 220, bruto: 42.77, liquido: 42.77 },
   { id: 2, ativo: "PETR4", status: "A Receber", tipo: "Dividendos", dataCom: "2026-12-07", dataPag: "2026-12-23", qtd: 100, bruto: 121.04, liquido: 121.04 },
@@ -820,7 +942,6 @@ const DIV_CENARIOS_BASE = {
   ITUB4: { payout: 0.65, div5a: 2.15, divAtual: 3.10 }
 };
 
-
 const TWR_PADRAO = {
   "2026": [11.47, 1.16, -3.21, -2.56, -1.68, 5.97, 5.30, -2.54, 2.49, 3.20, -3.04, -5.05],
   "2025": [10.37, -1.74, 5.73, -1.24, -13.08, -2.30, -6.59, 4.39, 3.03, -0.83, 4.34, -0.23],
@@ -830,9 +951,9 @@ const TWR_PADRAO = {
 };
 
 const BENCHMARK_PADRAO = [
-  { ano: 2019, port: 82.28, ibov: 31.58 },
-  { ano: 2020, port: -87.20, ibov: 2.92 },
-  { ano: 2021, port: 145.98, ibov: -11.92 },
+  { ano: 2019, port: 82.28, ibov: 31.58, nota: "Pré-TWR" },
+  { ano: 2020, port: -87.20, ibov: 2.92, nota: "Pré-TWR" },
+  { ano: 2021, port: 145.98, ibov: -11.92, nota: "Saque R$ 72k (carro)" },
   { ano: 2022, port: 31.61, ibov: 4.69 },
   { ano: 2023, port: 69.75, ibov: 22.28 },
   { ano: 2024, port: 2.32, ibov: -10.36 },
@@ -844,32 +965,34 @@ const BENCHMARK_PADRAO = [
   { ano: 2030, port: null, ibov: null }
 ];
 
-
 const METAS_EXPULSORIAS_PADRAO = {
-  "2026": 20853.01,
-  "2027": 30245.75,
-  "2028": 38109.65,
-  "2029": 48018.15,
-  "2030": 60502.87,
-  "2031": 76233.62,
-  "2032": 96054.36,
-  "2033": 121028.50,
-  "2034": 152495.91,
-  "2035": 192144.84,
-  "2036": 242102.50,
-  "2037": 290523.00,
-  "2038": 348627.60
+  "2026": 20853.01, "2027": 30245.75, "2028": 38109.65, "2029": 48018.15,
+  "2030": 60502.87, "2031": 76233.62, "2032": 96054.36, "2033": 121028.50,
+  "2034": 152495.91, "2035": 192144.84, "2036": 242102.50, "2037": 290523.00, "2038": 348627.60
 };
 
 const PM_ADVFN_MAP = { BBSE3:37.3569, CXSE3:16.4524, CMIG4:11.0628, ALOS3:26.8150, CPFE3:43.5049, PETR4:42.2194, ITSA4:12.6600, BBDC3:13.3100 };
 const BESST_MAP = { BBSE3:"S", CXSE3:"S", CMIG4:"E", ALOS3:"N", CPFE3:"E", PETR4:"N", ITSA4:"B", BBDC3:"B", TAEE11:"E", TRPL4:"E", ISAE4:"E", EGIE3:"E", BBAS3:"B", ITUB4:"B", SANB11:"B", SAPR11:"S", CSMG3:"S", SBSP3:"S", VIVT3:"T", TIMS3:"T" };
 
+function derivarHistPatAnual(patMensal) {
+  const porAno = {};
+  (patMensal || []).forEach(r => {
+    const ano = String(r[0]).slice(0, 4);
+    if (+ano <= 2025) porAno[ano] = [ano, +r[1] || 0, +r[2] || 0];
+  });
+  return Object.keys(porAno).sort().map(a => porAno[a]);
+}
+
 const PADRAO = {
-  ano: 2026, pago: 23711.15, prov: 293.41, real: 20, inf: 5, yteto: 6, patMeta: 1000000, despesaMensal: 12000, selicSharpe: 11.25,
+  schemaVersion: 8,
+  ano: 2026, pago: 23711.15, prov: 293.41, real: 20, inf: 5, yteto: 6, patMeta: 1000000,
+  despesaMensal: 12000, selicSharpe: 11.25, sharpePuro2022: true,
+  anoFinalPrev: 2038, metaMensalFinal: 10000, modoInflacaoPrev: "REAL_HOJE",
   reserva: { meta: 100000, contarPat: false, itens: [{ symbol: "tesouro-selic-01032031", qtd: 0.73, pu: 20336.96 }] },
   reservaValor: { contarPat: false, itens: [{ symbol: "SCHWAB_USD", qtd: 0, pu: 5.80 }] },
   classes: { Acoes: 70, RF: 30 },
-  histPat: [["2019",15000,0],["2020",22000,0],["2021",45000,0],["2022",78000,0],["2023",135000,0],["2024",210000,0],["2025",265000,0]],
+  patrimonioMensal: PATRIMONIO_MENSAL_PADRAO,
+  histPat: derivarHistPatAnual(PATRIMONIO_MENSAL_PADRAO),
   hist: [["2019",973.02],["2020",482.72],["2021",2657.38],["2022",4276.29],["2023",8852.83],["2024",15150.31],["2025",16550.01]],
   proventosMensal: PROVENTOS_MENSAL_PADRAO, proventosLista: PROVENTOS_LISTA_PADRAO,
   agfMetas: AGF_METAS_PADRAO, rentabilidadeTWR: TWR_PADRAO,
@@ -886,41 +1009,74 @@ const PADRAO = {
     {classe:"RF",ticker:"LFT-2031",nome:"Selic 2031 (LFT)",symbol:"tesouro-selic-01032031",qtd:0,preco:20336.96,precoCompra:20350.00,div:0,teto:20350.00,alvo:100,mov:0}
   ]
 };
-
-let st = JSON.parse(localStorage.getItem("edison_wealth_v7")) || JSON.parse(localStorage.getItem("barsi_web_v2")) || JSON.parse(JSON.stringify(PADRAO));
-if (!st.reserva || !st.reserva.itens) st.reserva = JSON.parse(JSON.stringify(PADRAO.reserva));
-if (!st.reservaValor || !st.reservaValor.itens) st.reservaValor = JSON.parse(JSON.stringify(PADRAO.reservaValor));
-if (!st.classes) st.classes = { Acoes: 70, RF: 30 };
-if (!st.histPat) st.histPat = JSON.parse(JSON.stringify(PADRAO.histPat));
-if (!st.patMeta) st.patMeta = 1000000;
-if (!st.despesaMensal) st.despesaMensal = 12000;
-if (typeof st.selicSharpe !== "number") st.selicSharpe = 11.25;
-if (!st.proventosMensal) st.proventosMensal = JSON.parse(JSON.stringify(PROVENTOS_MENSAL_PADRAO));
-if (!st.proventosLista) st.proventosLista = JSON.parse(JSON.stringify(PROVENTOS_LISTA_PADRAO));
-if (!st.agfMetas) st.agfMetas = JSON.parse(JSON.stringify(AGF_METAS_PADRAO));
-if (!st.rentabilidadeTWR) st.rentabilidadeTWR = JSON.parse(JSON.stringify(TWR_PADRAO));
-if (!st.benchmarking) st.benchmarking = JSON.parse(JSON.stringify(BENCHMARK_PADRAO));
-if (!st.metasExpulsoria) st.metasExpulsoria = JSON.parse(JSON.stringify(METAS_EXPULSORIAS_PADRAO));
-
-st.ativos.forEach(a => {
-  if (!a.classe) a.classe = "Acoes";
-  if (a.classe !== "RF") {
-    if (!a.pm || a.pm <= 0) a.pm = PM_ADVFN_MAP[a.ticker] || a.preco || 0;
-    if (!a.besst) a.besst = BESST_MAP[a.ticker] || "N";
-    if (typeof a.varDia !== "number") a.varDia = 0;
-    if (typeof a.varDiaPct !== "number") a.varDiaPct = a.preco > 0 ? (a.varDia / a.preco) * 100 : 0;
-  } else {
-    if (!a.symbol && a.ticker === "LFT-2031") a.symbol = "tesouro-selic-01032031";
+function migrarEstado(raw) {
+  const base = JSON.parse(JSON.stringify(PADRAO));
+  const d = Object.assign({}, base, raw || {});
+  if (!d.reserva || !Array.isArray(d.reserva.itens)) d.reserva = JSON.parse(JSON.stringify(PADRAO.reserva));
+  if (!d.reservaValor || !Array.isArray(d.reservaValor.itens)) d.reservaValor = JSON.parse(JSON.stringify(PADRAO.reservaValor));
+  if (!d.classes) d.classes = { Acoes: 70, RF: 30 };
+  if (!Array.isArray(d.patrimonioMensal) || d.patrimonioMensal.length < 12) {
+    d.patrimonioMensal = JSON.parse(JSON.stringify(PATRIMONIO_MENSAL_PADRAO));
   }
-});
+  d.histPat = derivarHistPatAnual(d.patrimonioMensal);
+  if (!Array.isArray(d.hist)) d.hist = JSON.parse(JSON.stringify(PADRAO.hist));
+  if (!d.patMeta) d.patMeta = 1000000;
+  if (!d.despesaMensal) d.despesaMensal = 12000;
+  if (typeof d.selicSharpe !== "number") d.selicSharpe = 11.25;
+  if (typeof d.sharpePuro2022 !== "boolean") d.sharpePuro2022 = true;
+  if (typeof d.anoFinalPrev !== "number" || d.anoFinalPrev <= d.ano) d.anoFinalPrev = 2038;
+  if (typeof d.metaMensalFinal !== "number" || d.metaMensalFinal <= 0) d.metaMensalFinal = 10000;
+  if (!d.modoInflacaoPrev) d.modoInflacaoPrev = "REAL_HOJE";
+  if (!d.proventosMensal) d.proventosMensal = JSON.parse(JSON.stringify(PROVENTOS_MENSAL_PADRAO));
+  if (!Array.isArray(d.proventosLista)) d.proventosLista = JSON.parse(JSON.stringify(PROVENTOS_LISTA_PADRAO));
+  if (!d.agfMetas) d.agfMetas = JSON.parse(JSON.stringify(AGF_METAS_PADRAO));
+  if (!d.rentabilidadeTWR) d.rentabilidadeTWR = JSON.parse(JSON.stringify(TWR_PADRAO));
+  if (!Array.isArray(d.benchmarking)) d.benchmarking = JSON.parse(JSON.stringify(BENCHMARK_PADRAO));
+  if (!d.metasExpulsoria) d.metasExpulsoria = JSON.parse(JSON.stringify(METAS_EXPULSORIAS_PADRAO));
+  if (!Array.isArray(d.stocks)) d.stocks = [];
+  if (typeof d.usdLive !== "number" || d.usdLive <= 0) d.usdLive = 5.80;
 
-const fmt = v => (+v || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+  (d.ativos || []).forEach(a => {
+    if (!a.classe) a.classe = "Acoes";
+    if (a.classe !== "RF") {
+      if (!a.pm || a.pm <= 0) a.pm = PM_ADVFN_MAP[a.ticker] || a.preco || 0;
+      if (!a.besst) a.besst = BESST_MAP[a.ticker] || "N";
+      if (typeof a.varDia !== "number") a.varDia = 0;
+      if (typeof a.varDiaPct !== "number") a.varDiaPct = a.preco > 0 ? (a.varDia / a.preco) * 100 : 0;
+    } else if (!a.symbol && a.ticker === "LFT-2031") {
+      a.symbol = "tesouro-selic-01032031";
+    }
+  });
+
+  d.schemaVersion = 8;
+  return d;
+}
+
+function carregarEstadoInicial() {
+  const bruto = localStorage.getItem(STORAGE_KEY) ||
+    LEGACY_KEYS.map(k => localStorage.getItem(k)).find(Boolean);
+  if (!bruto) return migrarEstado(PADRAO);
+  try {
+    const parsed = JSON.parse(bruto);
+    const migrado = migrarEstado(parsed);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(migrado));
+    return migrado;
+  } catch (_) {
+    return migrarEstado(PADRAO);
+  }
+}
+
+let st = carregarEstadoInicial();
+
+const fmt = v => (+v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const fmtPct = v => (v >= 0 ? "+" : "") + (+v || 0).toFixed(2).replace(".", ",") + "%";
+const fmtUsd = v => "US$ " + (+v || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-const STORAGE_KEY = "edison_wealth_v7";
 let _timerAutoDrive = null;
+let _driveProntoParaSalvar = false;
 function salvarLocal() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+  if (!_driveProntoParaSalvar || !_tokenSessao) return;
   clearTimeout(_timerAutoDrive);
   _timerAutoDrive = setTimeout(() => {
     if (typeof salvarNoDrive === "function") salvarNoDrive(true);
@@ -930,14 +1086,11 @@ function salvarLocal() {
 const salvarEstado = salvarLocal;
 
 async function resetarCacheSeguro() {
-  if (!confirm("Isso vai restaurar os valores padrão atualizados do código e gravar no Google Drive. Continuar?")) return;
-  localStorage.removeItem("edison_wealth_v7");
-  localStorage.removeItem("barsi_web_v2");
-  st = JSON.parse(JSON.stringify(PADRAO));
+  if (!confirm("Isso vai restaurar os valores padrão atualizados do código (incluindo a base mensal 2019–2026) e gravar no Google Drive. Continuar?")) return;
+  [STORAGE_KEY, ...LEGACY_KEYS].forEach(k => localStorage.removeItem(k));
+  st = migrarEstado(PADRAO);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
-  if (_tokenSessao) {
-    await salvarNoDrive(true);
-  }
+  if (_tokenSessao) await salvarNoDrive(true);
   alert("✅ Padrão atualizado gravado localmente e enviado para o Google Drive! A página será recarregada.");
   location.reload();
 }
@@ -984,14 +1137,12 @@ function movimentarReserva(idx) {
 
   const limpo = resp.trim().toUpperCase();
   let deltaQtd = 0;
-
   if (limpo.startsWith("R$")) {
     const valReais = parseFloat(limpo.replace("R$", "").replace(/\./g, "").replace(",", ".").trim()) || 0;
     deltaQtd = pu > 0 ? (valReais / pu) : 0;
   } else {
     deltaQtd = parseFloat(limpo.replace(",", ".")) || 0;
   }
-
   if (Math.abs(deltaQtd) < 0.00001) return alert("Valor ou quantidade inválida.");
 
   const qtdAnt = +it.qtd || 0;
@@ -1003,7 +1154,6 @@ function movimentarReserva(idx) {
   renderReserva();
   calcular(false);
 
-  // Se foi um resgate (saída de dinheiro), pergunta o destino do recurso sem poluir a interface
   if (deltaRealQtd < 0 && valorMovReais > 0) {
     const dest = prompt(
       `✅ Resgate de ${Math.abs(deltaRealQtd).toFixed(4)} un. (${fmt(valorMovReais)}) registrado na Reserva!\n\n` +
@@ -1012,7 +1162,6 @@ function movimentarReserva(idx) {
       `[2] Aba 1 — Somar ao Aporte R$ para reinvestir na Carteira\n` +
       `[0 ou Cancelar] Não lançar em outro lugar`
     );
-
     if (dest && dest.trim() === "1") {
       const m = getMesOrc();
       m.apRecReal = +((+m.apRecReal || 0) + valorMovReais).toFixed(2);
@@ -1067,7 +1216,6 @@ function movimentarRV(idx) {
   const pu = +it.pu || 1;
   const isUsd = it.symbol && it.symbol.endsWith("_USD");
   const unLbl = isUsd ? "US$" : "un.";
-
   const resp = prompt(
     `Movimentar Reserva de Valor (${it.symbol}):\n` +
     `Saldo atual: ${(+it.qtd || 0).toFixed(2)} ${unLbl} (${fmt((+it.qtd || 0) * pu)})\n\n` +
@@ -1078,14 +1226,12 @@ function movimentarRV(idx) {
 
   const limpo = resp.trim().toUpperCase();
   let deltaQtd = 0;
-
   if (limpo.startsWith("R$")) {
     const valReais = parseFloat(limpo.replace("R$", "").replace(/\./g, "").replace(",", ".").trim()) || 0;
     deltaQtd = pu > 0 ? (valReais / pu) : 0;
   } else {
     deltaQtd = parseFloat(limpo.replace(",", ".")) || 0;
   }
-
   if (Math.abs(deltaQtd) < 0.0001) return alert("Valor ou quantidade inválida.");
 
   const qtdAnt = +it.qtd || 0;
@@ -1105,7 +1251,6 @@ function movimentarRV(idx) {
       `[2] Aba 1 — Somar ao Aporte R$ para reinvestir na Carteira\n` +
       `[0 ou Cancelar] Não lançar em outro lugar`
     );
-
     if (dest && dest.trim() === "1") {
       const m = getMesOrc();
       m.apRecReal = +((+m.apRecReal || 0) + valorMovReais).toFixed(2);
@@ -1167,8 +1312,7 @@ function aplicarCenarioCagr() {
   }
   st.cenarioCagr = sel.value;
   calcular(false);
-
-  if (cfg && confirm(`Cenário ${cfg.nome} aplicado!\n\nDeseja atualizar também toda a tabela de metas (2027–2038) na Aba 5 tomando como base o realizado de 2026?`)) {
+  if (cfg && confirm(`Cenário ${cfg.nome} aplicado!\n\nDeseja atualizar também toda a tabela de metas futuras na Aba 5 tomando como base o realizado de 2026?`)) {
     recalcularMetasPorCagr(true);
   }
 }
@@ -1203,21 +1347,10 @@ function renderTabela() {
   const tbRF = document.getElementById("tbodyRF"); tbRF.innerHTML = "";
   const cores = {BBSE3:"#0038a8",CXSE3:"#005ca9",CMIG4:"#008751",ALOS3:"#ff6f00",CPFE3:"#1b5e20",PETR4:"#008542",ITSA4:"#ec7000",BBDC3:"#cc092f"};
   const dominiosMap = {
-    BBSE3: "bbseguridaderi.com.br",
-    CXSE3: "caixaseguridade.com.br",
-    CMIG4: "cemig.com.br",
-    ALOS3: "allos.co",
-    CPFE3: "cpfl.com.br",
-    PETR4: "petrobras.com.br",
-    ITSA4: "itausa.com.br",
-    BBDC3: "banco.bradesco",
-    BBAS3: "bb.com.br",
-    ITUB4: "itau.com.br",
-    TAEE11: "taesa.com.br",
-    EGIE3: "engie.com.br",
-    SAPR11: "sanepar.com.br",
-    SBSP3: "sabesp.com.br",
-    VIVT3: "telefonica.com.br"
+    BBSE3: "bbseguridaderi.com.br", CXSE3: "caixaseguridade.com.br", CMIG4: "cemig.com.br",
+    ALOS3: "allos.co", CPFE3: "cpfl.com.br", PETR4: "petrobras.com.br", ITSA4: "itausa.com.br",
+    BBDC3: "banco.bradesco", BBAS3: "bb.com.br", ITUB4: "itau.com.br", TAEE11: "taesa.com.br",
+    EGIE3: "engie.com.br", SAPR11: "sanepar.com.br", SBSP3: "sabesp.com.br", VIVT3: "telefonica.com.br"
   };
   const besstLabel = { B:"Bancos", E:"Energia", S:"Seguros", T:"Telecom", N:"Outros" };
 
@@ -1260,15 +1393,10 @@ function renderTabela() {
   });
 }
 
-if (!Array.isArray(st.stocks)) st.stocks = [];
-if (typeof st.usdLive !== "number" || st.usdLive <= 0) st.usdLive = 5.80;
-
-const fmtUsd = v => "US$ " + (+v || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
 function renderStocks() {
   if (!Array.isArray(st.stocks)) st.stocks = [];
   const tb = document.getElementById("tbodyStocks");
-  if (!tb) return;  
+  if (!tb) return;
   tb.innerHTML = "";
 
   const usd = st.usdLive || 5.80;
@@ -1321,7 +1449,6 @@ function renderStocks() {
     </tr>`;
   });
 
-  // Preenche coluna % Exterior
   st.stocks.forEach((s, idx) => {
     const valUsd = (+s.qtd || 0) * (+s.preco || 0);
     const elPct = document.getElementById(`st_pct_${idx}`);
@@ -1364,9 +1491,7 @@ function aplicarStocks() {
 
     if (mov > 0) {
       const novaQtd = +(qtdAnt + mov).toFixed(8);
-      if (novaQtd > 0) {
-        s.pm = +(((qtdAnt * pmAnt) + (mov * precoOp)) / novaQtd).toFixed(4);
-      }
+      if (novaQtd > 0) s.pm = +(((qtdAnt * pmAnt) + (mov * precoOp)) / novaQtd).toFixed(4);
       s.qtd = novaQtd;
     } else if (mov < 0) {
       s.qtd = Math.max(0, +(qtdAnt + mov).toFixed(8));
@@ -1379,7 +1504,6 @@ function aplicarStocks() {
   if (zeradas.length && confirm(`Remover posições zeradas (${zeradas.map(x => x.ticker).join(", ")})?`)) {
     st.stocks = st.stocks.filter(s => (+s.qtd || 0) > 0);
   }
-
   renderStocks();
   calcular(false);
 }
@@ -1397,11 +1521,9 @@ function addStock() {
 function importarStocksInvestidor10() {
   const txt = prompt("Cole aqui a linha ou tabela copiada de Stocks/REITs/ETFs do Investidor10:");
   if (!txt || !txt.trim()) return;
-
   const parseNum = s => parseFloat(String(s || "0").replace(/US\$|R\$|\s/gi, "").replace(/\./g, "").replace(",", ".")) || 0;
   const linhas = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   let imp = 0;
-
   const textoUnico = linhas.join("  ");
   const regexAtivo = /\b([A-Z]{1,5})\s+([\d.,]+)\s+US\$\s*([\d.,]+)\s+US\$\s*([\d.,]+)/g;
   let match;
@@ -1411,29 +1533,18 @@ function importarStocksInvestidor10() {
     const qtd = parseNum(match[2]);
     const pm = parseNum(match[3]);
     const preco = parseNum(match[4]);
-
     const existente = st.stocks.find(s => s.ticker === tk);
     if (existente) {
-      existente.qtd = qtd;
-      existente.pm = pm;
+      existente.qtd = qtd; existente.pm = pm;
       if (preco > 0) existente.preco = preco;
     } else {
       const ehEtf = ["VOO", "SPYD", "SCHD", "VT", "IVV", "QQQ", "VNQ"].includes(tk);
       const ehReit = ["O", "VICI", "STAG", "PLD", "AMT", "EQIX", "DLR"].includes(tk);
-      st.stocks.push({
-        ticker: tk,
-        tipo: ehEtf ? "ETF" : (ehReit ? "REIT" : "Stock"),
-        qtd, pm, preco, varDia: 0, varDiaPct: 0, mov: 0
-      });
+      st.stocks.push({ ticker: tk, tipo: ehEtf ? "ETF" : (ehReit ? "REIT" : "Stock"), qtd, pm, preco, varDia: 0, varDiaPct: 0, mov: 0 });
     }
     imp++;
   }
-
-  if (imp === 0) {
-    alert("⚠️ Não consegui identificar o padrão (Ticker + Qtd + US$ PM + US$ Cotação). Você também pode cadastrar clicando em '+ ITEM'.");
-    return;
-  }
-
+  if (imp === 0) return alert("⚠️ Não consegui identificar o padrão (Ticker + Qtd + US$ PM + US$ Cotação). Você também pode cadastrar clicando em '+ ITEM'.");
   renderStocks();
   calcular(false);
   atualizarCotacoes(true);
@@ -1462,7 +1573,7 @@ function calcular(sugerir) {
   const yt = Math.max(0.1, +document.getElementById("yteto").value || 6), trava = document.getElementById("trava").checked;
   const nom = (1+real)*(1+inf)-1;
   const alvoAno = obterAlvoAnoVigente(st.ano);
-  const alvo2038 = obterAlvoAnoVigente(2038);
+  const alvo2038 = obterAlvoAnoVigente(st.anoFinalPrev || 2038);
 
   const rAt = (st.reserva.itens || []).reduce((s, it) => s + (it.qtd || 0) * (it.pu || 0), 0);
   const rMt = Math.max(1, +document.getElementById("resMeta").value || 1);
@@ -1520,25 +1631,21 @@ function calcular(sugerir) {
 
   const travaRE = document.getElementById("travaRE") ? document.getElementById("travaRE").checked : true;
   const bloquearPorRE = travaRE && difRes < -0.01;
- 
   let aporteParaRE = (bloquearPorRE && orcam > 0) ? Math.min(orcam, Math.abs(difRes)) : 0;
+
   if (sugerir && orcam > 0) {
-  
     if (bloquearPorRE) {
       aporteParaRE = Math.min(orcam, Math.abs(difRes));
       const sobraPosRE = +(orcam - aporteParaRE).toFixed(2);
       if (sobraPosRE > 0.01) {
-        // Se o aporte completar a Reserva e ainda sobrar troco, distribui a sobra nos ativos
         const maxAt = +document.getElementById("qtdAtivos").value || 4;
         const ordenarGap = (x, y) => (x.pct / Math.max(0.1, x.alvo)) - (y.pct / Math.max(0.1, y.alvo));
         const sel = st.ativos.filter(a => a.def > 0 && (a.mov || 0) >= 0 && (a.classe === "RF" || !trava || a.preco <= a.tetoEf)).sort(ordenarGap).slice(0, maxAt);
         const sDef = sel.reduce((s, a) => s + a.def, 0);
-        let cx = sobraPosRE;
         if (sDef > 0) {
           sel.forEach(a => {
             const precoOp = a.classe === "RF" ? (a.precoCompra || a.preco) : a.preco, fatia = sobraPosRE * (a.def / sDef);
             a.mov = a.classe === "RF" ? (precoOp > 0 ? +(Math.floor((fatia / precoOp) * 100) / 100).toFixed(2) : 0) : (precoOp > 0 ? Math.floor(fatia / precoOp) : 0);
-            cx -= a.mov * precoOp;
           });
         }
       }
@@ -1569,7 +1676,6 @@ function calcular(sugerir) {
       }
     }
   }
-  
   let totC=0, rExtra=0, totMovAc=0, totMovRF=0, totOperAc=0, totOperRF=0, rendaAc=0, rendaRF=0, qtdAc=0, qtdRF=0;
   let custoTotAc=0, lucroTotAc=0, lucroHojeAc=0, patAnteriorAc=0;
   st.ativos.forEach((a, i) => {
@@ -1620,13 +1726,9 @@ function calcular(sugerir) {
     const elRd = document.getElementById(`rd_${i}`); if (elRd) elRd.textContent = fmt(a.qtd * a.div);
   });
 
-  // Atualiza Radar de Oportunidades (Top Descontos abaixo do Teto)
   const elRadar = document.getElementById("radarLista");
   if (elRadar) {
-    const ops = st.ativos
-      .filter(a => a.classe !== "RF" && a.margemSeg > 0)
-      .sort((a, b) => b.margemSeg - a.margemSeg)
-      .slice(0, 5);
+    const ops = st.ativos.filter(a => a.classe !== "RF" && a.margemSeg > 0).sort((a, b) => b.margemSeg - a.margemSeg).slice(0, 5);
     elRadar.innerHTML = ops.length
       ? ops.map((a, idx) => `<span style="margin-right:10px;color:#1b5e20">${idx + 1}º <b>${a.ticker}</b> (+${a.margemSeg.toFixed(1)}% margem | DY ${a.preco > 0 ? ((a.div / a.preco) * 100).toFixed(1) : 0}%)</span>`).join(" • ")
       : `<span style="color:#c62828">Nenhuma ação abaixo do Preço-Teto no momento.</span>`;
@@ -1666,13 +1768,13 @@ function calcular(sugerir) {
   const saldo = orcam - totC, rAtual = Math.max(rendaTot, pago + prov), rPos = rAtual + rExtra;
   const kpiR = document.getElementById("kpiRenda"); kpiR.style.color = saldo < -0.05 ? "#c62828" : "#1b365d";
   kpiR.textContent = `${st.ano} -> Pago: ${fmt(pago)} + Prov: ${fmt(prov)} + Prev: ${fmt(Math.max(0,rAtual-pago-prov))} = ${fmt(rAtual)}/ano (${fmt(rAtual/12)}/mês) | Compra: ${fmt(totC)} (Saldo: ${fmt(saldo)}) -> Nova: ${fmt(rPos)}/ano`;
-  document.getElementById("kpiMeta").textContent = `CAGR Alvo: ${(nom*100).toFixed(2)}% a.a. | Alvo ${st.ano}: ${fmt(alvoAno)} (Dif: ${fmt(rAtual-alvoAno)}) | Alvo Expulsória 2038: ${fmt(alvo2038)}/ano (${fmt(alvo2038/12)}/mês)`;
+  document.getElementById("kpiMeta").textContent = `CAGR Alvo: ${(nom*100).toFixed(2)}% a.a. | Alvo ${st.ano}: ${fmt(alvoAno)} (Dif: ${fmt(rAtual-alvoAno)}) | Alvo Final ${st.anoFinalPrev || 2038}: ${fmt(alvo2038)}/ano (${fmt(alvo2038/12)}/mês)`;
 
   const pAno = alvoAno > 0 ? (rAtual / alvoAno * 100) : 0;
   document.getElementById("barVerde").style.width = Math.min(100, pAno) + "%"; document.getElementById("barAzul").style.width = alvoAno > 0 ? Math.min(100, (pago + prov) / alvoAno * 100) + "%" : "0%"; document.getElementById("barPago").style.width = alvoAno > 0 ? Math.min(100, pago / alvoAno * 100) + "%" : "0%";
   document.getElementById("barTxt").textContent = `Alvo ${st.ano}: ${pAno.toFixed(1)}% (Pago: ${fmt(pago)} | Prov: ${fmt(prov)} | Total: ${fmt(rAtual)} / Alvo: ${fmt(alvoAno)})`;
-  
-    const painel = document.getElementById("painelResumoAporte"), cardsBox = document.getElementById("resumoCards"), comprados = st.ativos.filter(a => (a.mov || 0) > 0);
+
+  const painel = document.getElementById("painelResumoAporte"), cardsBox = document.getElementById("resumoCards"), comprados = st.ativos.filter(a => (a.mov || 0) > 0);
   st.ativos.forEach((a, i) => { const inpMv = document.getElementById(`mv_${i}`); if (inpMv && inpMv.closest("tr")) inpMv.closest("tr").classList.toggle("linha-sugerida", (a.mov || 0) > 0); });
   if ((aporteParaRE > 0 || comprados.length > 0) && painel && cardsBox) {
     painel.style.display = "block";
@@ -1703,6 +1805,8 @@ function calcular(sugerir) {
   desenharPizza(patAcoes, patRF, rAt, rvAt, contarRes, contarRV);
   desenharGrafico(pago, prov, rAtual, alvoAno, patAcoes, patRF, contarRes ? rAt : 0, rendaTot);
   desenharGraficoCagr(pago, prov);
+  if (typeof desenharAvancoMetaPrevidenciaria === "function") desenharAvancoMetaPrevidenciaria();
+  if (typeof desenharPatrimonioMensal === "function") desenharPatrimonioMensal();
   salvarLocal();
 }
 
@@ -1750,24 +1854,16 @@ function igualarAlvosAcoes() {
   const acoesAtivas = st.ativos.filter(a => a.classe !== "RF" && (+a.alvo || 0) > 0);
   const todasAcoes = st.ativos.filter(a => a.classe !== "RF");
   if (!todasAcoes.length) return;
-
   const incluirZeradas = acoesAtivas.length < todasAcoes.length &&
     confirm(`Você tem ações marcadas como Saída (0%), como CMIG4.\n\nClique em OK para dividir 100% APENAS entre as ${acoesAtivas.length} ações ativas, ou Cancelar para dividir entre TODAS as ${todasAcoes.length} ações.`);
-
   const listaAlvo = (acoesAtivas.length > 0 && incluirZeradas) ? acoesAtivas : todasAcoes;
   const pesoBase = +(100 / listaAlvo.length).toFixed(2);
   let soma = 0;
-
   todasAcoes.forEach(a => { a.alvo = 0; });
   listaAlvo.forEach((a, idx) => {
-    if (idx === listaAlvo.length - 1) {
-      a.alvo = +(100 - soma).toFixed(2);
-    } else {
-      a.alvo = pesoBase;
-      soma += pesoBase;
-    }
+    if (idx === listaAlvo.length - 1) a.alvo = +(100 - soma).toFixed(2);
+    else { a.alvo = pesoBase; soma += pesoBase; }
   });
-
   renderTabela();
   calcular(true);
 }
@@ -1782,19 +1878,12 @@ function addTesouro() {
 function igualarAlvosRF() {
   const titulosRF = st.ativos.filter(a => a.classe === "RF");
   if (!titulosRF.length) return;
-
   const pesoBase = +(100 / titulosRF.length).toFixed(2);
   let soma = 0;
-
   titulosRF.forEach((a, idx) => {
-    if (idx === titulosRF.length - 1) {
-      a.alvo = +(100 - soma).toFixed(2);
-    } else {
-      a.alvo = pesoBase;
-      soma += pesoBase;
-    }
+    if (idx === titulosRF.length - 1) a.alvo = +(100 - soma).toFixed(2);
+    else { a.alvo = pesoBase; soma += pesoBase; }
   });
-
   renderTabela();
   calcular(true);
 }
@@ -1816,18 +1905,31 @@ function fecharAno() {
 function exportarJSON() {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(st, null, 2)], {type:"application/json"}));
-  a.download = "edison_wealth_v7.json";
+  a.download = "edison_wealth_v8.json";
   a.click();
 }
 
-function importarJSON(ev) {
+async function importarJSON(ev) {
   const f = ev.target.files[0];
   if (!f) return;
   const r = new FileReader();
-  r.onload = e => {
-    st = JSON.parse(e.target.result);
-    salvarLocal();
-    location.reload();
+  r.onload = async e => {
+    try {
+      st = migrarEstado(JSON.parse(e.target.result));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+      if (typeof st.aporte === "number" && document.getElementById("aporte")) document.getElementById("aporte").value = st.aporte;
+      if (st.cenarioCagr && document.getElementById("cenarioCagr")) document.getElementById("cenarioCagr").value = st.cenarioCagr;
+      renderReserva(); renderRV(); renderTabela(); renderStocks();
+      sincronizarCaixaProventos();
+      calcular(true);
+      renderAba3(); renderOrcamento(); renderAba5();
+      if (_tokenSessao) await salvarNoDrive(true);
+      alert("✅ JSON importado com sucesso e sincronizado com o Google Drive!");
+    } catch (err) {
+      alert("❌ Erro ao ler o arquivo JSON: " + err.message);
+    } finally {
+      ev.target.value = "";
+    }
   };
   r.readAsText(f);
 }
@@ -1842,13 +1944,12 @@ async function salvarNoDrive(silencioso = false) {
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ token: _tokenSessao, dados: st })
     });
-    if (!silencioso) {
-      alert("✅ Backup enviado para a pasta 'Backup Edison Wealth' no Google Drive!");
-    }
+    if (!silencioso) alert("✅ Backup enviado para a pasta 'Backup Edison Wealth' no Google Drive!");
   } catch (e) {
     if (!silencioso) alert("⚠️ Falha de conexão ao salvar no Google Drive.");
   }
 }
+
 async function carregarDoDrive(silencioso = false) {
   if (!_tokenSessao) return;
   if (!silencioso && !confirm("Substituir os dados atuais deste aparelho pelo último backup do Google Drive?")) return;
@@ -1856,7 +1957,7 @@ async function carregarDoDrive(silencioso = false) {
     const res = await fetch(`${URL_GOOGLE_COTACOES}?acao=ler_drive&token=${_tokenSessao}`);
     const dados = await res.json();
     if (dados && dados.ativos) {
-      st = dados;
+      st = migrarEstado(dados);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
       renderReserva(); renderRV(); renderTabela(); renderStocks();
       sincronizarCaixaProventos(); calcular(true);
@@ -1869,7 +1970,6 @@ async function carregarDoDrive(silencioso = false) {
     if (!silencioso) alert("⚠️ Falha ao ler o arquivo do Google Drive.");
   }
 }
-
 // =========================================================================
 // 5. COTAÇÕES AO VIVO (GOOGLE APPS SCRIPT) E GRÁFICOS DE ROSCA (ABA 2)
 // =========================================================================
@@ -1886,7 +1986,7 @@ const MAPA_TESOURO_OFICIAL = {
 let _atualizandoCotacoes = false;
 function dentroDoPregaoB3() {
   const agora = new Date();
-  const dia = agora.getDay(); // 0 = Dom, 6 = Sáb
+  const dia = agora.getDay();
   const hora = agora.getHours();
   if (dia === 0 || dia === 6) return false;
   return hora >= 10 && hora < 18;
@@ -1914,7 +2014,7 @@ async function atualizarCotacoes(sil = false) {
 
     if (dados.usd > 0) st.usdLive = dados.usd;
     if (dados.stocks && Array.isArray(st.stocks)) {
-      st.stocks.forEach((s, idx) => {
+      st.stocks.forEach(s => {
         const info = dados.stocks[s.ticker];
         if (info && info.preco > 0) {
           const antMon = +s.preco || 0;
@@ -1923,36 +2023,30 @@ async function atualizarCotacoes(sil = false) {
           s.varDia = +(info.preco - fechAnt).toFixed(4);
           s.varDiaPct = fechAnt > 0 ? +(((info.preco - fechAnt) / fechAnt) * 100).toFixed(2) : 0;
           ok++;
-          if (antMon > 0 && s.preco !== antMon) {
-            s._flash = s.preco > antMon ? "advfn-alta" : "advfn-baixa";
-          }
+          if (antMon > 0 && s.preco !== antMon) s._flash = s.preco > antMon ? "advfn-alta" : "advfn-baixa";
         }
       });
     }
- 
- renderStocks();
- (st.stocks || []).forEach((s, idx) => {
-   if (s._flash) {
-     const cls = s._flash;
-     delete s._flash;
-     [document.getElementById(`st_px_${idx}`), document.getElementById(`st_vusd_${idx}`), document.getElementById(`st_vbrl_${idx}`), document.getElementById(`st_ltot_${idx}`), document.getElementById(`st_lhoje_${idx}`)].forEach(el => {
-       if (el) { el.classList.remove("advfn-alta", "advfn-baixa"); void el.offsetWidth; el.classList.add(cls); }
-     });
-   }
- });
 
-    // Exibe data/hora da última rotina diária do Tesouro Direto
-    if (lblTd && dados.tdAtualizadoEm) {
-      lblTd.textContent = `📅 TD Diário: ${dados.tdAtualizadoEm}`;
-    }
+    renderStocks();
+    (st.stocks || []).forEach((s, idx) => {
+      if (s._flash) {
+        const cls = s._flash;
+        delete s._flash;
+        [document.getElementById(`st_px_${idx}`), document.getElementById(`st_vusd_${idx}`), document.getElementById(`st_vbrl_${idx}`), document.getElementById(`st_ltot_${idx}`), document.getElementById(`st_lhoje_${idx}`)].forEach(el => {
+          if (el) { el.classList.remove("advfn-alta", "advfn-baixa"); void el.offsetWidth; el.classList.add(cls); }
+        });
+      }
+    });
 
-    const buscarPU = (sym) => {
+    if (lblTd && dados.tdAtualizadoEm) lblTd.textContent = `📅 TD Diário: ${dados.tdAtualizadoEm}`;
+
+    const buscarPU = sym => {
       const nomeOficial = MAPA_TESOURO_OFICIAL[sym];
       if (!nomeOficial || !dados.td) return null;
       return dados.td[nomeOficial.toLowerCase()] || null;
     };
 
-    // 1. Atualiza Reservas
     for (let it of [...st.reserva.itens, ...st.reservaValor.itens]) {
       if (!it.symbol || ["CAIXA_CDB", "POUPANCA", "POUP_CEF", "POUP_BB", "WISE_BRL", "OURO_GR"].includes(it.symbol)) continue;
       if (it.symbol.endsWith("_USD")) {
@@ -1965,7 +2059,6 @@ async function atualizarCotacoes(sil = false) {
     renderReserva();
     renderRV();
 
-    // 2. Atualiza Ativos (sem destruir a tabela, aplicando efeito flash ADVFN)
     st.ativos.forEach((a, idx) => {
       if (a.classe === "RF" && a.symbol && a.symbol !== "CDB_POS") {
         const tit = buscarPU(a.symbol);
@@ -1979,13 +2072,11 @@ async function atualizarCotacoes(sil = false) {
         if (info.preco > 0) {
           const precoAntMonitor = a.preco;
           const precoFechAnt = info.ant > 0 ? info.ant : info.preco;
-
           a.preco = info.preco;
           a.varDia = +(info.preco - precoFechAnt).toFixed(4);
           a.varDiaPct = precoFechAnt > 0 ? +(((info.preco - precoFechAnt) / precoFechAnt) * 100).toFixed(2) : 0;
-          ok++;          
-          
-          // Atualiza o input na linha da tabela e dispara o piscar verde/vermelho nas 4 colunas
+          ok++;
+
           const elVa = document.getElementById(`va_${idx}`);
           const elLtot = document.getElementById(`ltot_${idx}`);
           const elLhoje = document.getElementById(`lhoje_${idx}`);
@@ -2009,7 +2100,6 @@ async function atualizarCotacoes(sil = false) {
       }
     });
 
-    // 3. Atualiza Ibovespa Ao Vivo (Aba 5)
     const ibovObj = dados.ibov || (dados.acoes && dados.acoes.IBOV) || {};
     const ibovPts = Number(ibovObj.preco) || 0;
     const ibovAnt = Number(ibovObj.ant) || ibovPts;
@@ -2025,7 +2115,6 @@ async function atualizarCotacoes(sil = false) {
       }
       if (typeof renderAba5 === "function") renderAba5();
     }
-
   } catch (e) {
     console.error("Erro ao buscar no Google:", e);
   } finally {
@@ -2081,7 +2170,6 @@ function desenharPizza(ac, rf, re, rv, incRE, incRV) {
   ctxAc.fillStyle = dark ? "#ffffff" : "#1b365d"; ctxAc.font = "bold 14px 'Segoe UI', sans-serif"; ctxAc.fillText("R$ " + (ac/1000).toFixed(1).replace(".",",") + "k", cx, cy + 11);
   document.getElementById("pizzaLegendaAc").innerHTML = acoes.map(a => { const pct = ac > 0 ? (a.val / ac * 100) : 0; return `<div><div style="display:flex;justify-content:space-between;align-items:center"><span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${a.cor};margin-right:5px"></span><b>${a.ticker}</b></span><span><b>${pct.toFixed(1).replace(".",",")}%</b> <small style="color:#78909c">(${a.alvo.toFixed(0)}%)</small></span></div><div style="background:${dark?'#2c2c2c':'#eceff1'};height:4px;border-radius:3px;overflow:hidden;margin-top:2px"><div style="width:${Math.min(100, pct)}%;background:${a.cor};height:100%"></div></div></div>`; }).join("");
 
-  // 3º Gráfico de Rosca: Pilares BESST & Concentração de Renda
   const cB = document.getElementById("grafPizzaBesst"); if (!cB) return;
   const ctxB = cB.getContext("2d"); ctxB.clearRect(0, 0, W, H);
   const pilares = {
@@ -2154,7 +2242,7 @@ function desenharGrafico(pago, prov, proj, alvo, patAc=0, patRF=0, patRes=0, ren
   ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
   const modo = window.tipoGraf || "barras", visao = document.getElementById("selGrafModo").value;
   const padL = 95, padR = 55, padT = 84, padB = 38, plotW = W - padL - padR, plotH = H - padT - padB, by = H - padB;
-  const desenharEixoY = (maxV) => { ctx.font = "10px 'Segoe UI', sans-serif"; ctx.textAlign = "right"; for (let i = 0; i <= 5; i++) { const val = (maxV / 5) * i, y = by - (val / maxV) * plotH; ctx.strokeStyle = i === 0 ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.06)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke(); ctx.fillStyle = "#9e9e9e"; ctx.fillText(i === 0 ? "R$ -" : fmt(val), padL - 10, y + 3); } };
+  const desenharEixoY = maxV => { ctx.font = "10px 'Segoe UI', sans-serif"; ctx.textAlign = "right"; for (let i = 0; i <= 5; i++) { const val = (maxV / 5) * i, y = by - (val / maxV) * plotH; ctx.strokeStyle = i === 0 ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.06)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke(); ctx.fillStyle = "#9e9e9e"; ctx.fillText(i === 0 ? "R$ -" : fmt(val), padL - 10, y + 3); } };
 
   if (visao === "RES") {
     const itens = st.reserva.itens || [], meta = Math.max(1, +document.getElementById("resMeta").value || 1), totalRes = itens.reduce((s, it) => s + (it.qtd || 0) * (it.pu || 0), 0);
@@ -2205,32 +2293,27 @@ function desenharGrafico(pago, prov, proj, alvo, patAc=0, patRF=0, patRes=0, ren
     pct: i > 0 ? ((h[1] / st.hist[i-1][1] - 1) * 100).toFixed(2).replace(".", ",") + " %" : "",
     at: false, is2027: false
   }));
-
   const ult = st.hist[st.hist.length - 1][1];
   const parseBR = v => typeof v === "number" ? v : (parseFloat(String(v||0).replace(/\./g,"").replace(",",".")) || 0);
-  const pg2026 = parseBR(pago) || 23668.38;
+  const pg2026 = parseBR(pago) || 23711.15;
   const pr2026 = parseBR(prov);
   const tot2026 = pg2026 + pr2026;
-
   serie.push({ ano: String(st.ano), v: tot2026, pg: pg2026, pr: pr2026, pct: ((tot2026 / ult - 1) * 100).toFixed(2).replace(".", ",") + " %", at: true, is2027: false });
 
   const prov2027 = (typeof st.prov2027 === "number" && st.prov2027 > 0) ? st.prov2027 : 1913.35;
   const pago2027 = (typeof st.pago2027 === "number") ? st.pago2027 : 0.00;
   const prev2027 = pago2027 + prov2027;
   serie.push({ ano: String(st.ano + 1), v: prev2027, pg: pago2027, pr: prov2027, pct: "", at: true, is2027: true });
+
   const anosFuturosSet = new Set([
     ...Object.keys(st.proventosMensal || {}).filter(a => +a > st.ano + 1),
     ...(st.proventosLista || []).filter(p => p.dataPag && +p.dataPag.slice(0, 4) > st.ano + 1).map(p => p.dataPag.slice(0, 4))
   ]);
   Array.from(anosFuturosSet).sort((a, b) => (+a) - (+b)).forEach(anoFut => {
     const pgFut = (st.proventosMensal[anoFut] || []).reduce((s, v) => s + (+v || 0), 0);
-    const prFut = (st.proventosLista || [])
-      .filter(p => p.status === "A Receber" && p.dataPag && p.dataPag.startsWith(anoFut + "-"))
-      .reduce((s, p) => s + (+p.liquido || 0), 0);
+    const prFut = (st.proventosLista || []).filter(p => p.status === "A Receber" && p.dataPag && p.dataPag.startsWith(anoFut + "-")).reduce((s, p) => s + (+p.liquido || 0), 0);
     const totFut = +(pgFut + prFut).toFixed(2);
-    if (totFut > 0) {
-      serie.push({ ano: anoFut, v: totFut, pg: pgFut, pr: prFut, pct: "", at: true, is2027: true });
-    }
+    if (totFut > 0) serie.push({ ano: anoFut, v: totFut, pg: pgFut, pr: prFut, pct: "", at: true, is2027: true });
   });
 
   const maxV = Math.max(...serie.map(s => s.v), 1) * 1.12;
@@ -2250,43 +2333,27 @@ function desenharGrafico(pago, prov, proj, alvo, patAc=0, patRF=0, patRes=0, ren
   ctx.fillText(`Diferença para o Alvo de ${st.ano + 1}`, W - padR, 24);
   ctx.fillStyle = difAlvo >= 0 ? "#81c784" : "#eceff1";
   ctx.fillText(`${difAlvo >= 0 ? "+" : "-"}${fmt(Math.abs(difAlvo))}`, W - padR - 25, 46);
+  ctx.fillStyle = "#a5d6a7"; ctx.font = "bold 12px 'Segoe UI', sans-serif";
+  ctx.fillText(`${st.ano}: Pago ${fmt(pg2026)}  +  Prov ${fmt(pr2026)}`, W - padR - 10, 68);
 
   const step = plotW / serie.length;
   serie.forEach((s, i) => {
     const cx = padL + i * step + step / 2, ha = (s.v / maxV) * plotH, hm = ((s.v / 12) / maxV) * plotH, bw = 18;
     if (modo === "barras") {
       barra3D(ctx, cx - bw - 5, by - ha, bw, ha, "#69f0ae", "#00e676", "#00695c", "#003d33", 8);
-
       if (s.at) {
         const yPg = by - (Math.min(s.pg, s.v) / maxV) * plotH;
         const yPr = by - (Math.min(s.pg + s.pr, s.v) / maxV) * plotH;
         if (s.pg > 0) barra3D(ctx, cx - bw - 5, yPg, bw, by - yPg, "#66bb6a", "#2e7d32", "#1b5e20", "#0d3b12", 8);
         if (s.pr > 0) barra3D(ctx, cx - bw - 5, yPr, bw, yPg - yPr, "#4fc3f7", "#03a9f4", "#0277bd", "#01436b", 8);
-
-        const rX = cx + bw + 14;
-        if (s.pr > 0) {
-          const lyPr = Math.max(padT + 20, yPr - 8);
-          ctx.strokeStyle = "rgba(79,195,247,0.75)"; ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(cx + 3, yPr - 4); ctx.lineTo(rX, lyPr - 3); ctx.stroke();
-          ctx.textAlign = "left"; ctx.fillStyle = "#4fc3f7"; ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
-          ctx.fillText(`Prov: ${fmt(s.pr)}`, rX + 2, lyPr);
-        }
-        if (s.pg > 0) {
-          const lyPg = Math.max(padT + 36, yPg + 8);
-          ctx.strokeStyle = "rgba(129,199,132,0.75)"; ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(cx + 3, yPg + 4); ctx.lineTo(rX, lyPg - 3); ctx.stroke();
-          ctx.textAlign = "left"; ctx.fillStyle = "#81c784"; ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
-          ctx.fillText(`Pago: ${fmt(s.pg)}`, rX + 2, lyPg);
-        }
       }
-
       barra3D(ctx, cx + 4, by - hm, bw, hm, "#ff5252", "#ff1744", "#8e0000", "#560000", 8);
     } else {
       ctx.fillStyle = "#00e676"; ctx.beginPath(); ctx.arc(cx, by - ha, 5, 0, Math.PI*2); ctx.fill();
       ctx.fillStyle = "#ff5252"; ctx.beginPath(); ctx.arc(cx, by - hm, 4, 0, Math.PI*2); ctx.fill();
     }
 
-    const topV = by - ha, lblY = Math.max(padT + 16, topV - 12);
+    const topV = by - ha, lblY = Math.max(padT + 14, topV - 10);
     ctx.textAlign = "center"; ctx.fillStyle = "#ffffff"; ctx.font = "bold 10.5px 'Segoe UI', sans-serif";
     ctx.fillText(fmt(s.v), cx - bw / 2 - 2, lblY);
 
@@ -2297,21 +2364,12 @@ function desenharGrafico(pago, prov, proj, alvo, patAc=0, patRF=0, patRes=0, ren
       ctx.fillText((neg ? "" : "+") + s.pct, cx - bw / 2 - 2, lblY - 14);
     }
 
-    if (s.at && !s.is2027 && s.pg > 0) {
-        if (s.pr > 0) {
-        ctx.textAlign = "center"; ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
-        ctx.fillStyle = "#4fc3f7";
-        ctx.fillText(`+Prov: ${fmt(s.pr)}`, cx - bw / 2 - 2, lblY - 28);
-      }
-    }
-
     const topM = by - hm, mY = Math.min(by - 6, topM - 8);
     ctx.textAlign = "left"; ctx.fillStyle = "#ffd54f"; ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
     ctx.fillText(fmt(s.v / 12), cx + bw + 8, mY);
-
-    ctx.textAlign = "center"; ctx.fillStyle = "#e0e0e0"; ctx.font = "bold 11px 'Segoe UI', sans-serif";
-    ctx.fillText(s.ano, cx, by + 18);
-  });
+ctx.textAlign = "center"; ctx.fillStyle = "#e0e0e0"; ctx.font = "bold 11px 'Segoe UI', sans-serif";
+ctx.fillText(s.ano, cx, by + 18);
+});
 }
 
 function desenharGraficoCagr(pago, prov) {
@@ -2353,21 +2411,18 @@ function desenharGraficoCagr(pago, prov) {
   const step = plotW / anos.length;
   const xOf = i => padL + i * step + step / 2;
 
-  // Curva CAGR 30% a.a. (Verde)
   ctx.strokeStyle = "#66bb6a"; ctx.lineWidth = 2.6; ctx.beginPath();
   serie30.forEach((v, i) => { if (i === 0) ctx.moveTo(xOf(i), yOf(v)); else ctx.lineTo(xOf(i), yOf(v)); });
   ctx.stroke();
   ctx.fillStyle = "#ffffff"; ctx.font = "bold 11.5px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
   ctx.fillText("CAGR 30 % a.a.", xOf(8) - 10, yOf(serie30[8]) - 18);
 
-  // Curva CAGR 60% a.a. (Roxa)
   ctx.strokeStyle = "#8e24aa"; ctx.lineWidth = 2.6; ctx.beginPath();
   serie60.forEach((v, i) => { if (i === 0) ctx.moveTo(xOf(i), yOf(v)); else ctx.lineTo(xOf(i), yOf(v)); });
   ctx.stroke();
   ctx.fillStyle = "#ffffff"; ctx.font = "bold 11.5px 'Segoe UI', sans-serif"; ctx.textAlign = "right";
   ctx.fillText("CAGR 60 % a.a.", xOf(7) - 12, yOf(serie60[7]) - 8);
 
-  // Linha de Tendência Polinomial Vermelha/Laranja (2019-2026)
   ctx.strokeStyle = "#e64a19"; ctx.lineWidth = 2.2; ctx.beginPath();
   let startedTrend = false;
   serieReal.forEach((v, i) => {
@@ -2378,7 +2433,6 @@ function desenharGraficoCagr(pago, prov) {
   });
   ctx.stroke();
 
-  // Curva Real do Portfólio (Azul Claro)
   ctx.strokeStyle = "#4fc3f7"; ctx.lineWidth = 2.6; ctx.beginPath();
   let startedReal = false;
   serieReal.forEach((v, i) => {
@@ -2388,31 +2442,354 @@ function desenharGraficoCagr(pago, prov) {
   });
   ctx.stroke();
 
-  // Rótulos em Amarelo e Eixo X
   anos.forEach((ano, i) => {
     const cx = xOf(i), v = serieReal[i];
     ctx.textAlign = "center"; ctx.fillStyle = "#e0e0e0"; ctx.font = "bold 11px 'Segoe UI', sans-serif";
     ctx.fillText(ano, cx, H - 14);
-
     if (v !== null) {
       const y = yOf(v);
       ctx.fillStyle = "#4fc3f7"; ctx.beginPath(); ctx.arc(cx, y, 3.5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#ffd54f"; ctx.font = "bold 11px 'Segoe UI', sans-serif";
-      if (ano === "2025") {
-        ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(cx + 12, y + 26); ctx.stroke();
-        ctx.textAlign = "left"; ctx.fillText(fmt(v), cx + 15, y + 30);
-      } else if (ano === "2026") {
-        ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(cx + 14, y + 16); ctx.stroke();
-        ctx.textAlign = "left"; ctx.fillText(fmt(v), cx + 17, y + 20);
-      } else {
-        ctx.textAlign = "center"; ctx.fillText(fmt(v), cx, y - 16);
-      }
+      ctx.fillText(fmt(v), cx, y - 16);
     }
   });
 }
+// =========================================================================
+// 5B. GRÁFICO 3 — AVANÇO PERCENTUAL DA META PREVIDENCIÁRIA
+// =========================================================================
+function atualizarParamsMetaPrev() {
+  const anoInp = Math.max(st.ano + 1, Math.min(2060, parseInt(document.getElementById("inpAnoFinalPrev")?.value || 2038, 10)));
+  const mensalInp = Math.max(100, +document.getElementById("inpMetaMensalPrev")?.value || 10000);
+  const modoInp = document.getElementById("selModoInflacaoPrev")?.value || "REAL_HOJE";
 
+  st.anoFinalPrev = anoInp;
+  st.metaMensalFinal = mensalInp;
+  st.modoInflacaoPrev = modoInp;
+  salvarLocal();
+  desenharAvancoMetaPrevidenciaria();
+}
+
+function calcularMetaNominalFinal() {
+  const anoFinal = st.anoFinalPrev || 2038;
+  const mensalDigitado = st.metaMensalFinal || 10000;
+  const modoInf = st.modoInflacaoPrev || "REAL_HOJE";
+  const infAnual = (+document.getElementById("inf")?.value || 0) / 100;
+  const anosAteAlvo = Math.max(0, anoFinal - st.ano);
+
+  const fatorInflacao = modoInf === "REAL_HOJE" ? Math.pow(1 + infAnual, anosAteAlvo) : 1;
+  const mensalNominalFinal = +(mensalDigitado * fatorInflacao).toFixed(2);
+  const anualNominalFinal = +(mensalNominalFinal * 12).toFixed(2);
+
+  return { anoFinal, mensalDigitado, modoInf, infAnual, mensalNominalFinal, anualNominalFinal };
+}
+
+function aplicarMetaMensalNaTabela() {
+  const { anoFinal, mensalNominalFinal, anualNominalFinal } = calcularMetaNominalFinal();
+  const baseAtual = (+st.pago || 0) + (+st.prov || 0) || 24004.56;
+  const anosRestantes = Math.max(1, anoFinal - st.ano);
+  const cagrNominalNecessario = Math.pow(anualNominalFinal / Math.max(1, baseAtual), 1 / anosRestantes) - 1;
+
+  if (!confirm(`Atualizar a tabela da Aba 5 (de ${st.ano + 1} até ${anoFinal}) para atingir ${fmt(mensalNominalFinal)}/mês (${fmt(anualNominalFinal)}/ano) nominais em ${anoFinal}?\n\nCrescimento necessário: ${(cagrNominalNecessario * 100).toFixed(2)}% a.a.`)) return;
+
+  const novaTabela = {};
+  if (st.metasExpulsoria && st.metasExpulsoria[String(st.ano)]) {
+    novaTabela[String(st.ano)] = st.metasExpulsoria[String(st.ano)];
+  }
+  for (let a = st.ano + 1; a <= anoFinal; a++) {
+    novaTabela[String(a)] = +(baseAtual * Math.pow(1 + cagrNominalNecessario, a - st.ano)).toFixed(2);
+  }
+  st.metasExpulsoria = novaTabela;
+  salvarLocal();
+  if (typeof renderAba5 === "function") renderAba5();
+  calcular(false);
+}
+
+function desenharAvancoMetaPrevidenciaria() {
+  if (typeof st.anoFinalPrev !== "number" || st.anoFinalPrev <= st.ano) st.anoFinalPrev = 2038;
+  if (typeof st.metaMensalFinal !== "number" || st.metaMensalFinal <= 0) st.metaMensalFinal = 10000;
+  if (!st.modoInflacaoPrev) st.modoInflacaoPrev = "REAL_HOJE";
+
+  const inpAno = document.getElementById("inpAnoFinalPrev");
+  const inpMeta = document.getElementById("inpMetaMensalPrev");
+  const selModo = document.getElementById("selModoInflacaoPrev");
+  if (inpAno && document.activeElement !== inpAno) inpAno.value = st.anoFinalPrev;
+  if (inpMeta && document.activeElement !== inpMeta) inpMeta.value = st.metaMensalFinal.toFixed(0);
+  if (selModo) selModo.value = st.modoInflacaoPrev;
+
+  const { anoFinal, mensalDigitado, modoInf, infAnual, mensalNominalFinal, anualNominalFinal } = calcularMetaNominalFinal();
+  const base2025 = (st.hist[st.hist.length - 1] && st.hist[st.hist.length - 1][1]) || 16550.01;
+  const anosTotaisPlano = Math.max(1, anoFinal - 2025);
+  const cagrNominalPlano = Math.pow(anualNominalFinal / Math.max(1, base2025), 1 / anosTotaisPlano) - 1;
+  const alvoNominalAnoAtual = base2025 * Math.pow(1 + cagrNominalPlano, Math.max(1, st.ano - 2025));
+
+  const realizadoNominalAtual = (+st.pago || 0) + (+st.prov || 0);
+  const difReais = realizadoNominalAtual - alvoNominalAnoAtual;
+  const difPct = ((realizadoNominalAtual / alvoNominalAnoAtual) - 1) * 100;
+  const anosVantagem = (realizadoNominalAtual > 0 && alvoNominalAnoAtual > 0 && cagrNominalPlano > 0)
+    ? (Math.log(realizadoNominalAtual / alvoNominalAnoAtual) / Math.log(1 + cagrNominalPlano))
+    : 0;
+  const mesesVantagem = Math.round(Math.abs(anosVantagem) * 12);
+
+  const textoBadge = difReais >= 0
+    ? `🟢 ADIANTADO (+${difPct.toFixed(1).replace(".", ",")}% | ~${mesesVantagem} ${mesesVantagem === 1 ? "mês" : "meses"} à frente de ${anoFinal})`
+    : `🟠 ATRASADO (${difPct.toFixed(1).replace(".", ",")}% | ~${mesesVantagem} ${mesesVantagem === 1 ? "mês" : "meses"} atrás de ${anoFinal})`;
+
+  [document.getElementById("badgeRitmoPrev"), document.getElementById("badgeRitmoAba1")].forEach(el => {
+    if (!el) return;
+    el.textContent = textoBadge;
+    el.style.background = difReais >= 0 ? "#e8f5e9" : "#fff3e0";
+    el.style.color = difReais >= 0 ? "#1b5e20" : "#e65100";
+    el.style.border = difReais >= 0 ? "1px solid #81c784" : "1px solid #ffb74d";
+  });
+
+  const diag = document.getElementById("txtDiagnosticoPrev");
+  const cv = document.getElementById("cvAvancoMetaPrev");
+  if (!cv || !diag) return;
+
+  const pctNominalHoje = (realizadoNominalAtual / anualNominalFinal) * 100;
+  const pctRealHoje = ((realizadoNominalAtual / 12) / mensalDigitado) * 100;
+  const infTxt = modoInf === "REAL_HOJE"
+    ? `Com inflação de <b>${(infAnual * 100).toFixed(1).replace(".", ",")}% a.a.</b> (Aba 1), <b>${fmt(mensalDigitado)}/mês</b> hoje equivalem a <b style="color:#ffd54f">${fmt(mensalNominalFinal)}/mês</b> (<b>${fmt(anualNominalFinal)}/ano</b>) nominais em <b>${anoFinal}</b>.`
+    : `Modo <b>Nominal Fixo</b>: alvo fixado em <b style="color:#ffd54f">${fmt(mensalNominalFinal)}/mês</b> (<b>${fmt(anualNominalFinal)}/ano</b>) em <b>${anoFinal}</b>.`;
+
+  diag.innerHTML = `${infTxt} Em <b>${st.ano}</b>, o cronograma exigia <b>${fmt(alvoNominalAnoAtual)}</b> e você está em <b>${fmt(realizadoNominalAtual)}</b> (${difReais >= 0 ? "+" : ""}${fmt(difReais)}). Conquistado até agora: <b>${pctNominalHoje.toFixed(1).replace(".", ",")}%</b> da meta nominal de ${anoFinal} (<b>${pctRealHoje.toFixed(1).replace(".", ",")}%</b> do poder de compra hoje).`;
+
+  const histMap = {};
+  (st.hist || []).forEach(h => { histMap[String(h[0])] = +h[1] || 0; });
+  histMap[String(st.ano)] = realizadoNominalAtual;
+
+  const anos = [];
+  for (let a = 2019; a <= anoFinal; a++) anos.push(String(a));
+
+  const pontos = anos.map(ano => {
+    const numAno = +ano;
+    const fatorInfAno = modoInf === "REAL_HOJE" ? Math.pow(1 + infAnual, numAno - st.ano) : 1;
+    const metaAnualNoAno = (mensalDigitado * 12) * fatorInfAno;
+    if (numAno <= st.ano && histMap[ano] !== undefined) {
+      return { ano, pct: (histMap[ano] / metaAnualNoAno) * 100, futuro: false };
+    }
+    const projNom = base2025 * Math.pow(1 + cagrNominalPlano, numAno - 2025);
+    return { ano, pct: (projNom / metaAnualNoAno) * 100, futuro: true };
+  });
+
+  const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#263238"); bg.addColorStop(1, "#141a1d");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  const padL = 55, padR = 30, padT = 30, padB = 34, plotW = W - padL - padR, plotH = H - padT - padB, by = H - padB;
+  const maxPct = Math.max(100, ...pontos.map(p => p.pct)) * 1.12;
+
+  ctx.font = "11px 'Segoe UI', sans-serif";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  [0, 25, 50, 75, 100].forEach(g => {
+    const y = by - (g / maxPct) * plotH;
+    ctx.strokeStyle = g === 100 ? "rgba(0, 230, 118, 0.45)" : "rgba(255,255,255,0.08)";
+    ctx.lineWidth = g === 100 ? 1.5 : 1;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillStyle = g === 100 ? "#69f0ae" : "#b0bec5";
+    ctx.fillText(g + "%", padL - 8, y);
+  });
+
+  const estilo = window.tipoGrafPrev || "barras";
+  const step = plotW / pontos.length;
+  const bw = Math.max(12, Math.min(36, step * 0.6));
+  const getX = i => padL + i * step + step / 2;
+  const getY = pct => by - (pct / maxPct) * plotH;
+
+  if (estilo === "linha") {
+    ctx.beginPath();
+    pontos.forEach((p, i) => { if (i === 0) ctx.moveTo(getX(i), getY(p.pct)); else ctx.lineTo(getX(i), getY(p.pct)); });
+    ctx.lineTo(getX(pontos.length - 1), by); ctx.lineTo(getX(0), by); ctx.closePath();
+    ctx.fillStyle = "rgba(0, 230, 118, 0.12)"; ctx.fill();
+
+    ctx.beginPath(); ctx.strokeStyle = "#00e676"; ctx.lineWidth = 3;
+    pontos.forEach((p, i) => { if (!p.futuro) { if (i === 0) ctx.moveTo(getX(i), getY(p.pct)); else ctx.lineTo(getX(i), getY(p.pct)); } });
+    ctx.stroke();
+
+    const idxAt = pontos.findIndex(p => p.ano === String(st.ano));
+    if (idxAt >= 0) {
+      ctx.beginPath(); ctx.strokeStyle = "#4fc3f7"; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
+      for (let i = idxAt; i < pontos.length; i++) {
+        if (i === idxAt) ctx.moveTo(getX(i), getY(pontos[i].pct)); else ctx.lineTo(getX(i), getY(pontos[i].pct));
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+
+  pontos.forEach((p, i) => {
+    const cx = getX(i), y = getY(p.pct), h = Math.max(2, by - y);
+    if (estilo === "barras") {
+      if (!p.futuro) {
+        const g = ctx.createLinearGradient(0, y, 0, by);
+        g.addColorStop(0, p.ano === String(st.ano) ? "#00e676" : "#2e7d32");
+        g.addColorStop(1, "#004d40");
+        ctx.fillStyle = g; ctx.fillRect(cx - bw / 2, y, bw, h);
+      } else {
+        ctx.fillStyle = "rgba(79, 195, 247, 0.22)"; ctx.fillRect(cx - bw / 2, y, bw, h);
+        ctx.strokeStyle = "#4fc3f7"; ctx.setLineDash([3, 3]); ctx.strokeRect(cx - bw / 2, y, bw, h); ctx.setLineDash([]);
+      }
+    } else {
+      ctx.fillStyle = p.futuro ? "#4fc3f7" : (p.ano === String(st.ano) ? "#ffd54f" : "#00e676");
+      ctx.beginPath(); ctx.arc(cx, y, p.ano === String(st.ano) ? 5.5 : 4, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = p.futuro ? "#81d4fa" : "#ffd54f";
+    ctx.font = "bold 10px 'Segoe UI', sans-serif";
+    ctx.fillText(p.pct.toFixed(1).replace(".", ",") + "%", cx, y - 10);
+    ctx.fillStyle = p.ano === String(st.ano) ? "#ffd54f" : "#cfd8dc";
+    ctx.font = p.ano === String(st.ano) ? "bold 11px 'Segoe UI', sans-serif" : "10.5px 'Segoe UI', sans-serif";
+    ctx.fillText(p.ano, cx, by + 16);
+  });
+}
+
+// =========================================================================
+// 5C. GRÁFICO 4 — EVOLUÇÃO PATRIMONIAL MENSAL (MAI/2019 ATÉ HOJE)
+// =========================================================================
+function registrarFechamentoMesAtual(avisar = false) {
+  const agora = new Date();
+  const ym = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}`;
+  const patAc = (st.ativos || []).filter(a => a.classe !== "RF").reduce((s, a) => s + (+a.qtd || 0) * (+a.preco || 0), 0);
+  const patSt = (st.stocks || []).reduce((s, x) => s + (+x.qtd || 0) * (+x.preco || 0) * (st.usdLive || 5.80), 0);
+  const patRF = (st.ativos || []).filter(a => a.classe === "RF").reduce((s, a) => s + (+a.qtd || 0) * (+a.preco || 0), 0);
+  const rAt = (st.reserva?.itens || []).reduce((s, it) => s + (+it.qtd || 0) * (+it.pu || 0), 0);
+  const rvAt = (st.reservaValor?.itens || []).reduce((s, it) => s + (+it.qtd || 0) * (+it.pu || 0), 0);
+
+  const rvTot = +(patAc + patSt).toFixed(2);
+  const rfTot = +(patRF + (st.reserva?.contarPat ? rAt : 0) + (st.reservaValor?.contarPat ? rvAt : 0)).toFixed(2);
+
+  if (!Array.isArray(st.patrimonioMensal)) st.patrimonioMensal = [];
+  const idx = st.patrimonioMensal.findIndex(r => r[0] === ym);
+  const metaAnt = idx >= 0 ? (+st.patrimonioMensal[idx][3] || 0)
+    : (st.patrimonioMensal.length ? +((+st.patrimonioMensal[st.patrimonioMensal.length - 1][3] || 280568.73) * 1.015).toFixed(2) : 280568.73);
+
+  const reg = [ym, rvTot, rfTot, metaAnt];
+  if (idx >= 0) st.patrimonioMensal[idx] = reg;
+  else st.patrimonioMensal.push(reg);
+
+  st.patrimonioMensal.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  st.histPat = derivarHistPatAnual(st.patrimonioMensal);
+  salvarLocal();
+  desenharPatrimonioMensal();
+  if (avisar) alert(`✅ Fechamento de ${ym} atualizado!\n• Renda Variável: ${fmt(rvTot)}\n• Renda Fixa: ${fmt(rfTot)}\n• Patrimônio Total: ${fmt(rvTot + rfTot)}`);
+}
+
+function desenharPatrimonioMensal() {
+  const cv = document.getElementById("cvPatrimonioMensal");
+  const diag = document.getElementById("txtDiagnosticoPatMensal");
+  if (!cv || !diag) return;
+
+  const periodo = document.getElementById("selPeriodoPatMensal")?.value || "TUDO";
+  const mostrarMeta = document.getElementById("chkMetaPatMensal")?.checked !== false;
+  const estilo = window.tipoPatMensal || "empilhado";
+  const mesesNomes = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+
+  let serie = (st.patrimonioMensal || []).map(r => {
+    const [ym, rv, rf, meta] = [String(r[0]), +r[1] || 0, +r[2] || 0, +r[3] || 0];
+    const [ano, mes] = ym.split("-");
+    const mIdx = Math.max(0, parseInt(mes || "1", 10) - 1);
+    return { ym, ano, mIdx, lbl: `${mesesNomes[mIdx]}/${ano.slice(2)}`, rv, rf, tot: +(rv + rf).toFixed(2), meta };
+  });
+
+  if (periodo === "POS_2022") serie = serie.filter(s => s.ym >= "2022-01");
+  else if (periodo === "24M") serie = serie.slice(-24);
+  else if (periodo === "12M") serie = serie.slice(-12);
+
+  if (!serie.length) return;
+
+  const prim = serie[0];
+  const ult = serie[serie.length - 1];
+  const recorde = serie.reduce((m, s) => s.tot > m.tot ? s : m, serie[0]);
+  const mult = prim.tot > 0 ? (ult.tot / prim.tot) : 1;
+  const difMeta = ult.tot - ult.meta;
+  const pctRv = ult.tot > 0 ? ((ult.rv / ult.tot) * 100) : 0;
+
+  diag.innerHTML = `De <b>${prim.lbl}</b> (${fmt(prim.tot)}) até <b>${ult.lbl}</b> (<b style="color:#ffd54f">${fmt(ult.tot)}</b> — multiplicação de <b>${mult.toFixed(1).replace(".", ",")}x</b>) | Composição atual: <b>${pctRv.toFixed(1).replace(".", ",")}% RV</b> / <b>${(100 - pctRv).toFixed(1).replace(".", ",")}% RF</b> | Pico histórico: <b>${recorde.lbl}</b> (${fmt(recorde.tot)}) | Vs. Meta Planilha: <b style="color:${difMeta >= 0 ? '#69f0ae' : '#ff8a80'}">${difMeta >= 0 ? '+' : ''}${fmt(difMeta)}</b>.`;
+
+  const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#263238"); bg.addColorStop(1, "#141a1d");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  const padL = 88, padR = 30, padT = 28, padB = 34, plotW = W - padL - padR, plotH = H - padT - padB, by = H - padB;
+  const valsMax = serie.map(s => Math.max(s.tot, s.rv, mostrarMeta ? s.meta : 0));
+  const maxV = Math.max(...valsMax, 10000) * 1.12;
+
+  ctx.font = "10.5px 'Segoe UI', sans-serif";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  for (let i = 0; i <= 5; i++) {
+    const v = (maxV / 5) * i, y = by - (v / maxV) * plotH;
+    ctx.strokeStyle = i === 0 ? "rgba(255,255,255,0.25)" : "rgba(255,255,255,0.07)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillStyle = "#b0bec5";
+    ctx.fillText(i === 0 ? "R$ 0" : fmt(v), padL - 8, y);
+  }
+
+  const step = plotW / serie.length;
+  const getX = i => padL + i * step + step / 2;
+  const getY = v => by - (Math.max(0, v) / maxV) * plotH;
+
+  if (estilo === "empilhado") {
+    const bw = Math.max(4, Math.min(26, step * 0.68));
+    serie.forEach((s, i) => {
+      const cx = getX(i);
+      const hRv = (Math.max(0, s.rv) / maxV) * plotH;
+      const hRf = (Math.max(0, s.rf) / maxV) * plotH;
+      if (hRv > 0) {
+        ctx.fillStyle = "#29b6f6";
+        ctx.fillRect(cx - bw / 2, by - hRv, bw, hRv);
+      }
+      if (hRf > 0) {
+        ctx.fillStyle = "#66bb6a";
+        ctx.fillRect(cx - bw / 2, by - hRv - hRf, bw, hRf);
+      }
+    });
+  } else {
+    ctx.beginPath();
+    serie.forEach((s, i) => { if (i === 0) ctx.moveTo(getX(i), getY(s.tot)); else ctx.lineTo(getX(i), getY(s.tot)); });
+    ctx.lineTo(getX(serie.length - 1), by); ctx.lineTo(getX(0), by); ctx.closePath();
+    ctx.fillStyle = "rgba(41, 182, 246, 0.14)"; ctx.fill();
+
+    ctx.beginPath(); ctx.strokeStyle = "#29b6f6"; ctx.lineWidth = 2.6;
+    serie.forEach((s, i) => { if (i === 0) ctx.moveTo(getX(i), getY(s.tot)); else ctx.lineTo(getX(i), getY(s.tot)); });
+    ctx.stroke();
+
+    ctx.beginPath(); ctx.strokeStyle = "#66bb6a"; ctx.lineWidth = 1.8;
+    serie.forEach((s, i) => { if (i === 0) ctx.moveTo(getX(i), getY(s.rf)); else ctx.lineTo(getX(i), getY(s.rf)); });
+    ctx.stroke();
+  }
+
+  if (mostrarMeta) {
+    ctx.save();
+    ctx.beginPath(); ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+    serie.forEach((s, i) => { if (i === 0) ctx.moveTo(getX(i), getY(s.meta)); else ctx.lineTo(getX(i), getY(s.meta)); });
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  serie.forEach((s, i) => {
+    const cx = getX(i);
+    if (s.ym === "2021-12") {
+      ctx.textAlign = "center"; ctx.fillStyle = "#ff8a80"; ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
+      ctx.fillText("▼ Saque -72k", cx, getY(s.tot) - 8);
+    } else if (s.ym === recorde.ym || i === serie.length - 1) {
+      ctx.textAlign = "center"; ctx.fillStyle = "#ffd54f"; ctx.font = "bold 10px 'Segoe UI', sans-serif";
+      ctx.fillText((s.tot / 1000).toFixed(1).replace(".", ",") + "k", cx, getY(s.tot) - 8);
+    }
+
+    const mostrarEixo = serie.length <= 24 || s.mIdx === 0 || (serie.length <= 48 && s.mIdx === 6);
+    if (mostrarEixo) {
+      ctx.textAlign = "center"; ctx.fillStyle = "#cfd8dc"; ctx.font = "10px 'Segoe UI', sans-serif";
+      ctx.fillText(s.lbl, cx, by + 16);
+    }
+  });
+}
 // =========================================================================
 // 6. ABA 3 — PROVENTOS, INVESTIDOR10 PRO, MDI, TWR & IMPOSTO DE RENDA
 // =========================================================================
@@ -2432,7 +2809,6 @@ function toggleTravaHistorico() {
 function sincronizarCaixaProventos() {
   const anoStr = String(st.ano);
   const proxAnoStr = String(st.ano + 1);
-
   const meses2027 = st.proventosMensal[proxAnoStr] || Array(12).fill(0);
   st.pago2027 = +meses2027.reduce((s, v) => s + (+v || 0), 0).toFixed(2);
   st.prov2027 = +(st.proventosLista || [])
@@ -2444,7 +2820,6 @@ function sincronizarCaixaProventos() {
     const prov2026Aberto = (st.proventosLista || [])
       .filter(p => p.status === "A Receber" && p.dataPag && p.dataPag.startsWith("2026-"))
       .reduce((s, p) => s + (+p.liquido || 0), 0);
-
     if (typeof st.pago !== "number" || st.pago <= 0) st.pago = 23711.15;
     st.prov = +(prov2026Aberto > 0 ? prov2026Aberto : (typeof st.prov === "number" ? st.prov : 293.41)).toFixed(2);
   } else {
@@ -2469,7 +2844,6 @@ function importarTextoInvestidor10() {
 
   const parseBR = s => parseFloat(String(s || "0").replace(/[R$\s.]/g, "").replace(",", ".")) || 0;
   const toISO = d => (d && d.includes("/")) ? d.trim().split("/").reverse().join("-") : (d || "").trim();
-
   const linhasBrutas = texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   const blocos = [];
   let buffer = "";
@@ -2484,49 +2858,31 @@ function importarTextoInvestidor10() {
   });
   if (buffer) blocos.push(buffer);
 
-  let novos = 0;
-  let atualizados = 0;
-  let ignoradosPassado = 0;
-  let duplicados = 0;
-    blocos.forEach(bloco => {
+  let novos = 0, atualizados = 0, ignoradosPassado = 0, duplicados = 0;
+  blocos.forEach(bloco => {
     const matchTicker = bloco.match(/\b([A-Z]{4}\d{1,2})\b/);
     const matchStatus = bloco.match(/\b(A Receber|Pago)\b/i);
     const datas = bloco.match(/\b\d{2}\/\d{2}\/\d{4}\b/g) || [];
     const valoresR = bloco.match(/R\$\s*[\d.,]+/g) || [];
-
     if (!matchTicker || !matchStatus || datas.length < 2 || valoresR.length < 1) return;
 
     const ativo = matchTicker[1].toUpperCase();
     const status = matchStatus[1].toLowerCase() === "pago" ? "Pago" : "A Receber";
     const tipoMatch = bloco.match(/\b(Dividendos?|JCP|JSCP|Rendimento|Bonifica[çc][ãa]o)\b/i);
     const tipo = tipoMatch ? (tipoMatch[1].toUpperCase().startsWith("J") ? "JSCP" : "Dividendos") : "Dividendos";
+    const dataCom = toISO(datas[0]), dataPag = toISO(datas[1]);
 
-    const dataCom = toISO(datas[0]);
-    const dataPag = toISO(datas[1]);
-
-    if (dataPag < DATA_CORTE_HISTORICO) {
-      ignoradosPassado++;
-      return;
-    }
+    if (dataPag < DATA_CORTE_HISTORICO) { ignoradosPassado++; return; }
 
     const cols = bloco.split(/\t+/).map(c => c.trim());
     const idxDataPag = cols.findIndex(c => c.includes(datas[1]));
-    let qtd = 0;
-    if (idxDataPag >= 0 && cols[idxDataPag + 1]) {
-      qtd = parseBR(cols[idxDataPag + 1]);
-    }
-
+    const qtd = (idxDataPag >= 0 && cols[idxDataPag + 1]) ? parseBR(cols[idxDataPag + 1]) : 0;
     const bruto = valoresR.length >= 2 ? parseBR(valoresR[valoresR.length - 2]) : parseBR(valoresR[0]);
     const liquido = parseBR(valoresR[valoresR.length - 1]);
-
     if (liquido <= 0) return;
 
     const idxExistente = (st.proventosLista || []).findIndex(p =>
-      p.ativo === ativo &&
-      p.dataCom === dataCom &&
-      p.dataPag === dataPag &&
-      p.tipo === tipo &&
-      Math.abs((+p.qtd || 0) - qtd) < 1
+      p.ativo === ativo && p.dataCom === dataCom && p.dataPag === dataPag && p.tipo === tipo && Math.abs((+p.qtd || 0) - qtd) < 1
     );
 
     if (idxExistente >= 0) {
@@ -2536,9 +2892,7 @@ function importarTextoInvestidor10() {
           const [ano, mes] = dataPag.split("-");
           const idxMes = parseInt(mes, 10) - 1;
           if (!st.proventosMensal[ano]) st.proventosMensal[ano] = Array(12).fill(0);
-          if (idxMes >= 0 && idxMes < 12) {
-            st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + liquido).toFixed(2);
-          }
+          if (idxMes >= 0 && idxMes < 12) st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + liquido).toFixed(2);
           if (ano === "2026") {
             st.pago = +((+st.pago || 0) + liquido).toFixed(2);
             st.prov = +Math.max(0, (+st.prov || 0) - liquido).toFixed(2);
@@ -2546,46 +2900,28 @@ function importarTextoInvestidor10() {
         }
         st.proventosLista[idxExistente] = { ...ant, status, dataCom, qtd, bruto, liquido };
         atualizados++;
-      } else {
-        duplicados++;
-      }
+      } else duplicados++;
       return;
     }
 
-    st.proventosLista.unshift({
-      id: Date.now() + Math.random(),
-      ativo, status, tipo, dataCom, dataPag, qtd, bruto, liquido
-    });
-
+    st.proventosLista.unshift({ id: Date.now() + Math.random(), ativo, status, tipo, dataCom, dataPag, qtd, bruto, liquido });
     if (status === "Pago" && dataPag.includes("-")) {
       const [ano, mes] = dataPag.split("-");
       const idxMes = parseInt(mes, 10) - 1;
       if (!st.proventosMensal[ano]) st.proventosMensal[ano] = Array(12).fill(0);
-      if (idxMes >= 0 && idxMes < 12) {
-        st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + liquido).toFixed(2);
-      }
-      if (ano === "2026") {
-        st.pago = +((+st.pago || 0) + liquido).toFixed(2);
-      }
+      if (idxMes >= 0 && idxMes < 12) st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + liquido).toFixed(2);
+      if (ano === "2026") st.pago = +((+st.pago || 0) + liquido).toFixed(2);
     }
     novos++;
   });
 
   if (novos === 0 && atualizados === 0 && duplicados === 0 && ignoradosPassado === 0) {
-    alert("⚠️ Nenhuma linha válida encontrada. Selecione as linhas da tabela de proventos no Investidor10 e copie.");
-    return;
+    return alert("⚠️ Nenhuma linha válida encontrada. Selecione as linhas da tabela de proventos no Investidor10 e copie.");
   }
-
   if (box) box.value = "";
   sincronizarCaixaProventos();
   renderAba3();
-  alert(
-    `✅ Importação concluída!\n` +
-    `• Novos lançamentos: ${novos}\n` +
-    `• Atualizados (ex: baixa para Pago): ${atualizados}\n` +
-    `• Já existentes (mantidos): ${duplicados}\n` +
-    `• Histórico anterior a 01/12/2026 (protegido): ${ignoradosPassado}`
-  );
+  alert(`✅ Importação concluída!\n• Novos: ${novos}\n• Atualizados: ${atualizados}\n• Já existentes: ${duplicados}\n• Histórico < 01/12/2026 protegido: ${ignoradosPassado}`);
 }
 
 function darBaixaProvento(id) {
@@ -2596,9 +2932,7 @@ function darBaixaProvento(id) {
     const [ano, mes] = item.dataPag.split("-");
     const idxMes = parseInt(mes, 10) - 1;
     if (!st.proventosMensal[ano]) st.proventosMensal[ano] = Array(12).fill(0);
-    if (idxMes >= 0 && idxMes < 12) {
-      st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + (+item.liquido || 0)).toFixed(2);
-    }
+    if (idxMes >= 0 && idxMes < 12) st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + (+item.liquido || 0)).toFixed(2);
     if (ano === "2026") {
       st.pago = +((+st.pago || 0) + (+item.liquido || 0)).toFixed(2);
       st.prov = +Math.max(0, (+st.prov || 0) - (+item.liquido || 0)).toFixed(2);
@@ -2651,7 +2985,6 @@ function renderTabelaProventos() {
 
   const fAtivo = (selAtivo && selAtivo.value || "").toUpperCase().trim();
   const ordemData = document.getElementById("ordemProvData")?.value || "ASC";
-
   const lista = (st.proventosLista || [])
     .filter(p => (fStatus === "TODOS" || p.status === fStatus) && (!fAtivo || p.ativo.includes(fAtivo)))
     .sort((a, b) => {
@@ -2691,7 +3024,7 @@ function renderAba3() {
 
   const provPorMes = {};
   (st.proventosLista || []).forEach(p => {
-        if (p.status === "A Receber" && p.dataPag && p.dataPag >= "2027-01-01") {
+    if (p.status === "A Receber" && p.dataPag && p.dataPag >= "2027-01-01") {
       const [ano, mes] = p.dataPag.split("-");
       const idxM = parseInt(mes, 10) - 1;
       if (idxM >= 0 && idxM < 12) {
@@ -2726,9 +3059,7 @@ function renderAba3() {
         const pg = +v || 0, pr = +valsPr[i] || 0, totMes = pg + pr;
         totAno += totMes; somaColunas[i] += totMes;
         const badgeProv = pr > 0 ? `<div style="font-size:9.5px;color:#0277bd;font-weight:bold;margin-top:2px" title="Provisionado">⏳ +${fmt(pr)}</div>` : "";
-        if (bloqueado) {
-          return `<td style="color:#546e7a;font-size:11px">${fmt(pg)}${badgeProv}</td>`;
-        }
+        if (bloqueado) return `<td style="color:#546e7a;font-size:11px">${fmt(pg)}${badgeProv}</td>`;
         return `<td><input type="number" step="0.01" value="${pg.toFixed(2)}" style="width:62px;font-size:11px;padding:2px" onchange="editarCelulaProvento('${ano}',${i},this.value)">${badgeProv}</td>`;
       }).join("");
 
@@ -2747,19 +3078,15 @@ function renderAba3() {
   if (document.getElementById("a3Media12m")) document.getElementById("a3Media12m").textContent = fmt(media12m);
   if (document.getElementById("a3Meta5kTxt")) document.getElementById("a3Meta5kTxt").textContent = `${((media12m / 5000) * 100).toFixed(2).replace(".", ",")}% da Meta 1 (R$ 5.000/mês)`;
   if (document.getElementById("a3Tot12m")) document.getElementById("a3Tot12m").textContent = fmt(tot12m);
-  
-    const soma2022a2027 = anos
-    .filter(a => +a >= 2022)
-    .reduce((acc, a) => {
-      const pg = (st.proventosMensal[a] || []).reduce((s, v) => s + (+v || 0), 0);
-      const pr = (provPorMes[a] || []).reduce((s, v) => s + (+v || 0), 0);
-      return acc + pg + pr;
-    }, 0);
 
-  if (document.getElementById("a3Tot12m")) document.getElementById("a3Tot12m").textContent = fmt(tot12m);
+  const soma2022a2027 = anos.filter(a => +a >= 2022).reduce((acc, a) => {
+    const pg = (st.proventosMensal[a] || []).reduce((s, v) => s + (+v || 0), 0);
+    const pr = (provPorMes[a] || []).reduce((s, v) => s + (+v || 0), 0);
+    return acc + pg + pr;
+  }, 0);
   if (document.getElementById("a3TotGeral")) document.getElementById("a3TotGeral").textContent = `Histórico 2019–2027: ${fmt(somaGeral)} (2022–2027: ${fmt(soma2022a2027)})`;
-  
   if (document.getElementById("a3CobPct")) document.getElementById("a3CobPct").textContent = ((media12m / desp) * 100).toFixed(1).replace(".", ",") + "%";
+
   const p5k = Math.min(100, (media12m / 5000) * 100), p9k = Math.min(100, (media12m / 9000) * 100);
   if (document.getElementById("a3Pct5k")) document.getElementById("a3Pct5k").textContent = p5k.toFixed(1) + "%";
   if (document.getElementById("a3Bar5k")) document.getElementById("a3Bar5k").style.width = p5k + "%";
@@ -2767,6 +3094,7 @@ function renderAba3() {
   if (document.getElementById("a3Pct9k")) document.getElementById("a3Pct9k").textContent = p9k.toFixed(1) + "%";
   if (document.getElementById("a3Bar9k")) document.getElementById("a3Bar9k").style.width = p9k + "%";
   if (document.getElementById("a3Bar9kTxt")) document.getElementById("a3Bar9kTxt").textContent = `${fmt(media12m)} / R$ 9.000,00`;
+
   const real = (+document.getElementById("real").value || 20) / 100, inf = (+document.getElementById("inf").value || 5) / 100, nom = (1 + real) * (1 + inf) - 1;
   const proj2038 = media12m * Math.pow(1 + nom, Math.max(1, 2038 - st.ano));
   if (document.getElementById("a3Proj2038Txt")) document.getElementById("a3Proj2038Txt").textContent = `Projeção 2038 (CAGR ${(nom*100).toFixed(1)}%): ${fmt(proj2038)}/mês`;
@@ -2840,7 +3168,7 @@ function desenharGraficoProventos() {
 
   const provPorMes = {};
   (st.proventosLista || []).forEach(p => {
-   if (p.status === "A Receber" && p.dataPag && p.dataPag >= "2027-01-01") {
+    if (p.status === "A Receber" && p.dataPag && p.dataPag >= "2027-01-01") {
       const [ano, mes] = p.dataPag.split("-");
       const idxM = parseInt(mes, 10) - 1;
       if (idxM >= 0 && idxM < 12) {
@@ -3041,10 +3369,8 @@ const GRUPOS_ORC_PADRAO = {
     ]
   },
   normal: {
-    salProj: 24671.04, salReal: 0,
-    outProj: 0,        outReal: 0,
-    dizProj: 2467.10,  dizReal: 0,
-    apRecProj: 0,      apRecReal: 0,
+    salProj: 24671.04, salReal: 0, outProj: 0, outReal: 0,
+    dizProj: 2467.10,  dizReal: 0, apRecProj: 0, apRecReal: 0,
     grupos: [
       { id: 'fixas', nome: '1. DESPESAS FIXAS', col: 'esq', cor: '#1565c0', itens: [
         { desc: 'Condomínio + Água', proj: 1185.00, real: 0, pago: false },
@@ -3079,7 +3405,6 @@ const GRUPOS_ORC_PADRAO = {
     ]
   }
 };
-
 function clonarObjOrc(o) { return JSON.parse(JSON.stringify(o)); }
 
 function getMesOrc(mes) {
@@ -3282,14 +3607,8 @@ function renderOrcamento() {
 
   const saldoProj = recTotProj - despTotProj;
   const saldoReal = recTotReal - despTotReal;
-
-  const elSP = document.getElementById('a4SaldoProj');
-  elSP.textContent = fmt(saldoProj);
-  elSP.style.color = saldoProj >= 0 ? '#2e7d32' : '#c62828';
-
-  const elSR = document.getElementById('a4SaldoReal');
-  elSR.textContent = fmt(saldoReal);
-  elSR.style.color = saldoReal >= 0 ? '#2e7d32' : '#c62828';
+  const elSP = document.getElementById('a4SaldoProj'); elSP.textContent = fmt(saldoProj); elSP.style.color = saldoProj >= 0 ? '#2e7d32' : '#c62828';
+  const elSR = document.getElementById('a4SaldoReal'); elSR.textContent = fmt(saldoReal); elSR.style.color = saldoReal >= 0 ? '#2e7d32' : '#c62828';
 
   document.getElementById('a4DifAPagar').textContent = fmt(difAPagar);
   document.getElementById('a4DespTotProj').textContent = fmt(despTotProj);
@@ -3353,8 +3672,9 @@ function desenharPizzaOrc(resumoGrupos) {
     </div>`;
   }).join('');
 }
+
 // =========================================================================
-// 8. ABA 5 — BENCHMARKING WARREN BUFFETT (PDP) & METAS EXPULSÓRIA (2026–2038)
+// 8. ABA 5 — BENCHMARKING WARREN BUFFETT (PDP) & METAS EXPULSÓRIA
 // =========================================================================
 function editarBenchmark(idx, campo, val) {
   if (!st.benchmarking || !st.benchmarking[idx]) return;
@@ -3389,7 +3709,6 @@ function recalcularMetasPorCagr(semConfirm = false, anoBase = 2026) {
   renderAba5();
   calcular(false);
 }
-
 function addAnoMetaExpulsoria() {
   const ano = prompt("Digite o novo ano de meta (ex: 2039):");
   if (!ano || !/^\d{4}$/.test(ano.trim())) return;
@@ -3454,9 +3773,7 @@ function desenharGraficoRentabHist(lista) {
     const twrAno = (st.rentabilidadeTWR && st.rentabilidadeTWR[anoStr]) || Array(12).fill(0);
     for (let m = 0; m < 12; m++) {
       pontos.push({
-        ano: anoStr,
-        mesIdx: m,
-        label: `${mesesNomes[m]}/${anoStr}`,
+        ano: anoStr, mesIdx: m, label: `${mesesNomes[m]}/${anoStr}`,
         cart: +twrAno[m] || 0,
         idiv: (idivMensal[anoStr] && idivMensal[anoStr][m]) ?? 0,
         cdi:  (cdiMensal[anoStr]  && cdiMensal[anoStr][m])  ?? 0,
@@ -3467,25 +3784,22 @@ function desenharGraficoRentabHist(lista) {
     }
   });
 
-  const montarSerieMensal = (campo) => {
+  const montarSerieMensal = campo => {
     let fator = 1;
     return pontos.map(p => {
       const v = (+p[campo] || 0) / 100;
-      if (modo === "ACUM") {
-        fator *= (1 + v);
-        return +((fator - 1) * 100).toFixed(2);
-      }
+      if (modo === "ACUM") { fator *= (1 + v); return +((fator - 1) * 100).toFixed(2); }
       return +(v * 100).toFixed(2);
     });
   };
 
   const todasSeries = [
-    { id: "chkGrafCart", nome: "Carteira", cor: "#1565c0", grossura: 2.8, dash: new Array(), vals: montarSerieMensal("cart") },
-    { id: "chkGrafIdiv", nome: "IDIV",     cor: "#00897b", grossura: 2.1, dash: new Array(), vals: montarSerieMensal("idiv") },
-    { id: "chkGrafCdi",  nome: "CDI",      cor: "#ef6c00", grossura: 2.0, dash: new Array(), vals: montarSerieMensal("cdi") },
-    { id: "chkGrafIbov", nome: "IBOV",     cor: "#2e7d32", grossura: 1.9, dash: new Array(), vals: montarSerieMensal("ibov") },
+    { id: "chkGrafCart", nome: "Carteira", cor: "#1565c0", grossura: 2.8, dash: [], vals: montarSerieMensal("cart") },
+    { id: "chkGrafIdiv", nome: "IDIV",     cor: "#00897b", grossura: 2.1, dash: [], vals: montarSerieMensal("idiv") },
+    { id: "chkGrafCdi",  nome: "CDI",      cor: "#ef6c00", grossura: 2.0, dash: [], vals: montarSerieMensal("cdi") },
+    { id: "chkGrafIbov", nome: "IBOV",     cor: "#2e7d32", grossura: 1.9, dash: [], vals: montarSerieMensal("ibov") },
     { id: "chkGrafUsd",  nome: "Dólar",    cor: "#d81b60", grossura: 1.8, dash: new Array(6, 3), vals: montarSerieMensal("usd") },
-    { id: "chkGrafIpca", nome: "IPCA",     cor: "#8e24aa", grossura: 1.8, dash: new Array(4, 4), vals: montarSerieMensal("ipca") }
+    { id: "chkGrafIpca", nome: "IPCA",     cor: "#8e24aa", grossura: 1.8, dash: new Array(4, 4), vals: montarSerieMensal("ipca") }  
   ];
 
   const series = todasSeries.filter(s => {
@@ -3493,32 +3807,17 @@ function desenharGraficoRentabHist(lista) {
     return !el || el.checked;
   });
 
-  if (!cv._anim) {
-    cv._anim = { hoverAtivo: false, alvoMouseX: null, atualGuiaX: null, atualCardX: null, rafId: null };
-  }
-
+  if (!cv._anim) cv._anim = { hoverAtivo: false, alvoMouseX: null, atualGuiaX: null, atualCardX: null, rafId: null };
   const agendarQuadro = () => {
     if (cv._anim.rafId) return;
-    cv._anim.rafId = requestAnimationFrame(() => {
-      cv._anim.rafId = null;
-      desenharGraficoRentabHist(cv._listaRentab);
-    });
+    cv._anim.rafId = requestAnimationFrame(() => { cv._anim.rafId = null; desenharGraficoRentabHist(cv._listaRentab); });
   };
 
   if (!cv._eventosConfigurados) {
     cv._eventosConfigurados = true;
     cv.style.cursor = "crosshair";
-    cv.addEventListener("mousemove", ev => {
-      const r = cv.getBoundingClientRect();
-      cv._anim.hoverAtivo = true;
-      cv._anim.alvoMouseX = ev.clientX - r.left;
-      agendarQuadro();
-    });
-    cv.addEventListener("mouseleave", () => {
-      cv._anim.hoverAtivo = false;
-      cv._anim.alvoMouseX = null;
-      agendarQuadro();
-    });
+    cv.addEventListener("mousemove", ev => { const r = cv.getBoundingClientRect(); cv._anim.hoverAtivo = true; cv._anim.alvoMouseX = ev.clientX - r.left; agendarQuadro(); });
+    cv.addEventListener("mouseleave", () => { cv._anim.hoverAtivo = false; cv._anim.alvoMouseX = null; agendarQuadro(); });
   }
 
   const ctx = cv.getContext("2d");
@@ -3526,15 +3825,12 @@ function desenharGraficoRentabHist(lista) {
   const rect = cv.getBoundingClientRect();
   const W = Math.max(320, rect.width || 760);
   const H = 300;
-  cv.width = W * dpr;
-  cv.height = H * dpr;
-  ctx.scale(dpr, dpr);
-  ctx.clearRect(0, 0, W, H);
+  cv.width = W * dpr; cv.height = H * dpr;
+  ctx.scale(dpr, dpr); ctx.clearRect(0, 0, W, H);
 
   if (!series.length) {
     ctx.fillStyle = dark ? "#b0bec5" : "#546e7a";
-    ctx.font = "13px 'Segoe UI', sans-serif";
-    ctx.textAlign = "center";
+    ctx.font = "13px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
     ctx.fillText("Marque pelo menos uma opção acima (Carteira, IDIV, CDI, IBOV, Dólar ou IPCA).", W / 2, H / 2);
     return;
   }
@@ -3544,75 +3840,44 @@ function desenharGraficoRentabHist(lista) {
   const minV = Math.min(...todosVals, 0) * 1.12;
   const rangeV = Math.max(1, maxV - minV);
 
-  const larguraCard = 215;
-  const padL = 56, padR = larguraCard + 28, padT = 36, padB = 34;
-  const plotW = W - padL - padR;
-  const plotH = H - padT - padB;
+  const larguraCard = 215, padL = 56, padR = larguraCard + 28, padT = 36, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
   const getX = i => padL + (pontos.length > 1 ? (i / (pontos.length - 1)) * plotW : plotW / 2);
   const getY = v => padT + ((maxV - v) / rangeV) * plotH;
 
-  const repousoCardX = W - larguraCard - 10;
-  const repousoGuiaX = getX(pontos.length - 1);
-  let alvoGuiaX = repousoGuiaX;
-  let alvoCardX = repousoCardX;
-  let idxAtivo = pontos.length - 1;
-
+  let alvoGuiaX = getX(pontos.length - 1), alvoCardX = W - larguraCard - 10, idxAtivo = pontos.length - 1;
   if (cv._anim.hoverAtivo && cv._anim.alvoMouseX !== null) {
     alvoGuiaX = Math.max(padL, Math.min(padL + plotW, cv._anim.alvoMouseX));
     let menorDist = Infinity;
-    pontos.forEach((_, idx) => {
-      const d = Math.abs(alvoGuiaX - getX(idx));
-      if (d < menorDist) { menorDist = d; idxAtivo = idx; }
-    });
-    alvoCardX = (alvoGuiaX + 18 + larguraCard <= W - 8)
-      ? (alvoGuiaX + 18)
-      : Math.max(padL + 8, alvoGuiaX - larguraCard - 18);
+    pontos.forEach((_, idx) => { const d = Math.abs(alvoGuiaX - getX(idx)); if (d < menorDist) { menorDist = d; idxAtivo = idx; } });
+    alvoCardX = (alvoGuiaX + 18 + larguraCard <= W - 8) ? (alvoGuiaX + 18) : Math.max(padL + 8, alvoGuiaX - larguraCard - 18);
   }
-
   if (cv._anim.atualGuiaX === null) cv._anim.atualGuiaX = alvoGuiaX;
   if (cv._anim.atualCardX === null) cv._anim.atualCardX = alvoCardX;
+  cv._anim.atualGuiaX += (alvoGuiaX - cv._anim.atualGuiaX) * 0.24;
+  cv._anim.atualCardX += (alvoCardX - cv._anim.atualCardX) * 0.24;
+  const precisaContinuar = Math.abs(alvoGuiaX - cv._anim.atualGuiaX) > 0.35 || Math.abs(alvoCardX - cv._anim.atualCardX) > 0.35;
 
-  const suavidade = 0.24;
-  cv._anim.atualGuiaX += (alvoGuiaX - cv._anim.atualGuiaX) * suavidade;
-  cv._anim.atualCardX += (alvoCardX - cv._anim.atualCardX) * suavidade;
-
-  const precisaContinuar =
-    Math.abs(alvoGuiaX - cv._anim.atualGuiaX) > 0.35 ||
-    Math.abs(alvoCardX - cv._anim.atualCardX) > 0.35;
-
-  ctx.font = "11px 'Segoe UI', sans-serif";
-  ctx.textAlign = "right";
-  ctx.textBaseline = "middle";
+  ctx.font = "11px 'Segoe UI', sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
   for (let g = 0; g <= 4; g++) {
-    const val = minV + (rangeV * g) / 4;
-    const y = getY(val);
-    ctx.strokeStyle = dark ? "#2c3e50" : "#eceff1";
-    ctx.lineWidth = 1;
+    const val = minV + (rangeV * g) / 4, y = getY(val);
+    ctx.strokeStyle = dark ? "#2c3e50" : "#eceff1"; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
-    ctx.fillStyle = dark ? "#b0bec5" : "#546e7a";
-    ctx.fillText(val.toFixed(0) + "%", padL - 6, y);
+    ctx.fillStyle = dark ? "#b0bec5" : "#546e7a"; ctx.fillText(val.toFixed(0) + "%", padL - 6, y);
   }
 
   const y0 = getY(0);
-  ctx.strokeStyle = dark ? "#546e7a" : "#b0bec5";
-  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = dark ? "#546e7a" : "#b0bec5"; ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(W - padR, y0); ctx.stroke();
 
   if (cv._anim.hoverAtivo || precisaContinuar) {
-    const gx = cv._anim.atualGuiaX;
-    ctx.save();
-    ctx.strokeStyle = dark ? "rgba(144, 202, 249, 0.7)" : "rgba(21, 101, 192, 0.55)";
-    ctx.lineWidth = 1.3;
-    ctx.setLineDash(new Array(4, 4));
-    ctx.beginPath();
-    ctx.moveTo(gx, padT);
-    ctx.lineTo(gx, H - padB);
-    ctx.stroke();
+    ctx.save(); ctx.strokeStyle = dark ? "rgba(144, 202, 249, 0.7)" : "rgba(21, 101, 192, 0.55)";
+    ctx.lineWidth = 1.3; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(cv._anim.atualGuiaX, padT); ctx.lineTo(cv._anim.atualGuiaX, H - padB); ctx.stroke();
     ctx.restore();
   }
 
-  ctx.textAlign = "center";
-  ctx.textBaseline = "top";
+  ctx.textAlign = "center"; ctx.textBaseline = "top";
   pontos.forEach((p, i) => {
     if (p.mesIdx === 0) {
       const destacado = (pontos[idxAtivo].ano === p.ano);
@@ -3622,36 +3887,20 @@ function desenharGraficoRentabHist(lista) {
     }
   });
 
-  let lx = padL;
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  ctx.font = "11px 'Segoe UI', sans-serif";
+  let lx = padL; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "11px 'Segoe UI', sans-serif";
   series.forEach(s => {
-    ctx.fillStyle = s.cor;
-    ctx.fillRect(lx, 14, 12, 4);
-    ctx.fillStyle = dark ? "#eceff1" : "#263238";
-    ctx.fillText(s.nome, lx + 16, 16);
+    ctx.fillStyle = s.cor; ctx.fillRect(lx, 14, 12, 4);
+    ctx.fillStyle = dark ? "#eceff1" : "#263238"; ctx.fillText(s.nome, lx + 16, 16);
     lx += ctx.measureText(s.nome).width + 28;
   });
 
   series.forEach(s => {
-    ctx.save();
-    ctx.strokeStyle = s.cor;
-    ctx.lineWidth = s.grossura;
-    ctx.lineJoin = "round";
-    ctx.setLineDash(s.dash);
+    ctx.save(); ctx.strokeStyle = s.cor; ctx.lineWidth = s.grossura; ctx.lineJoin = "round"; ctx.setLineDash(s.dash);
     ctx.beginPath();
+    s.vals.forEach((v, i) => { const x = getX(i), y = getY(v); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+    ctx.stroke(); ctx.restore();
     s.vals.forEach((v, i) => {
-      const x = getX(i), y = getY(v);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-    ctx.restore();
-
-    s.vals.forEach((v, i) => {
-      const x = getX(i), y = getY(v);
-      const isFoco = (i === idxAtivo);
+      const x = getX(i), y = getY(v), isFoco = (i === idxAtivo);
       if (isFoco || i === s.vals.length - 1 || pontos[i].mesIdx === 11) {
         ctx.fillStyle = s.cor;
         ctx.beginPath();
@@ -3666,63 +3915,29 @@ function desenharGraficoRentabHist(lista) {
     });
   });
 
-  const ranking = series
-    .map(s => ({ nome: s.nome, cor: s.cor, val: s.vals[idxAtivo] }))
-    .sort((a, b) => b.val - a.val);
-
-  const rowH = 26;
-  const headerH = 28;
-  const cardH = headerH + ranking.length * rowH + 10;
-  const cardY = Math.max(padT, (H - cardH) / 2);
-  const cardX = cv._anim.atualCardX;
+  const ranking = series.map(s => ({ nome: s.nome, cor: s.cor, val: s.vals[idxAtivo] })).sort((a, b) => b.val - a.val);
+  const rowH = 26, headerH = 28, cardH = headerH + ranking.length * rowH + 10, cardY = Math.max(padT, (H - cardH) / 2), cardX = cv._anim.atualCardX;
 
   ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.20)";
-  ctx.shadowBlur = 12;
-  ctx.shadowOffsetY = 3;
   ctx.fillStyle = dark ? "rgba(37, 43, 49, 0.96)" : "rgba(255, 255, 255, 0.96)";
   ctx.strokeStyle = cv._anim.hoverAtivo ? (dark ? "#90caf9" : "#1565c0") : (dark ? "#37474f" : "#cfd8dc");
   ctx.lineWidth = cv._anim.hoverAtivo ? 1.5 : 1;
   ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(cardX, cardY, larguraCard, cardH, 8);
-  else ctx.rect(cardX, cardY, larguraCard, cardH);
-  ctx.fill();
-  ctx.shadowColor = "transparent";
-  ctx.stroke();
+  if (ctx.roundRect) ctx.roundRect(cardX, cardY, larguraCard, cardH, 8); else ctx.rect(cardX, cardY, larguraCard, cardH);
+  ctx.fill(); ctx.stroke();
 
-  const tituloCard = pontos[idxAtivo].label;
-  ctx.fillStyle = dark ? "#90caf9" : "#1b365d";
-  ctx.font = "bold 11.5px 'Segoe UI', sans-serif";
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  ctx.fillText(`${modo === "ACUM" ? "Acumulado 2022–" : "Retorno Mês "}${tituloCard}`, cardX + 12, cardY + 15);
-
-  ctx.strokeStyle = dark ? "#37474f" : "#eceff1";
-  ctx.beginPath();
-  ctx.moveTo(cardX + 10, cardY + headerH);
-  ctx.lineTo(cardX + larguraCard - 10, cardY + headerH);
-  ctx.stroke();
-
+  ctx.fillStyle = dark ? "#90caf9" : "#1b365d"; ctx.font = "bold 11.5px 'Segoe UI', sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.fillText(`${modo === "ACUM" ? "Acumulado 2022–" : "Retorno Mês "}${pontos[idxAtivo].label}`, cardX + 12, cardY + 15);
   ranking.forEach((item, idx) => {
     const ry = cardY + headerH + 15 + idx * rowH;
-    ctx.fillStyle = item.cor;
-    ctx.beginPath();
-    ctx.arc(cardX + 16, ry, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = dark ? "#eceff1" : "#263238";
-    ctx.font = item.nome === "Carteira" ? "bold 11.5px 'Segoe UI', sans-serif" : "11.5px 'Segoe UI', sans-serif";
-    ctx.textAlign = "left";
+    ctx.fillStyle = item.cor; ctx.beginPath(); ctx.arc(cardX + 16, ry, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = dark ? "#eceff1" : "#263238"; ctx.font = item.nome === "Carteira" ? "bold 11.5px 'Segoe UI', sans-serif" : "11.5px 'Segoe UI', sans-serif"; ctx.textAlign = "left";
     ctx.fillText(item.nome, cardX + 27, ry);
-
     const valTxt = (item.val >= 0 ? "+" : "") + item.val.toFixed(2).replace(".", ",") + "%";
-    ctx.fillStyle = item.val >= 0 ? (dark ? "#81c784" : "#2e7d32") : "#e53935";
-    ctx.font = "bold 11.5px 'Segoe UI', sans-serif";
-    ctx.textAlign = "right";
+    ctx.fillStyle = item.val >= 0 ? (dark ? "#81c784" : "#2e7d32") : "#e53935"; ctx.font = "bold 11.5px 'Segoe UI', sans-serif"; ctx.textAlign = "right";
     ctx.fillText(valTxt, cardX + larguraCard - 12, ry);
   });
   ctx.restore();
-
   if (precisaContinuar) agendarQuadro();
 }
 
@@ -3730,12 +3945,12 @@ function renderAba5() {
   const selic = typeof st.selicSharpe === "number" ? st.selicSharpe : 11.25;
   const inpSelic = document.getElementById("selicSharpeInp");
   if (inpSelic) inpSelic.value = selic;
+  const chkPuro = document.getElementById("chkSharpePuro2022");
+  if (chkPuro) chkPuro.checked = st.sharpePuro2022 !== false;
   const lblAno = document.getElementById("lblAnoBenchAtual");
   if (lblAno) lblAno.textContent = st.ano;
-    
-    const elPts = document.getElementById("a5IbovPts");
-  const elDia = document.getElementById("a5IbovDia");
-  const elAno = document.getElementById("a5IbovAno");
+
+  const elPts = document.getElementById("a5IbovPts"), elDia = document.getElementById("a5IbovDia"), elAno = document.getElementById("a5IbovAno");
   if (elPts && elDia && elAno) {
     const live = st.ibovLive;
     const rowAtual = (st.benchmarking || []).find(r => r.ano === st.ano);
@@ -3752,7 +3967,6 @@ function renderAba5() {
     }
   }
 
-  // Sincroniza automaticamente 2022 até o ano vigente com a rentabilidade TWR pura da Aba 3
   Object.keys(st.rentabilidadeTWR || {}).forEach(anoStr => {
     const meses = st.rentabilidadeTWR[anoStr] || [];
     if (meses.length) {
@@ -3764,22 +3978,25 @@ function renderAba5() {
     }
   });
 
-  const tbB = document.getElementById("tbodyBenchmark");
-  const tfB = document.getElementById("tfootBenchmark");
+  const tbB = document.getElementById("tbodyBenchmark"), tfB = document.getElementById("tfootBenchmark");
   if (tbB && tfB) {
     const lista = st.benchmarking || [];
+    const apenasPuro = st.sharpePuro2022 !== false;
     tbB.innerHTML = lista.map((r, idx) => {
+      const preTwr = r.ano < 2022;
       const corP = r.port === null ? "#546e7a" : (r.port >= 0 ? "#2e7d32" : "#c62828");
       const corI = r.ibov === null ? "#546e7a" : (r.ibov >= 0 ? "#1b365d" : "#c62828");
-      const bgAno = r.ano === st.ano ? "background:#fffde7" : "background:#fef9c3";
+      const bgAno = r.ano === st.ano ? "background:#fffde7" : (preTwr && apenasPuro ? "background:#f1f5f9;opacity:0.75" : "background:#fef9c3");
+      const notaTag = (preTwr && r.nota) ? `<div style="font-size:9px;color:#64748b;font-weight:normal">${r.nota}</div>` : "";
       return `<tr>
-        <td style="${bgAno};font-weight:bold;color:#1b365d">${r.ano}</td>
+        <td style="${bgAno};font-weight:bold;color:#1b365d">${r.ano}${notaTag}</td>
         <td><input type="number" step="0.01" placeholder="—" value="${r.port !== null ? r.port.toFixed(2) : ''}" style="width:78px;color:${corP}" onchange="editarBenchmark(${idx},'port',this.value)"> %</td>
         <td><input type="number" step="0.01" placeholder="—" value="${r.ibov !== null ? r.ibov.toFixed(2) : ''}" style="width:78px;color:${corI}" onchange="editarBenchmark(${idx},'ibov',this.value)"> %</td>
       </tr>`;
     }).join("");
 
-    const calcStats = (arr) => {
+    const listaCalc = apenasPuro ? lista.filter(r => r.ano >= 2022) : lista;
+    const calcStats = arr => {
       const validos = arr.filter(v => typeof v === "number" && !isNaN(v));
       const n = validos.length;
       if (!n) return { media: 0, dp: 0, cagrM: 0, sharpe: 0 };
@@ -3793,36 +4010,18 @@ function renderAba5() {
       return { media, dp, cagrM, sharpe };
     };
 
-    const stP = calcStats(lista.map(r => r.port));
-    const stI = calcStats(lista.map(r => r.ibov));
+    const stP = calcStats(listaCalc.map(r => r.port));
+    const stI = calcStats(listaCalc.map(r => r.ibov));
     const fmtB = v => v.toFixed(2).replace(".", ",") + "%";
 
     tfB.innerHTML = `
-      <tr style="border-top:2px solid #1b365d">
-        <td style="text-align:left;padding-left:8px">Retorno médio</td>
-        <td style="color:${stP.media>=0?'#1565c0':'#c62828'}">${fmtB(stP.media)}</td>
-        <td style="color:${stI.media>=0?'#1b365d':'#c62828'}">${fmtB(stI.media)}</td>
-      </tr>
-      <tr>
-        <td style="text-align:left;padding-left:8px">Desvio Padrão a.a.</td>
-        <td style="color:#1565c0">${fmtB(stP.dp)}</td>
-        <td style="color:#1b365d">${fmtB(stI.dp)}</td>
-      </tr>
-      <tr>
-        <td style="text-align:left;padding-left:8px">CAGR mensal</td>
-        <td style="color:${stP.cagrM>=0?'#1565c0':'#c62828'}">${fmtB(stP.cagrM)}</td>
-        <td style="color:${stI.cagrM>=0?'#1b365d':'#c62828'}">${fmtB(stI.cagrM)}</td>
-      </tr>
-      <tr>
-        <td style="text-align:left;padding-left:8px">I. Sharpe</td>
-        <td style="color:${stP.sharpe>=0?'#1565c0':'#c62828'}">${(stP.sharpe>=0?'+':'')+stP.sharpe.toFixed(2).replace('.',',')}</td>
-        <td style="color:${stI.sharpe>=0?'#1b365d':'#c62828'}">${(stI.sharpe>=0?'+':'')+stI.sharpe.toFixed(2).replace('.',',')}</td>
-      </tr>`;
+      <tr style="border-top:2px solid #1b365d"><td style="text-align:left;padding-left:8px">Retorno médio ${apenasPuro ? "(22+)" : ""}</td><td style="color:${stP.media>=0?'#1565c0':'#c62828'}">${fmtB(stP.media)}</td><td style="color:${stI.media>=0?'#1b365d':'#c62828'}">${fmtB(stI.media)}</td></tr>
+      <tr><td style="text-align:left;padding-left:8px">Desvio Padrão a.a.</td><td style="color:#1565c0">${fmtB(stP.dp)}</td><td style="color:#1b365d">${fmtB(stI.dp)}</td></tr>
+      <tr><td style="text-align:left;padding-left:8px">CAGR mensal</td><td style="color:${stP.cagrM>=0?'#1565c0':'#c62828'}">${fmtB(stP.cagrM)}</td><td style="color:${stI.cagrM>=0?'#1b365d':'#c62828'}">${fmtB(stI.cagrM)}</td></tr>
+      <tr><td style="text-align:left;padding-left:8px">I. Sharpe</td><td style="color:${stP.sharpe>=0?'#1565c0':'#c62828'}">${(stP.sharpe>=0?'+':'')+stP.sharpe.toFixed(2).replace('.',',')}</td><td style="color:${stI.sharpe>=0?'#1b365d':'#c62828'}">${(stI.sharpe>=0?'+':'')+stI.sharpe.toFixed(2).replace('.',',')}</td></tr>`;
   }
 
-  // Tabela de Metas Anuais até a Expulsória
-  const tbM = document.getElementById("tbodyMetasExpulsoria");
-  const tfM = document.getElementById("tfootMetasExpulsoria");
+  const tbM = document.getElementById("tbodyMetasExpulsoria"), tfM = document.getElementById("tfootMetasExpulsoria");
   if (tbM && tfM) {
     const anosM = Object.keys(st.metasExpulsoria || {}).sort((a, b) => (+a) - (+b));
     const histMap = {};
@@ -3830,45 +4029,40 @@ function renderAba5() {
     histMap[String(st.ano)] = (+st.pago || 0) + (+st.prov || 0);
     histMap[String(st.ano + 1)] = (+st.pago2027 || 0) + (+st.prov2027 || 1913.35);
 
+    const anoAlvoFinal = st.anoFinalPrev || 2038;
     tbM.innerHTML = anosM.map(ano => {
       const alvo = +st.metasExpulsoria[ano] || 0;
       const realVal = histMap[ano] !== undefined ? histMap[ano] : null;
       const dif = realVal !== null ? (realVal - alvo) : null;
       const pct = (realVal !== null && alvo > 0) ? ((realVal / alvo) * 100) : null;
-      const dest = (+ano === st.ano) ? "background:#e8f5e9" : ((+ano === 2038) ? "background:#e3f2fd" : "");
-      return `<tr style="${dest}">
-        <td><b>${ano}${+ano === 2038 ? " 🎓" : ""}</b></td>
-        <td><input type="number" step="500" value="${alvo.toFixed(2)}" style="width:95px" onchange="editarMetaExpulsoria('${ano}',this.value)"></td>
-        <td style="color:#546e7a">${fmt(alvo / 12)}/mês</td>
-        <td style="font-weight:bold;color:#1b365d">${realVal !== null ? fmt(realVal) : "—"}</td>
-        <td style="font-weight:bold;color:#00897b">${realVal !== null ? fmt(realVal / 12) + "/mês" : "—"}</td>
-        <td style="font-weight:bold;color:${dif === null ? '#78909c' : (dif >= 0 ? '#2e7d32' : '#c62828')}">${dif !== null ? ((dif >= 0 ? "+" : "") + fmt(dif)) : "—"}</td>
-        <td style="font-weight:bold;color:${pct === null ? '#78909c' : (pct >= 100 ? '#2e7d32' : '#1565c0')}">${pct !== null ? pct.toFixed(1) + "%" : "—"}</td>
-      </tr>`;
+      const dest = (+ano === st.ano) ? "background:#e8f5e9" : ((+ano === anoAlvoFinal) ? "background:#e3f2fd" : "");
+      return `<tr style="${dest}"><td><b>${ano}${+ano === anoAlvoFinal ? " 🎓" : ""}</b></td><td><input type="number" step="500" value="${alvo.toFixed(2)}" style="width:95px" onchange="editarMetaExpulsoria('${ano}',this.value)"></td><td style="color:#546e7a">${fmt(alvo / 12)}/mês</td><td style="font-weight:bold;color:#1b365d">${realVal !== null ? fmt(realVal) : "—"}</td><td style="font-weight:bold;color:#00897b">${realVal !== null ? fmt(realVal / 12) + "/mês" : "—"}</td><td style="font-weight:bold;color:${dif === null ? '#78909c' : (dif >= 0 ? '#2e7d32' : '#c62828')}">${dif !== null ? ((dif >= 0 ? "+" : "") + fmt(dif)) : "—"}</td><td style="font-weight:bold;color:${pct === null ? '#78909c' : (pct >= 100 ? '#2e7d32' : '#1565c0')}">${pct !== null ? pct.toFixed(1) + "%" : "—"}</td></tr>`;
     }).join("");
 
-    const alvo2038 = obterAlvoAnoVigente(2038);
-    tfM.innerHTML = `<tr><td>META FINAL 2038</td><td>${fmt(alvo2038)}/ano</td><td>${fmt(alvo2038 / 12)}/mês</td><td colspan="4">Independência Previdenciária Compulsória</td></tr>`;
+    const alvoFinal = obterAlvoAnoVigente(anoAlvoFinal);
+    tfM.innerHTML = `<tr><td>META FINAL ${anoAlvoFinal}</td><td>${fmt(alvoFinal)}/ano</td><td>${fmt(alvoFinal / 12)}/mês</td><td colspan="4">Independência Previdenciária Compulsória</td></tr>`;
     desenharGraficoRentabHist(st.benchmarking || []);
-
   }
 }
 
 // =========================================================================
-// 9. INICIALIZAÇÃO DO SISTEMA
+// 9. INICIALIZAÇÃO DO SISTEMA E MONITOR EM TEMPO REAL
 // =========================================================================
 window.addEventListener("DOMContentLoaded", () => {
   if (localStorage.getItem("barsi_tema") === "dark") {
     document.body.classList.add("dark");
     document.querySelectorAll("#btnTema").forEach(b => b.textContent = "☀️ CLARO");
   }
-
+  
   const inp = document.getElementById("inpSenhaWeb");
   if (inp) inp.focus();
 
+  if (typeof st.aporte === "number" && document.getElementById("aporte")) document.getElementById("aporte").value = st.aporte;
+  if (st.cenarioCagr && document.getElementById("cenarioCagr")) document.getElementById("cenarioCagr").value = st.cenarioCagr;
   document.getElementById("real").value = st.real ?? 20;
   document.getElementById("inf").value = st.inf ?? 5;
   document.getElementById("yteto").value = st.yteto ?? 6;
+  
   document.getElementById("resMeta").value = (st.reserva && st.reserva.meta) || 100000;
   document.getElementById("patMetaInput").value = st.patMeta || 1000000;
   document.getElementById("resContarPat").checked = !!(st.reserva && st.reserva.contarPat);
@@ -3887,25 +4081,22 @@ window.addEventListener("DOMContentLoaded", () => {
   renderAba3();
   renderOrcamento();
   renderAba5();
+});
 
-  });
-
-// Loop dinâmico de 30 segundos (ativo durante o pregão e quando a aba está visível)
 setInterval(() => {
-  if (!document.hidden && dentroDoPregaoB3()) {
-    atualizarCotacoes(true);
-  }
+  if (!document.hidden && dentroDoPregaoB3()) atualizarCotacoes(true);
 }, 30 * 1000);
 
-// Atualiza imediatamente ao voltar para a aba do navegador
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && dentroDoPregaoB3()) {
-    atualizarCotacoes(true);
-  }
+  if (!document.hidden && dentroDoPregaoB3()) atualizarCotacoes(true);
 });
 </script>
 </body>
 </html>
+
+
+
+
 
 
 
