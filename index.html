@@ -3890,17 +3890,22 @@ function renderOrcamento() {
   const colCen = document.getElementById('colOrcCentro');
   colEsq.innerHTML = '';
   colCen.innerHTML = '';
-
-  let despTotProj = 0, despTotReal = 0, difAPagar = 0;
+  
+     let despTotProj = 0, despTotReal = 0, difAPagar = 0;
   const resumoGrupos = [];
+  const totalEsq = m.grupos.filter(g => g.col !== 'cen').length;
+  let numEsq = 0;
+  let numCen = totalEsq;
 
   m.grupos.forEach((grp, gIdx) => {
     let gProj = 0, gReal = 0;
     const nomeLimpo = grp.nome.replace(/^\d+\.\s*/, '');
+    const numExibicao = grp.col === 'cen' ? (++numCen) : (++numEsq);
 
     const card = criarElOrc('div', { class: 'card' });
     const titleDiv = criarElOrc('div', { class: 'card-title', style: `border-left:4px solid ${grp.cor};padding-left:6px` });
-    const spanTitulo = criarElOrc('span', { style: 'cursor:pointer', title: 'Clique para renomear', onclick: () => renomearGrupoOrc(gIdx) }, `${gIdx + 1}. ${nomeLimpo} ✏️`);
+    const spanTitulo = criarElOrc('span', { style: 'cursor:pointer', title: 'Clique para renomear', onclick: () => renomearGrupoOrc(gIdx) }, `${numExibicao}. ${nomeLimpo} ✏️`);
+    
     const btnsDiv = criarElOrc('div', { style: 'display:flex;gap:4px;align-items:center' });
     btnsDiv.appendChild(criarElOrc('button', { class: 'btn', style: `background:${grp.cor};padding:2px 7px;font-size:10px`, onclick: () => addItemOrc(gIdx) }, '+ ITEM'));
     if (!grp.ehAporte) {
