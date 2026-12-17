@@ -636,20 +636,24 @@ canvas#grafCagr { width: 100%; height: 450px; display: block; border-radius: 8px
           <span>* <b id="lblAnoBenchAtual">2026</b> sincronizado com TWR da Aba 3.</span>
           <label style="color:#1b365d;font-weight:bold;cursor:pointer" title="Exclui 2019–2021 (onde o saque de R$ 72k do carro distorceu a variação) para calcular o Sharpe puro"><input id="chkSharpePuro2022" type="checkbox" checked style="width:auto;vertical-align:middle" onchange="st.sharpePuro2022=this.checked;renderAba5();salvarLocal()"> Sharpe Era TWR (2022+)</label>
         </div>
-        <table class="cls-table" style="border:2px solid #1b365d">
+        
+                <table class="cls-table" style="border:2px solid #1b365d">
           <thead>
             <tr>
-              <th rowspan="2" style="background:#cfe2f3;color:#1b365d;width:90px">Ano</th>
-              <th colspan="2" style="background:#cfe2f3;color:#1b365d">Variação Percentual Anual</th>
+              <th rowspan="2" style="background:#cfe2f3;color:#1b365d;width:85px">Ano</th>
+              <th colspan="4" style="background:#cfe2f3;color:#1b365d">Variação Percentual Anual</th>
             </tr>
             <tr>
               <th style="background:#e3f2fd;color:#1b365d">Portfólio</th>
               <th style="background:#e3f2fd;color:#1b365d">Ibovespa</th>
+              <th style="background:#e0f2f1;color:#00695c">IVVB11</th>
+              <th style="background:#fff3e0;color:#e65100">IFIX</th>
             </tr>
           </thead>
           <tbody id="tbodyBenchmark"></tbody>
           <tfoot id="tfootBenchmark"></tfoot>
-        </table>
+        </table>       
+        
       </div>
 
       <div class="card" style="border-left:5px solid #2e7d32">
@@ -685,21 +689,29 @@ canvas#grafCagr { width: 100%; height: 450px; display: block; border-radius: 8px
 
     <div style="margin:0 15px 15px">
       <div class="card" style="border-left:5px solid #1565c0">
-        <div class="card-title" style="flex-wrap:wrap;gap:8px">
-          <span>📈 RENTABILIDADE DESDE JAN/2022 (CARTEIRA × BENCHMARKS)</span>
-          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:12px">
+       
+               <div class="card-title" style="flex-wrap:wrap;gap:8px">
+          <span id="tituloGrafRentabHist">📈 RENTABILIDADE DESDE JAN/2019 (CARTEIRA × BENCHMARKS)</span>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12px">
             <label style="cursor:pointer;color:#1565c0;font-weight:bold"><input type="checkbox" id="chkGrafCart" checked onchange="renderAba5()"> Carteira</label>
             <label style="cursor:pointer;color:#00897b;font-weight:bold"><input type="checkbox" id="chkGrafIdiv" checked onchange="renderAba5()"> IDIV</label>
             <label style="cursor:pointer;color:#ef6c00;font-weight:bold"><input type="checkbox" id="chkGrafCdi" checked onchange="renderAba5()"> CDI</label>
             <label style="cursor:pointer;color:#2e7d32;font-weight:bold"><input type="checkbox" id="chkGrafIbov" onchange="renderAba5()"> IBOV</label>
+            <label style="cursor:pointer;color:#0277bd;font-weight:bold"><input type="checkbox" id="chkGrafIvvb" onchange="renderAba5()"> IVVB11</label>
+            <label style="cursor:pointer;color:#f57c00;font-weight:bold"><input type="checkbox" id="chkGrafIfix" onchange="renderAba5()"> IFIX</label>
             <label style="cursor:pointer;color:#d81b60;font-weight:bold"><input type="checkbox" id="chkGrafUsd" onchange="renderAba5()"> Dólar</label>
             <label style="cursor:pointer;color:#8e24aa;font-weight:bold"><input type="checkbox" id="chkGrafIpca" onchange="renderAba5()"> IPCA</label>
-            <select id="modoGrafRentab" style="width:170px" onchange="renderAba5()">
-              <option value="ACUM" selected>📈 Acumulado (2022–2026)</option>
-              <option value="ANUAL">📊 Anual (Ano a Ano)</option>
+            <select id="periodoGrafRentab" style="width:175px;background:#e3f2fd;color:#1b365d" onchange="renderAba5()">
+              <option value="2019" selected>📅 Desde 2019 (Completo)</option>
+              <option value="2022">✂️ Reduzir: 2022 até agora</option>
+            </select>
+            <select id="modoGrafRentab" style="width:155px" onchange="renderAba5()">
+              <option value="ACUM" selected>📈 Acumulado</option>
+              <option value="ANUAL">📊 Mês a Mês</option>
             </select>
           </div>
         </div>
+       
         <canvas id="cvRentabHist" style="width:100%;height:300px;display:block"></canvas>
       </div>
     </div>
@@ -954,18 +966,18 @@ const TWR_PADRAO = {
 };
 
 const BENCHMARK_PADRAO = [
-  { ano: 2019, port: 82.28, ibov: 31.58, nota: "Pré-TWR" },
-  { ano: 2020, port: -87.20, ibov: 2.92, nota: "Pré-TWR" },
-  { ano: 2021, port: 145.98, ibov: -11.92, nota: "Saque R$ 72k (carro)" },
-  { ano: 2022, port: 31.61, ibov: 4.69 },
-  { ano: 2023, port: 69.75, ibov: 22.28 },
-  { ano: 2024, port: 2.32, ibov: -10.36 },
-  { ano: 2025, port: -10.03, ibov: 33.95 },
-  { ano: 2026, port: 10.47, ibov: 3.58 },
-  { ano: 2027, port: null, ibov: null },
-  { ano: 2028, port: null, ibov: null },
-  { ano: 2029, port: null, ibov: null },
-  { ano: 2030, port: null, ibov: null }
+  { ano: 2019, port: 82.28, ibov: 31.58, ivvb: 35.80, ifix: 35.98, nota: "Pré-TWR" },
+  { ano: 2020, port: -87.20, ibov: 2.92, ivvb: 51.90, ifix: -10.24, nota: "Pré-TWR" },
+  { ano: 2021, port: 145.98, ibov: -11.92, ivvb: 38.40, ifix: -2.28, nota: "Saque R$ 72k (carro)" },
+  { ano: 2022, port: 31.61, ibov: 4.69, ivvb: -23.45, ifix: 2.22 },
+  { ano: 2023, port: 69.75, ibov: 22.28, ivvb: 16.52, ifix: 15.50 },
+  { ano: 2024, port: 2.32, ibov: -10.36, ivvb: 59.84, ifix: -5.89 },
+  { ano: 2025, port: -10.03, ibov: 33.95, ivvb: 3.12, ifix: 21.08 },
+  { ano: 2026, port: 10.47, ibov: 3.58, ivvb: 9.57, ifix: -7.12 },
+  { ano: 2027, port: null, ibov: null, ivvb: null, ifix: null },
+  { ano: 2028, port: null, ibov: null, ivvb: null, ifix: null },
+  { ano: 2029, port: null, ibov: null, ivvb: null, ifix: null },
+  { ano: 2030, port: null, ibov: null, ivvb: null, ifix: null }
 ];
 
 const METAS_EXPULSORIAS_PADRAO = {
@@ -1035,6 +1047,13 @@ function migrarEstado(raw) {
   if (!d.agfMetas) d.agfMetas = JSON.parse(JSON.stringify(AGF_METAS_PADRAO));
   if (!d.rentabilidadeTWR) d.rentabilidadeTWR = JSON.parse(JSON.stringify(TWR_PADRAO));
   if (!Array.isArray(d.benchmarking)) d.benchmarking = JSON.parse(JSON.stringify(BENCHMARK_PADRAO));
+  
+    (d.benchmarking || []).forEach(r => {
+    const ref = BENCHMARK_PADRAO.find(b => b.ano === r.ano);
+    if (r.ivvb === undefined) r.ivvb = ref ? ref.ivvb : null;
+    if (r.ifix === undefined) r.ifix = ref ? ref.ifix : null;
+  });
+ 
   if (!d.metasExpulsoria) d.metasExpulsoria = JSON.parse(JSON.stringify(METAS_EXPULSORIAS_PADRAO));
   if (!Array.isArray(d.stocks)) d.stocks = [];
   if (typeof d.usdLive !== "number" || d.usdLive <= 0) d.usdLive = 5.80;
@@ -3978,7 +3997,14 @@ function addAnoMetaExpulsoria() {
 function desenharGraficoRentabHist(lista) {
   const cv = document.getElementById("cvRentabHist");
   const anoCorrente = +st.ano || 2026;
-  const listaFiltrada = (lista || []).filter(r => (+r.ano) >= 2022 && (+r.ano) <= anoCorrente);
+  const anoInicio = parseInt(document.getElementById("periodoGrafRentab")?.value || "2019", 10);
+
+  const elTitulo = document.getElementById("tituloGrafRentabHist");
+  if (elTitulo) {
+    elTitulo.textContent = `📈 RENTABILIDADE DESDE JAN/${anoInicio} (CARTEIRA × BENCHMARKS)`;
+  }
+
+  const listaFiltrada = (lista || []).filter(r => (+r.ano) >= anoInicio && (+r.ano) <= anoCorrente);
   if (!cv || !listaFiltrada.length) return;
 
   cv._listaRentab = lista;
@@ -3986,7 +4012,15 @@ function desenharGraficoRentabHist(lista) {
   const modo = document.getElementById("modoGrafRentab")?.value || "ACUM";
   const mesesNomes = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
+  const serieMensalPorAnual = retAnualPct => {
+    const r = ((Math.pow(Math.max(0.01, 1 + retAnualPct / 100), 1 / 12) - 1) * 100);
+    return Array(12).fill(+r.toFixed(4));
+  };
+
   const cdiMensal = {
+    "2019": [0.54, 0.49, 0.47, 0.52, 0.54, 0.47, 0.57, 0.50, 0.46, 0.48, 0.38, 0.37],
+    "2020": [0.38, 0.29, 0.34, 0.28, 0.24, 0.21, 0.19, 0.16, 0.16, 0.16, 0.15, 0.16],
+    "2021": [0.15, 0.13, 0.20, 0.21, 0.27, 0.31, 0.36, 0.43, 0.44, 0.49, 0.59, 0.77],
     "2022": [0.73, 0.75, 0.92, 0.83, 1.03, 1.01, 1.03, 1.17, 1.07, 1.02, 1.02, 1.12],
     "2023": [1.12, 0.92, 1.17, 0.92, 1.12, 1.07, 1.07, 1.14, 0.97, 1.00, 0.92, 0.90],
     "2024": [0.97, 0.80, 0.83, 0.89, 0.83, 0.79, 0.91, 0.87, 0.84, 0.93, 0.79, 0.93],
@@ -3994,6 +4028,9 @@ function desenharGraficoRentabHist(lista) {
     "2026": [1.15, 1.05, 1.12, 1.08, 1.05, 1.08, 1.12, 1.05, 1.02, 1.05, 1.00, 1.04]
   };
   const ibovMensal = {
+    "2019": [10.82, -1.86, -0.18, 0.98, 0.70, 4.06, 0.84, -0.67, 3.57, 2.36, 0.95, 6.85],
+    "2020": [-1.63, -8.43, -29.90, 10.25, 8.57, 8.76, 8.27, -3.44, -4.80, -0.69, 15.90, 9.30],
+    "2021": [-3.32, -4.37, 6.00, 1.94, 6.16, 0.46, -3.94, -2.48, -6.57, -6.74, -1.53, 2.85],
     "2022": [6.98, 0.89, 6.06, -10.10, 3.22, -11.50, 4.69, 6.16, 0.47, 5.45, -3.06, -2.45],
     "2023": [3.37, -7.49, -2.91, 2.50, 3.74, 9.00, 3.27, -5.09, 0.71, -2.94, 12.54, 5.38],
     "2024": [-4.79, 0.99, -0.71, -1.70, -3.04, 1.48, 3.02, 6.54, -3.08, -1.60, -3.12, -4.28],
@@ -4001,13 +4038,39 @@ function desenharGraficoRentabHist(lista) {
     "2026": [1.80, -0.90, 1.25, -0.60, 0.85, 1.10, -0.75, 0.95, 0.40, -0.50, 0.35, -0.35]
   };
   const idivMensal = {
+    "2019": [11.40, -1.10, 0.45, 1.60, 2.15, 4.80, 1.95, 0.30, 4.20, 2.90, 1.85, 8.90],
+    "2020": [-1.20, -7.80, -28.40, 8.90, 6.40, 7.80, 6.90, -2.80, -4.10, -0.40, 14.80, 8.40],
+    "2021": [-2.80, -3.90, 5.40, 1.50, 5.10, -0.20, -3.10, -1.90, -5.80, -6.10, -0.90, 3.40],
     "2022": [5.12, 1.15, 5.80, -6.20, 4.10, -8.40, 3.90, 6.80, -0.90, 4.85, -2.10, -0.85],
     "2023": [2.85, -4.90, -1.85, 3.40, 4.15, 8.20, 2.90, -3.15, 1.45, -1.80, 10.40, 4.10],
     "2024": [-3.20, 1.40, -0.45, -1.10, -2.15, 1.85, 2.65, 5.40, -2.40, -1.15, -1.90, -1.35],
     "2025": [4.10, -1.80, 5.20, 3.10, 1.95, 1.60, -2.90, 5.40, 2.85, 1.90, 4.65, 0.85],
     "2026": [1.45, -0.65, 0.95, -0.40, 0.65, 0.85, -0.55, 0.75, 0.30, -0.40, 0.25, -0.55]
   };
+  const ivvbMensal = {
+    "2019": [3.80, 3.40, 2.90, 4.20, -4.80, 4.90, 1.10, 5.20, 1.90, 0.50, 4.80, 2.90],
+    "2020": [5.60, -4.50, 1.20, 15.80, 3.90, 2.10, 1.50, 11.40, -2.90, -1.10, 3.20, 1.80],
+    "2021": [2.90, 3.80, 5.40, 1.90, -1.80, -1.90, 4.80, 2.60, 0.40, 10.20, -0.50, 4.10],
+    "2022": [-9.10, -6.50, -4.30, -4.90, -4.20, 1.50, 8.10, -4.30, -5.20, 5.10, 6.20, -7.20],
+    "2023": [3.40, -0.50, 1.10, -0.20, 1.90, 1.10, 1.50, 2.00, -3.10, -1.10, 6.30, 2.80],
+    "2024": [3.95, 5.85, 3.45, -0.65, 6.20, 10.10, 2.30, 2.15, -1.70, 5.20, 9.65, 0.65],
+    "2025": [-2.95, -1.10, -8.10, -1.90, 7.05, 0.25, 4.65, -1.20, 1.65, 4.80, -1.05, 3.05],
+    "2026": [2.50, -1.35, 2.90, -0.20, 1.10, 2.35, 1.80, 1.40, 1.95, -1.25, -0.60, -1.15]
+  };
+  const ifixMensal = {
+    "2019": [2.47, 1.03, 1.98, 0.87, 1.67, 2.93, 1.29, -0.13, 1.21, 1.45, 4.02, 10.63],
+    "2020": [-3.76, -3.69, -15.85, 4.39, 2.12, 5.59, -2.61, 1.79, 0.46, -1.03, 1.51, 2.19],
+    "2021": [0.32, 0.25, -1.38, 0.51, -1.56, -2.19, 2.51, -2.63, -1.24, -1.47, -3.64, 8.78],
+    "2022": [-1.00, -1.29, 1.42, 1.19, 0.26, -0.88, 0.66, 5.76, 0.49, 0.02, -4.15, 0.00],
+    "2023": [-1.60, -0.45, -1.69, 3.52, 5.43, 4.71, 1.33, 0.49, 0.20, -1.97, 0.66, 4.25],
+    "2024": [0.67, 0.79, 1.43, -0.77, 0.02, -1.04, 0.52, 0.86, -2.58, -3.06, -2.11, -0.67],
+    "2025": [-3.07, 3.34, 6.14, 3.01, 1.44, 0.63, -1.36, 1.16, 3.25, 0.11, 1.25, 3.60],
+    "2026": [2.27, 1.32, -1.06, 1.53, -1.33, -1.21, -0.32, -1.46, -0.20, -2.89, 1.22, -5.00]
+  };
   const ipcaMensal = {
+    "2019": [0.32, 0.43, 0.75, 0.57, 0.13, 0.01, 0.19, 0.11, -0.04, 0.10, 0.51, 1.15],
+    "2020": [0.21, 0.25, 0.07, -0.31, -0.38, 0.26, 0.36, 0.24, 0.64, 0.86, 0.89, 1.35],
+    "2021": [0.25, 0.86, 0.93, 0.31, 0.83, 0.53, 0.96, 0.87, 1.16, 1.25, 0.95, 0.73],
     "2022": [0.54, 1.01, 1.62, 1.06, 0.47, 0.67, -0.68, -0.36, -0.29, 0.59, 0.41, 0.62],
     "2023": [0.53, 0.84, 0.71, 0.61, 0.23, -0.08, 0.12, 0.23, 0.26, 0.24, 0.28, 0.56],
     "2024": [0.42, 0.83, 0.16, 0.38, 0.46, 0.21, 0.38, -0.02, 0.44, 0.56, 0.39, 0.52],
@@ -4015,6 +4078,9 @@ function desenharGraficoRentabHist(lista) {
     "2026": [0.35, 0.52, 0.38, 0.34, 0.31, 0.28, 0.32, 0.29, 0.33, 0.35, 0.31, 0.36]
   };
   const usdMensal = {
+    "2019": [-5.78, 2.38, 4.24, 1.24, -0.45, -2.35, -1.78, 9.81, 0.54, -3.60, 5.51, -4.97],
+    "2020": [6.30, 4.86, 15.62, 4.55, -0.32, 0.93, -4.94, 5.51, 2.93, 2.31, -7.65, -2.51],
+    "2021": [5.38, 1.01, 3.01, -4.46, -3.57, -4.34, 2.41, 0.42, 5.76, 3.74, -0.41, -0.71],
     "2022": [-4.01, -3.72, -7.81, 4.31, -4.31, 10.75, -0.96, -0.19, 4.38, -2.75, 0.71, -1.46],
     "2023": [-2.68, 2.13, -2.45, -1.61, 1.54, -5.04, -1.58, 3.80, 1.72, 1.01, -2.41, -1.54],
     "2024": [2.33, 0.61, 0.25, 3.51, 1.35, 6.44, 1.12, -0.11, -3.65, 6.13, 3.69, 3.16],
@@ -4025,7 +4091,9 @@ function desenharGraficoRentabHist(lista) {
   const pontos = [];
   listaFiltrada.forEach(r => {
     const anoStr = String(r.ano);
-    const twrAno = (st.rentabilidadeTWR && st.rentabilidadeTWR[anoStr]) || Array(12).fill(0);
+    const twrAno = (st.rentabilidadeTWR && st.rentabilidadeTWR[anoStr])
+      || serieMensalPorAnual(typeof r.port === "number" ? r.port : 0);
+
     for (let m = 0; m < 12; m++) {
       pontos.push({
         ano: anoStr, mesIdx: m, label: `${mesesNomes[m]}/${anoStr}`,
@@ -4033,6 +4101,8 @@ function desenharGraficoRentabHist(lista) {
         idiv: (idivMensal[anoStr] && idivMensal[anoStr][m]) ?? 0,
         cdi:  (cdiMensal[anoStr]  && cdiMensal[anoStr][m])  ?? 0,
         ibov: (ibovMensal[anoStr] && ibovMensal[anoStr][m]) ?? 0,
+        ivvb: (ivvbMensal[anoStr] && ivvbMensal[anoStr][m]) ?? 0,
+        ifix: (ifixMensal[anoStr] && ifixMensal[anoStr][m]) ?? 0,
         usd:  (usdMensal[anoStr]  && usdMensal[anoStr][m])  ?? 0,
         ipca: (ipcaMensal[anoStr] && ipcaMensal[anoStr][m]) ?? 0
       });
@@ -4053,8 +4123,10 @@ function desenharGraficoRentabHist(lista) {
     { id: "chkGrafIdiv", nome: "IDIV",     cor: "#00897b", grossura: 2.1, dash: [], vals: montarSerieMensal("idiv") },
     { id: "chkGrafCdi",  nome: "CDI",      cor: "#ef6c00", grossura: 2.0, dash: [], vals: montarSerieMensal("cdi") },
     { id: "chkGrafIbov", nome: "IBOV",     cor: "#2e7d32", grossura: 1.9, dash: [], vals: montarSerieMensal("ibov") },
+    { id: "chkGrafIvvb", nome: "IVVB11",   cor: "#0277bd", grossura: 2.0, dash: [], vals: montarSerieMensal("ivvb") },
+    { id: "chkGrafIfix", nome: "IFIX",     cor: "#f57c00", grossura: 2.0, dash: [], vals: montarSerieMensal("ifix") },
     { id: "chkGrafUsd",  nome: "Dólar",    cor: "#d81b60", grossura: 1.8, dash: new Array(6, 3), vals: montarSerieMensal("usd") },
-    { id: "chkGrafIpca", nome: "IPCA",     cor: "#8e24aa", grossura: 1.8, dash: new Array(4, 4), vals: montarSerieMensal("ipca") }  
+    { id: "chkGrafIpca", nome: "IPCA",     cor: "#8e24aa", grossura: 1.8, dash: new Array(4, 4), vals: montarSerieMensal("ipca") }
   ];
 
   const series = todasSeries.filter(s => {
@@ -4079,14 +4151,14 @@ function desenharGraficoRentabHist(lista) {
   const dpr = window.devicePixelRatio || 1;
   const rect = cv.getBoundingClientRect();
   const W = Math.max(320, rect.width || 760);
-  const H = 300;
+  const H = 310;
   cv.width = W * dpr; cv.height = H * dpr;
   ctx.scale(dpr, dpr); ctx.clearRect(0, 0, W, H);
 
   if (!series.length) {
     ctx.fillStyle = dark ? "#b0bec5" : "#546e7a";
     ctx.font = "13px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
-    ctx.fillText("Marque pelo menos uma opção acima (Carteira, IDIV, CDI, IBOV, Dólar ou IPCA).", W / 2, H / 2);
+    ctx.fillText("Marque pelo menos uma opção acima (Carteira, IDIV, CDI, IBOV, IVVB11, IFIX, Dólar ou IPCA).", W / 2, H / 2);
     return;
   }
 
@@ -4146,7 +4218,7 @@ function desenharGraficoRentabHist(lista) {
   series.forEach(s => {
     ctx.fillStyle = s.cor; ctx.fillRect(lx, 14, 12, 4);
     ctx.fillStyle = dark ? "#eceff1" : "#263238"; ctx.fillText(s.nome, lx + 16, 16);
-    lx += ctx.measureText(s.nome).width + 28;
+    lx += ctx.measureText(s.nome).width + 26;
   });
 
   series.forEach(s => {
@@ -4171,7 +4243,7 @@ function desenharGraficoRentabHist(lista) {
   });
 
   const ranking = series.map(s => ({ nome: s.nome, cor: s.cor, val: s.vals[idxAtivo] })).sort((a, b) => b.val - a.val);
-  const rowH = 26, headerH = 28, cardH = headerH + ranking.length * rowH + 10, cardY = Math.max(padT, (H - cardH) / 2), cardX = cv._anim.atualCardX;
+  const rowH = 24, headerH = 28, cardH = headerH + ranking.length * rowH + 10, cardY = Math.max(padT, (H - cardH) / 2), cardX = cv._anim.atualCardX;
 
   ctx.save();
   ctx.fillStyle = dark ? "rgba(37, 43, 49, 0.96)" : "rgba(255, 255, 255, 0.96)";
@@ -4182,9 +4254,9 @@ function desenharGraficoRentabHist(lista) {
   ctx.fill(); ctx.stroke();
 
   ctx.fillStyle = dark ? "#90caf9" : "#1b365d"; ctx.font = "bold 11.5px 'Segoe UI', sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-  ctx.fillText(`${modo === "ACUM" ? "Acumulado 2022–" : "Retorno Mês "}${pontos[idxAtivo].label}`, cardX + 12, cardY + 15);
+  ctx.fillText(`${modo === "ACUM" ? `Acumulado ${anoInicio}–` : "Retorno Mês "}${pontos[idxAtivo].label}`, cardX + 12, cardY + 15);
   ranking.forEach((item, idx) => {
-    const ry = cardY + headerH + 15 + idx * rowH;
+    const ry = cardY + headerH + 14 + idx * rowH;
     ctx.fillStyle = item.cor; ctx.beginPath(); ctx.arc(cardX + 16, ry, 4.5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = dark ? "#eceff1" : "#263238"; ctx.font = item.nome === "Carteira" ? "bold 11.5px 'Segoe UI', sans-serif" : "11.5px 'Segoe UI', sans-serif"; ctx.textAlign = "left";
     ctx.fillText(item.nome, cardX + 27, ry);
