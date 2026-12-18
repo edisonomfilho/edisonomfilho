@@ -545,20 +545,20 @@ canvas#grafCagr { width: 100%; height: 450px; display: block; border-radius: 8px
       </div>
     </div>    
           <div class="card sec-a3" style="border-left:5px solid #0277bd">    
-     
-        <div class="card-title" style="flex-wrap:wrap;gap:8px">
+           
+             <div class="card-title" style="flex-wrap:wrap;gap:8px">
         <span>🗓️ FLUXO DE CAIXA CONCILIADO DE PROVENTOS (REAL + PROVISIONADO + PROJEÇÃO MDI)</span>
-        <div style="display:flex;align-items:center;gap:10px;font-size:11px">
-          <span style="color:#1b5e20;font-weight:bold">● Pago</span>
-          <span style="color:#0277bd;font-weight:bold">● Provisionado</span>
-          <span style="color:#607d8b;font-style:italic">● Projeção MDI</span>
-          <select id="selAnoFluxoMdi" style="padding:2px 6px;font-size:11px;font-weight:bold;border-radius:4px" onchange="renderAba3()">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px">
+          <button id="btnFiltroFluxoPago" class="btn" style="background:#e8f5e9;color:#1b5e20;border:1px solid #81c784;padding:3px 8px;font-size:11px" onclick="alternarDestaqueFluxo('PAGO')">● Pago: R$ 0,00</button>
+          <button id="btnFiltroFluxoProv" class="btn" style="background:#e3f2fd;color:#0277bd;border:1px solid #90caf9;padding:3px 8px;font-size:11px" onclick="alternarDestaqueFluxo('PROV')">⏳ Provisionado: R$ 0,00</button>
+          <button id="btnFiltroFluxoMdi" class="btn" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;padding:3px 8px;font-size:11px" onclick="alternarDestaqueFluxo('MDI')">📊 Projeção MDI: R$ 0,00</button>
+          <select id="selAnoFluxoMdi" style="padding:3px 6px;font-size:11px;font-weight:bold;border-radius:4px" onchange="window.filtroDestaqueFluxo=null;renderAba3()">
             <option value="2027" selected>2027 (Próximo Ciclo)</option>
-            <option value="2026">2026 (Ano Atual)</option>
+            <option value="2026">2026 (Fechamento Real)</option>
           </select>
-          <span id="a3FluxoResumoBadge" style="color:#0277bd;font-weight:bold"></span>
+          <span id="a3FluxoResumoBadge" style="color:#0277bd;font-weight:bold;margin-left:4px"></span>
         </div>
-      </div>      
+      </div>        
       
       <div style="overflow-x:auto">
         <table class="main">
@@ -3449,6 +3449,11 @@ function addAnoProvento() {
   renderAba3();
 }
 
+function alternarDestaqueFluxo(cat) {
+  window.filtroDestaqueFluxo = (window.filtroDestaqueFluxo === cat) ? null : cat;
+  renderAba3();
+}
+
 function renderAba3() {
   const despInp = document.getElementById("a3DespesaInp"); if (despInp) despInp.value = st.despesaMensal || 12000;
   renderTabelaProventos();
@@ -3580,10 +3585,10 @@ function renderAba3() {
   const tfFluxo = document.getElementById("tfootFluxoMdi");
   if (tbFluxo && tfFluxo) {
     const anoFluxo = document.getElementById("selAnoFluxoMdi")?.value || "2027";
+    const destCat = window.filtroDestaqueFluxo || null;
     const totaisMes = Array(12).fill(0);
-    let totalGeralFluxo = 0;
+    let totGeralPago = 0, totGeralProv = 0, totGeralMdi = 0;
 
-    // Mapeia proventos reais (Pagos e Provisionados) da agenda para o ano selecionado
     const mapaReaisAtivo = {};
     (st.proventosLista || []).forEach(p => {
       if (!p.dataPag || !p.dataPag.startsWith(anoFluxo + "-")) return;
@@ -3595,53 +3600,123 @@ function renderAba3() {
       else mapaReaisAtivo[tk][idxM].prov += (+p.liquido || 0);
     });
 
-    // Considera ações na carteira + ações que já têm proventos lançados no ano
-    const tickersSet = new Set([
-      ...acoesAtivas.filter(a => (+a.qtd || 0) > 0).map(a => a.ticker.toUpperCase().trim()),
-      ...Object.keys(mapaReaisAtivo)
-    ]);
+    let linhasHtml = "";
 
-    tbFluxo.innerHTML = Array.from(tickersSet).map(tk => {
-      const ativoObj = acoesAtivas.find(a => a.ticker.toUpperCase().trim() === tk) || { ticker: tk, qtd: 0, div: 0 };
-      const cfg = st.agfMetas[tk] || { mdi: Array(12).fill(0) };
-      const mdi = cfg.mdi || Array(12).fill(0);
-      const reaisAt = mapaReaisAtivo[tk] || Array.from({ length: 12 }, () => ({ pago: 0, prov: 0 }));
+    if (anoFluxo === "2026") {
+      const pgMensal2026 = st.proventosMensal["2026"] || Array(12).fill(0);
+      const provMensal2026 = Array(12).fill(0);
+      Object.values(mapaReaisAtivo).forEach(arrM => {
+        arrM.forEach((m, i) => { provMensal2026[i] += m.prov; });
+      });
 
-      const rendaAnualProj = (+ativoObj.qtd || 0) * (+ativoObj.div || 0);
-      const totalConfirmadoAt = reaisAt.reduce((s, m) => s + m.pago + m.prov, 0);
+      const totPg26 = pgMensal2026.reduce((s, v) => s + (+v || 0), 0);
+      const totPr26 = provMensal2026.reduce((s, v) => s + (+v || 0), 0);
+      totGeralPago = totPg26;
+      totGeralProv = totPr26;
 
-      // Meses marcados no MDI que ainda NÃO possuem pagamento/provisão confirmada
-      const mesesMdiRestantes = mdi.reduce((cnt, flag, i) => cnt + (flag && (reaisAt[i].pago + reaisAt[i].prov) === 0 ? 1 : 0), 0);
-      const saldoProjRestante = Math.max(0, rendaAnualProj - totalConfirmadoAt);
-      const parcelaProjMdi = mesesMdiRestantes > 0 ? (saldoProjRestante / mesesMdiRestantes) : 0;
-
-      let totalLinha = 0;
-      const cols = Array.from({ length: 12 }, (_, mIdx) => {
-        const pg = reaisAt[mIdx].pago;
-        const pr = reaisAt[mIdx].prov;
-        const realMes = pg + pr;
-        const destMes = (anoFluxo === String(st.ano) && mIdx === mesAtual) ? "background:#fffde7;" : "";
-
-        if (realMes > 0) {
-          totaisMes[mIdx] += realMes;
-          totalLinha += realMes;
-          const cor = pr > 0 && pg === 0 ? "#0277bd" : "#1b5e20";
-          const tag = pr > 0 && pg === 0 ? "⏳ " : "";
-          return `<td style="${destMes}color:${cor};font-weight:bold" title="${pg > 0 ? 'Pago: ' + fmt(pg) : ''} ${pr > 0 ? 'Provisionado: ' + fmt(pr) : ''}">${tag}${fmt(realMes)}</td>`;
-        }
-
-        if (mdi[mIdx] && parcelaProjMdi > 0) {
-          totaisMes[mIdx] += parcelaProjMdi;
-          totalLinha += parcelaProjMdi;
-          return `<td style="${destMes}color:#607d8b;font-style:italic" title="Projeção estimada pelo MDI">${fmt(parcelaProjMdi)}</td>`;
-        }
-
-        return `<td style="${destMes}color:#cfd8dc">—</td>`;
+      const colsPg = pgMensal2026.map((v, mIdx) => {
+        const val = +v || 0;
+        totaisMes[mIdx] += val;
+        const opaco = destCat && destCat !== "PAGO" ? "opacity:0.25;" : "";
+        const realce = destCat === "PAGO" && val > 0 ? "background:#c8e6c9;" : "";
+        return val > 0
+          ? `<td style="${opaco}${realce}color:#1b5e20;font-weight:bold">${fmt(val)}</td>`
+          : `<td style="${opaco}color:#cfd8dc">—</td>`;
       }).join("");
 
-      totalGeralFluxo += totalLinha;
-      return `<tr><td><b>${tk}</b></td>${cols}<td style="font-weight:bold;color:#0d47a1;background:#f1f8ff">${fmt(totalLinha)}</td></tr>`;
-    }).join("");
+      const colsPr = provMensal2026.map((v, mIdx) => {
+        const val = +v || 0;
+        totaisMes[mIdx] += val;
+        const opaco = destCat && destCat !== "PROV" ? "opacity:0.25;" : "";
+        const realce = destCat === "PROV" && val > 0 ? "background:#bbdefb;" : "";
+        return val > 0
+          ? `<td style="${opaco}${realce}color:#0277bd;font-weight:bold">⏳ ${fmt(val)}</td>`
+          : `<td style="${opaco}color:#cfd8dc">—</td>`;
+      }).join("");
+
+      linhasHtml = `
+        <tr><td><b>Pagos 2026</b></td>${colsPg}<td style="font-weight:bold;color:#1b5e20;background:#e8f5e9">${fmt(totPg26)}</td></tr>
+        <tr><td><b>A Receber 2026</b></td>${colsPr}<td style="font-weight:bold;color:#0277bd;background:#e3f2fd">${fmt(totPr26)}</td></tr>
+      `;
+    } else {
+      const tickersSet = new Set([
+        ...acoesAtivas.filter(a => (+a.qtd || 0) > 0).map(a => a.ticker.toUpperCase().trim()),
+        ...Object.keys(mapaReaisAtivo)
+      ]);
+
+      linhasHtml = Array.from(tickersSet).map(tk => {
+        const ativoObj = acoesAtivas.find(a => a.ticker.toUpperCase().trim() === tk) || { ticker: tk, qtd: 0, div: 0 };
+        const cfg = st.agfMetas[tk] || { mdi: Array(12).fill(0) };
+        const mdi = cfg.mdi || Array(12).fill(0);
+        const reaisAt = mapaReaisAtivo[tk] || Array.from({ length: 12 }, () => ({ pago: 0, prov: 0 }));
+
+        const rendaAnualProj = (+ativoObj.qtd || 0) * (+ativoObj.div || 0);
+        const totalConfirmadoAt = reaisAt.reduce((s, m) => s + m.pago + m.prov, 0);
+        const qtdEventosReais = reaisAt.reduce((cnt, m) => cnt + ((m.pago + m.prov) > 0 ? 1 : 0), 0);
+        const totalEventosMdi = mdi.reduce((cnt, flag) => cnt + (flag ? 1 : 0), 0);
+
+        const parcelasRestantes = Math.max(0, totalEventosMdi - qtdEventosReais);
+        const saldoProjRestante = Math.max(0, rendaAnualProj - totalConfirmadoAt);
+        const parcelaProjMdi = parcelasRestantes > 0 ? (saldoProjRestante / parcelasRestantes) : 0;
+
+        const mesesSemReal = mdi.map((flag, idx) => (flag && (reaisAt[idx].pago + reaisAt[idx].prov) === 0) ? idx : -1).filter(idx => idx >= 0);
+        const mesesProjetadosSet = new Set(mesesSemReal.slice(-parcelasRestantes));
+
+        let totalLinha = 0;
+        const cols = Array.from({ length: 12 }, (_, mIdx) => {
+          const pg = reaisAt[mIdx].pago;
+          const pr = reaisAt[mIdx].prov;
+          const realMes = pg + pr;
+
+          if (realMes > 0) {
+            totaisMes[mIdx] += realMes;
+            totalLinha += realMes;
+            totGeralPago += pg;
+            totGeralProv += pr;
+            const catAtual = (pr > 0 && pg === 0) ? "PROV" : "PAGO";
+            const opaco = destCat && destCat !== catAtual ? "opacity:0.25;" : "";
+            const realce = destCat === catAtual ? (catAtual === "PROV" ? "background:#bbdefb;" : "background:#c8e6c9;") : "";
+            const cor = catAtual === "PROV" ? "#0277bd" : "#1b5e20";
+            const tag = catAtual === "PROV" ? "⏳ " : "";
+            return `<td style="${opaco}${realce}color:${cor};font-weight:bold" title="${pg > 0 ? 'Pago: ' + fmt(pg) : ''} ${pr > 0 ? 'Provisionado: ' + fmt(pr) : ''}">${tag}${fmt(realMes)}</td>`;
+          }
+
+          if (mesesProjetadosSet.has(mIdx) && parcelaProjMdi > 0) {
+            totaisMes[mIdx] += parcelaProjMdi;
+            totalLinha += parcelaProjMdi;
+            totGeralMdi += parcelaProjMdi;
+            const opaco = destCat && destCat !== "MDI" ? "opacity:0.25;" : "";
+            const realce = destCat === "MDI" ? "background:#e2e8f0;" : "";
+            return `<td style="${opaco}${realce}color:#607d8b;font-style:italic" title="Projeção restante MDI">${fmt(parcelaProjMdi)}</td>`;
+          }
+
+          const opaco = destCat ? "opacity:0.25;" : "";
+          return `<td style="${opaco}color:#cfd8dc">—</td>`;
+        }).join("");
+
+        return `<tr><td><b>${tk}</b></td>${cols}<td style="font-weight:bold;color:#0d47a1;background:#f1f8ff">${fmt(totalLinha)}</td></tr>`;
+      }).join("");
+    }
+
+    tbFluxo.innerHTML = linhasHtml;
+    const totalGeralFluxo = +(totGeralPago + totGeralProv + totGeralMdi).toFixed(2);
+
+    const bPg = document.getElementById("btnFiltroFluxoPago");
+    const bPr = document.getElementById("btnFiltroFluxoProv");
+    const bMd = document.getElementById("btnFiltroFluxoMdi");
+    if (bPg) {
+      bPg.textContent = `● Pago: ${fmt(totGeralPago)}`;
+      bPg.style.outline = destCat === "PAGO" ? "2px solid #1b5e20" : "none";
+    }
+    if (bPr) {
+      bPr.textContent = `⏳ Provisionado: ${fmt(totGeralProv)}`;
+      bPr.style.outline = destCat === "PROV" ? "2px solid #0277bd" : "none";
+    }
+    if (bMd) {
+      bMd.textContent = `📊 Projeção MDI: ${fmt(totGeralMdi)}`;
+      bMd.style.outline = destCat === "MDI" ? "2px solid #475569" : "none";
+      bMd.style.display = anoFluxo === "2026" ? "none" : "inline-block";
+    }
 
     const maxMesVal = Math.max(...totaisMes);
     const minMesVal = Math.min(...totaisMes);
