@@ -544,11 +544,22 @@ canvas#grafCagr { width: 100%; height: 450px; display: block; border-radius: 8px
         </table>
       </div>
     </div>    
-          <div class="card sec-a3" style="border-left:5px solid #0277bd">
-      <div class="card-title">
-        <span>🗓️ FLUXO DE CAIXA PROJETADO DE PROVENTOS (ATIVO × 12 MESES — BASE MDI)</span>
-        <span id="a3FluxoResumoBadge" style="font-size:11px;color:#0277bd">Distribuição estimada pela recorrência MDI</span>
-      </div>
+          <div class="card sec-a3" style="border-left:5px solid #0277bd">    
+     
+        <div class="card-title" style="flex-wrap:wrap;gap:8px">
+        <span>🗓️ FLUXO DE CAIXA CONCILIADO DE PROVENTOS (REAL + PROVISIONADO + PROJEÇÃO MDI)</span>
+        <div style="display:flex;align-items:center;gap:10px;font-size:11px">
+          <span style="color:#1b5e20;font-weight:bold">● Pago</span>
+          <span style="color:#0277bd;font-weight:bold">● Provisionado</span>
+          <span style="color:#607d8b;font-style:italic">● Projeção MDI</span>
+          <select id="selAnoFluxoMdi" style="padding:2px 6px;font-size:11px;font-weight:bold;border-radius:4px" onchange="renderAba3()">
+            <option value="2027" selected>2027 (Próximo Ciclo)</option>
+            <option value="2026">2026 (Ano Atual)</option>
+          </select>
+          <span id="a3FluxoResumoBadge" style="color:#0277bd;font-weight:bold"></span>
+        </div>
+      </div>      
+      
       <div style="overflow-x:auto">
         <table class="main">
           <thead>
@@ -3568,27 +3579,68 @@ function renderAba3() {
   const tbFluxo = document.getElementById("tbodyFluxoMdi");
   const tfFluxo = document.getElementById("tfootFluxoMdi");
   if (tbFluxo && tfFluxo) {
+    const anoFluxo = document.getElementById("selAnoFluxoMdi")?.value || "2027";
     const totaisMes = Array(12).fill(0);
     let totalGeralFluxo = 0;
 
-    tbFluxo.innerHTML = acoesAtivas.filter(a => (+a.qtd || 0) > 0 && (+a.div || 0) > 0).map(a => {
-      const cfg = st.agfMetas[a.ticker] || { mdi: Array(12).fill(0) };
-      const mdi = cfg.mdi || Array(12).fill(0);
-      const qtdMesesPagos = mdi.reduce((s, x) => s + (x ? 1 : 0), 0);
-      const rendaAnualAt = (+a.qtd || 0) * (+a.div || 0);
-      const parcelaMes = qtdMesesPagos > 0 ? (rendaAnualAt / qtdMesesPagos) : 0;
+    // Mapeia proventos reais (Pagos e Provisionados) da agenda para o ano selecionado
+    const mapaReaisAtivo = {};
+    (st.proventosLista || []).forEach(p => {
+      if (!p.dataPag || !p.dataPag.startsWith(anoFluxo + "-")) return;
+      const tk = (p.ativo || "").toUpperCase().trim();
+      const idxM = parseInt(p.dataPag.split("-")[1], 10) - 1;
+      if (!tk || idxM < 0 || idxM > 11) return;
+      if (!mapaReaisAtivo[tk]) mapaReaisAtivo[tk] = Array.from({ length: 12 }, () => ({ pago: 0, prov: 0 }));
+      if (p.status === "Pago") mapaReaisAtivo[tk][idxM].pago += (+p.liquido || 0);
+      else mapaReaisAtivo[tk][idxM].prov += (+p.liquido || 0);
+    });
 
-      const cols = mdi.map((ativoMes, mIdx) => {
-        const valM = ativoMes ? parcelaMes : 0;
-        totaisMes[mIdx] += valM;
-        const destMes = mIdx === mesAtual ? "background:#fff8e1;" : "";
-        return valM > 0
-          ? `<td style="${destMes}color:#1b5e20;font-weight:bold">${fmt(valM)}</td>`
-          : `<td style="${destMes}color:#b0bec5">—</td>`;
+    // Considera ações na carteira + ações que já têm proventos lançados no ano
+    const tickersSet = new Set([
+      ...acoesAtivas.filter(a => (+a.qtd || 0) > 0).map(a => a.ticker.toUpperCase().trim()),
+      ...Object.keys(mapaReaisAtivo)
+    ]);
+
+    tbFluxo.innerHTML = Array.from(tickersSet).map(tk => {
+      const ativoObj = acoesAtivas.find(a => a.ticker.toUpperCase().trim() === tk) || { ticker: tk, qtd: 0, div: 0 };
+      const cfg = st.agfMetas[tk] || { mdi: Array(12).fill(0) };
+      const mdi = cfg.mdi || Array(12).fill(0);
+      const reaisAt = mapaReaisAtivo[tk] || Array.from({ length: 12 }, () => ({ pago: 0, prov: 0 }));
+
+      const rendaAnualProj = (+ativoObj.qtd || 0) * (+ativoObj.div || 0);
+      const totalConfirmadoAt = reaisAt.reduce((s, m) => s + m.pago + m.prov, 0);
+
+      // Meses marcados no MDI que ainda NÃO possuem pagamento/provisão confirmada
+      const mesesMdiRestantes = mdi.reduce((cnt, flag, i) => cnt + (flag && (reaisAt[i].pago + reaisAt[i].prov) === 0 ? 1 : 0), 0);
+      const saldoProjRestante = Math.max(0, rendaAnualProj - totalConfirmadoAt);
+      const parcelaProjMdi = mesesMdiRestantes > 0 ? (saldoProjRestante / mesesMdiRestantes) : 0;
+
+      let totalLinha = 0;
+      const cols = Array.from({ length: 12 }, (_, mIdx) => {
+        const pg = reaisAt[mIdx].pago;
+        const pr = reaisAt[mIdx].prov;
+        const realMes = pg + pr;
+        const destMes = (anoFluxo === String(st.ano) && mIdx === mesAtual) ? "background:#fffde7;" : "";
+
+        if (realMes > 0) {
+          totaisMes[mIdx] += realMes;
+          totalLinha += realMes;
+          const cor = pr > 0 && pg === 0 ? "#0277bd" : "#1b5e20";
+          const tag = pr > 0 && pg === 0 ? "⏳ " : "";
+          return `<td style="${destMes}color:${cor};font-weight:bold" title="${pg > 0 ? 'Pago: ' + fmt(pg) : ''} ${pr > 0 ? 'Provisionado: ' + fmt(pr) : ''}">${tag}${fmt(realMes)}</td>`;
+        }
+
+        if (mdi[mIdx] && parcelaProjMdi > 0) {
+          totaisMes[mIdx] += parcelaProjMdi;
+          totalLinha += parcelaProjMdi;
+          return `<td style="${destMes}color:#607d8b;font-style:italic" title="Projeção estimada pelo MDI">${fmt(parcelaProjMdi)}</td>`;
+        }
+
+        return `<td style="${destMes}color:#cfd8dc">—</td>`;
       }).join("");
 
-      totalGeralFluxo += rendaAnualAt;
-      return `<tr><td><b>${a.ticker}</b></td>${cols}<td style="font-weight:bold;color:#0d47a1;background:#f1f8ff">${fmt(rendaAnualAt)}</td></tr>`;
+      totalGeralFluxo += totalLinha;
+      return `<tr><td><b>${tk}</b></td>${cols}<td style="font-weight:bold;color:#0d47a1;background:#f1f8ff">${fmt(totalLinha)}</td></tr>`;
     }).join("");
 
     const maxMesVal = Math.max(...totaisMes);
@@ -3596,7 +3648,7 @@ function renderAba3() {
     const idxMax = totaisMes.indexOf(maxMesVal);
     const idxMin = totaisMes.indexOf(minMesVal);
 
-    tfFluxo.innerHTML = `<tr><td>TOTAL MÊS</td>${totaisMes.map((v, idx) => {
+    tfFluxo.innerHTML = `<tr><td>TOTAL MÊS</td>${totaisMes.map(v => {
       const cor = v === maxMesVal && v > 0 ? "color:#1b5e20;background:#c8e6c9;" : (v === minMesVal ? "color:#e65100;background:#ffecb3;" : "");
       return `<td style="${cor}">${fmt(v)}</td>`;
     }).join("")}<td>${fmt(totalGeralFluxo)}</td></tr>`;
