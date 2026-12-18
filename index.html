@@ -332,7 +332,7 @@ canvas#grafCagr { width: 100%; height: 450px; display: block; border-radius: 8px
         </select>
         <button id="btnGraf" class="btn" style="background:#37474f" onclick="window.tipoGraf=window.tipoGraf==='linha'?'barras':'linha';this.textContent=window.tipoGraf==='linha'?'📊 BARRAS':'📈 LINHA';calcular(false)">📈 LINHA</button>
       </div>      
-    <canvas id="graf" width="1460" height="460"></canvas>    
+    <canvas id="graf" width="1680" height="460"></canvas>    
     </div>
 
     <div class="gbox">
@@ -2382,7 +2382,7 @@ function desenharGrafico(pago, prov, proj, alvo, patAc=0, patRF=0, patRes=0, ren
   if (!c) return;
   const ctx = c.getContext("2d");
   const rect = c.getBoundingClientRect();
-  if (rect.width > 0) c.width = Math.round(rect.width);
+  if (rect.width > 0) c.width = Math.max(1380, Math.round(rect.width));
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 
   const W = c.width, H = c.height;
@@ -2486,8 +2486,11 @@ function desenharGrafico(pago, prov, proj, alvo, patAc=0, patRF=0, patRes=0, ren
   ctx.fillText(`${difAlvo >= 0 ? "+" : "-"}${fmt(Math.abs(difAlvo))}`, W - padR - 25, 46);
 
   const step = plotW / serie.length;
+  const bw = 18;
+
+  // PASSO 1: Desenha TODAS as barras primeiro (camada de fundo)
   serie.forEach((s, i) => {
-    const cx = padL + i * step + step / 2, ha = (s.v / maxV) * plotH, hm = ((s.v / 12) / maxV) * plotH, bw = 18;
+    const cx = padL + i * step + step / 2, ha = (s.v / maxV) * plotH, hm = ((s.v / 12) / maxV) * plotH;
     const topV = by - ha, topM = by - hm;
 
     if (modo === "barras") {
@@ -2498,39 +2501,48 @@ function desenharGrafico(pago, prov, proj, alvo, patAc=0, patRF=0, patRes=0, ren
         const yPr = by - (Math.min(s.pg + s.pr, s.v) / maxV) * plotH;
         if (s.pg > 0) barra3D(ctx, cx - bw - 5, yPg, bw, by - yPg, "#66bb6a", "#2e7d32", "#1b5e20", "#0d3b12", 8);
         if (s.pr > 0) barra3D(ctx, cx - bw - 5, yPr, bw, yPg - yPr, "#4fc3f7", "#03a9f4", "#0277bd", "#01436b", 8);
-
-        const rX = cx + bw + 14;
-        if (s.pr > 0) {
-          const lyPr = s.isFuturo ? Math.max(padT + 28, yPr - 22) : Math.max(padT + 20, yPr - 8);
-          ctx.strokeStyle = "rgba(79,195,247,0.75)"; ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(cx + 3, yPr - 2); ctx.lineTo(rX, lyPr - 3); ctx.stroke();
-          ctx.textAlign = "left"; ctx.fillStyle = "#4fc3f7"; ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
-          ctx.fillText(`Prov: ${fmt(s.pr)}`, rX + 2, lyPr);
-        }
-        if (s.pg > 0) {
-          const lyPg = Math.min(topM - 20, Math.max(padT + 38, yPg + 10));
-          ctx.strokeStyle = "rgba(129,199,132,0.75)"; ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(cx + 3, yPg + 4); ctx.lineTo(rX, lyPg - 3); ctx.stroke();
-          ctx.textAlign = "left"; ctx.fillStyle = "#81c784"; ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
-          ctx.fillText(`Pago: ${fmt(s.pg)}`, rX + 2, lyPg);
-        }
       }
-
       barra3D(ctx, cx + 4, topM, bw, hm, "#ff5252", "#ff1744", "#8e0000", "#560000", 8);
     } else {
       ctx.fillStyle = s.isFuturo && s.pg === 0 ? "#4fc3f7" : "#00e676"; ctx.beginPath(); ctx.arc(cx, topV, 5, 0, Math.PI*2); ctx.fill();
       ctx.fillStyle = "#ff5252"; ctx.beginPath(); ctx.arc(cx, topM, 4, 0, Math.PI*2); ctx.fill();
     }
+  });
+
+  // PASSO 2: Desenha TODOS os rótulos e ponteiros POR CIMA das barras (nunca ficam cobertos)
+  serie.forEach((s, i) => {
+    const cx = padL + i * step + step / 2, ha = (s.v / maxV) * plotH, hm = ((s.v / 12) / maxV) * plotH;
+    const topV = by - ha, topM = by - hm;
+
+    if (modo === "barras" && s.at) {
+      const yPg = by - (Math.min(s.pg, s.v) / maxV) * plotH;
+      const yPr = by - (Math.min(s.pg + s.pr, s.v) / maxV) * plotH;
+      const rX = cx + bw + 14;
+      if (s.pr > 0) {
+        const lyPr = s.isFuturo ? Math.max(padT + 28, yPr - 22) : Math.max(padT + 20, yPr - 8);
+        ctx.strokeStyle = "rgba(79,195,247,0.85)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(cx + 3, yPr - 2); ctx.lineTo(rX, lyPr - 3); ctx.stroke();
+        ctx.textAlign = "left"; ctx.fillStyle = "#4fc3f7"; ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
+        ctx.fillText(`Prov: ${fmt(s.pr)}`, rX + 2, lyPr);
+      }
+      if (s.pg > 0) {
+        const lyPg = Math.min(topM - 24, Math.max(padT + 38, yPg + 10));
+        ctx.strokeStyle = "rgba(129,199,132,0.85)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(cx + 3, yPg + 4); ctx.lineTo(rX, lyPg - 3); ctx.stroke();
+        ctx.textAlign = "left"; ctx.fillStyle = "#81c784"; ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
+        ctx.fillText(`Pago: ${fmt(s.pg)}`, rX + 2, lyPg);
+      }
+    }
 
     if (s.isFuturo) {
       const rX = cx + 14, rY = Math.max(padT + 14, topV - 44);
-      ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(cx - 4, topV - 4); ctx.lineTo(rX, rY - 3); ctx.lineTo(rX + 8, rY - 3); ctx.stroke();
       ctx.textAlign = "left"; ctx.fillStyle = "#ffffff"; ctx.font = "bold 11px 'Segoe UI', sans-serif";
       ctx.fillText(fmt(s.v), rX + 10, rY);
     } else {
       const lblX = cx - 22, lblY = Math.max(padT + 14, topV - 14);
-      ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(cx - bw/2 - 3, topV); ctx.lineTo(lblX, lblY - 3); ctx.lineTo(lblX - 8, lblY - 3); ctx.stroke();
       ctx.textAlign = "right"; ctx.fillStyle = "#ffffff"; ctx.font = "bold 11px 'Segoe UI', sans-serif";
       ctx.fillText(fmt(s.v), lblX - 10, lblY);
@@ -2542,11 +2554,15 @@ function desenharGrafico(pago, prov, proj, alvo, patAc=0, patRF=0, patRes=0, ren
       }
     }
 
-    const mX = cx + bw + 12, mY = Math.min(by - 6, topM - 6);
-    ctx.strokeStyle = "rgba(255,213,79,0.5)";
-    ctx.beginPath(); ctx.moveTo(cx + 4 + bw/2, topM); ctx.lineTo(mX, mY - 3); ctx.stroke();
-    ctx.textAlign = "left"; ctx.fillStyle = "#ffd54f"; ctx.font = "bold 10px 'Segoe UI', sans-serif";
-    ctx.fillText(fmt(s.v / 12), mX + 3, mY);
+    const txtMed = fmt(s.v / 12);
+    ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
+    const wMed = ctx.measureText(txtMed).width + 6;
+    const xMed = cx + 4 + bw / 2;
+    const yMed = Math.min(by - 10, topM - 11);
+    ctx.fillStyle = "rgba(25, 27, 30, 0.85)";
+    ctx.fillRect(xMed - wMed / 2, yMed - 8, wMed, 12);
+    ctx.textAlign = "center"; ctx.fillStyle = "#ffd54f";
+    ctx.fillText(txtMed, xMed, yMed + 1);
 
     ctx.textAlign = "center"; ctx.fillStyle = s.at ? "#ffd54f" : "#e0e0e0"; ctx.font = "bold 11px 'Segoe UI', sans-serif";
     ctx.fillText(s.ano, cx, by + 18);
