@@ -749,12 +749,13 @@ canvas#grafCagr { width: 100%; height: 450px; display: block; border-radius: 8px
             <label style="cursor:pointer;color:#2e7d32;font-weight:bold"><input type="checkbox" id="chkGrafIbov" onchange="renderAba5()"> IBOV</label>
             <label style="cursor:pointer;color:#0277bd;font-weight:bold"><input type="checkbox" id="chkGrafIvvb" onchange="renderAba5()"> IVVB11</label>
             <label style="cursor:pointer;color:#f57c00;font-weight:bold"><input type="checkbox" id="chkGrafIfix" onchange="renderAba5()"> IFIX</label>
+            <label style="cursor:pointer;color:#00838f;font-weight:bold"><input type="checkbox" id="chkGrafSmll" onchange="renderAba5()"> Small Caps</label>
             <label style="cursor:pointer;color:#d81b60;font-weight:bold"><input type="checkbox" id="chkGrafUsd" onchange="renderAba5()"> Dólar</label>
             <label style="cursor:pointer;color:#8e24aa;font-weight:bold"><input type="checkbox" id="chkGrafIpca" onchange="renderAba5()"> IPCA</label>
             <select id="periodoGrafRentab" style="width:175px;background:#e3f2fd;color:#1b365d" onchange="renderAba5()">
-              <option value="2019" selected>📅 Desde 2019 (Completo)</option>
-              <option value="2022">✂️ Reduzir: 2022 até agora</option>
-            </select>
+              <option value="2022" selected>✂️ Reduzir: 2022 até agora</option>
+              <option value="2019">📅 Desde 2019 (Completo)</option>
+            </select>            
             <select id="modoGrafRentab" style="width:155px" onchange="renderAba5()">
               <option value="ACUM" selected>📈 Acumulado</option>
               <option value="ANUAL">📊 Mês a Mês</option>
@@ -3105,8 +3106,14 @@ function desenharSimuladorBolaDeNeve() {
   const diag = document.getElementById("txtDiagnosticoBolaNeve");
   if (!cv || !diag) return;
 
-  const patAtual = (st.ativos || []).reduce((s, a) => s + (+a.qtd || 0) * (+a.preco || 0), 0)
-    + (st.stocks || []).reduce((s, x) => s + (+x.qtd || 0) * (+x.preco || 0) * (st.usdLive || 5.80), 0);
+  const patAtivos = (st.ativos || []).reduce((s, a) => s + (+a.qtd || 0) * (+a.preco || 0), 0);
+  const patStocks = (st.stocks || []).reduce((s, x) => s + (+x.qtd || 0) * (+x.preco || 0) * (st.usdLive || 5.80), 0);
+  const rAt = (st.reserva?.itens || []).reduce((s, it) => s + (+it.qtd || 0) * (+it.pu || 0), 0);
+  const rvAt = (st.reservaValor?.itens || []).reduce((s, it) => s + (+it.qtd || 0) * (+it.pu || 0), 0);
+  const incRE = document.getElementById("resContarPat")?.checked ?? !!st.reserva?.contarPat;
+  const incRV = document.getElementById("rvContarPat")?.checked ?? !!st.reservaValor?.contarPat;
+
+  const patAtual = patAtivos + patStocks + (incRE ? rAt : 0) + (incRV ? rvAt : 0);
 
   const aporteMes = Math.max(0, +document.getElementById("inpAporteBolaNeve")?.value || 3000);
   const gCota = (+document.getElementById("inpCrescCotaBola")?.value || 6) / 100;
@@ -4325,13 +4332,11 @@ function addAnoMetaExpulsoria() {
 function desenharGraficoRentabHist(lista) {
   const cv = document.getElementById("cvRentabHist");
   const anoCorrente = +st.ano || 2026;
-  const anoInicio = parseInt(document.getElementById("periodoGrafRentab")?.value || "2019", 10);
-
+  const anoInicio = parseInt(document.getElementById("periodoGrafRentab")?.value || "2022", 10);
   const elTitulo = document.getElementById("tituloGrafRentabHist");
   if (elTitulo) {
     elTitulo.textContent = `📈 RENTABILIDADE DESDE JAN/${anoInicio} (CARTEIRA × BENCHMARKS)`;
   }
-
   const listaFiltrada = (lista || []).filter(r => (+r.ano) >= anoInicio && (+r.ano) <= anoCorrente);
   if (!cv || !listaFiltrada.length) return;
 
@@ -4415,6 +4420,16 @@ function desenharGraficoRentabHist(lista) {
     "2025": [-5.64, 0.31, -2.51, -1.14, 0.82, -4.65, 2.38, -3.12, -1.85, 2.45, -1.20, 2.95],
     "2026": [1.10, -0.45, 0.85, 0.60, -0.35, 0.90, 0.40, -0.25, 0.55, 0.30, 0.45, 0.42]
   };
+  const smllMensal = {
+    "2019": [9.41, -1.82, 0.10, 1.66, 1.97, 6.99, 6.75, 0.48, 2.08, 2.28, 5.14, 12.65],
+    "2020": [0.45, -8.27, -35.07, 10.19, 5.07, 14.43, 9.50, -1.23, -5.44, -2.28, 16.64, 7.52],
+    "2021": [-3.43, -1.84, 4.56, 4.38, 6.32, 1.29, -5.80, -3.82, -6.43, -12.53, -2.29, 3.80],
+    "2022": [3.42, -5.19, 8.81, -8.36, -1.82, -16.33, 5.16, 10.90, -1.84, 7.30, -11.23, -3.01],
+    "2023": [3.10, -6.80, -3.40, 2.10, 8.90, 9.80, 4.20, -6.90, -1.50, -4.80, 11.40, 2.41],
+    "2024": [-5.80, 0.40, -0.90, -4.60, -2.80, -1.90, 1.50, 5.80, -4.50, -2.90, -4.80, -7.24],
+    "2025": [5.40, -3.20, 6.50, 4.80, 2.90, 1.80, -3.90, 5.90, 3.10, 1.60, 5.20, -2.23],
+    "2026": [1.20, -2.10, 0.80, -1.90, -1.40, 0.60, -2.30, -1.50, -1.10, -2.40, -1.80, -1.55]
+  };
 
   const pontos = [];
   listaFiltrada.forEach(r => {
@@ -4431,6 +4446,7 @@ function desenharGraficoRentabHist(lista) {
         ibov: (ibovMensal[anoStr] && ibovMensal[anoStr][m]) ?? 0,
         ivvb: (ivvbMensal[anoStr] && ivvbMensal[anoStr][m]) ?? 0,
         ifix: (ifixMensal[anoStr] && ifixMensal[anoStr][m]) ?? 0,
+        smll: (smllMensal[anoStr] && smllMensal[anoStr][m]) ?? 0,
         usd:  (usdMensal[anoStr]  && usdMensal[anoStr][m])  ?? 0,
         ipca: (ipcaMensal[anoStr] && ipcaMensal[anoStr][m]) ?? 0
       });
@@ -4447,16 +4463,17 @@ function desenharGraficoRentabHist(lista) {
   };
 
   const todasSeries = [
-    { id: "chkGrafCart", nome: "Carteira", cor: "#1565c0", grossura: 2.8, dash: [], vals: montarSerieMensal("cart") },
-    { id: "chkGrafIdiv", nome: "IDIV",     cor: "#00897b", grossura: 2.1, dash: [], vals: montarSerieMensal("idiv") },
-    { id: "chkGrafCdi",  nome: "CDI",      cor: "#ef6c00", grossura: 2.0, dash: [], vals: montarSerieMensal("cdi") },
-    { id: "chkGrafIbov", nome: "IBOV",     cor: "#2e7d32", grossura: 1.9, dash: [], vals: montarSerieMensal("ibov") },
-    { id: "chkGrafIvvb", nome: "IVVB11",   cor: "#0277bd", grossura: 2.0, dash: [], vals: montarSerieMensal("ivvb") },
-    { id: "chkGrafIfix", nome: "IFIX",     cor: "#f57c00", grossura: 2.0, dash: [], vals: montarSerieMensal("ifix") },
-    { id: "chkGrafUsd",  nome: "Dólar",    cor: "#d81b60", grossura: 1.8, dash: new Array(6, 3), vals: montarSerieMensal("usd") },
-    { id: "chkGrafIpca", nome: "IPCA",     cor: "#8e24aa", grossura: 1.8, dash: new Array(4, 4), vals: montarSerieMensal("ipca") }
+    { id: "chkGrafCart", nome: "Carteira",   cor: "#1565c0", grossura: 2.8, dash: [], vals: montarSerieMensal("cart") },
+    { id: "chkGrafIdiv", nome: "IDIV",       cor: "#00897b", grossura: 2.1, dash: [], vals: montarSerieMensal("idiv") },
+    { id: "chkGrafCdi",  nome: "CDI",        cor: "#ef6c00", grossura: 2.0, dash: [], vals: montarSerieMensal("cdi") },
+    { id: "chkGrafIbov", nome: "IBOV",       cor: "#2e7d32", grossura: 1.9, dash: [], vals: montarSerieMensal("ibov") },
+    { id: "chkGrafIvvb", nome: "IVVB11",     cor: "#0277bd", grossura: 2.0, dash: [], vals: montarSerieMensal("ivvb") },
+    { id: "chkGrafIfix", nome: "IFIX",       cor: "#f57c00", grossura: 2.0, dash: [], vals: montarSerieMensal("ifix") },
+    { id: "chkGrafSmll", nome: "Small Caps", cor: "#00838f", grossura: 2.0, dash: [], vals: montarSerieMensal("smll") },
+    { id: "chkGrafUsd",  nome: "Dólar",      cor: "#d81b60", grossura: 1.8, dash: new Array(6, 3), vals: montarSerieMensal("usd") },
+    { id: "chkGrafIpca", nome: "IPCA",       cor: "#8e24aa", grossura: 1.8, dash: new Array(4, 4), vals: montarSerieMensal("ipca") }
   ];
-
+  
   const series = todasSeries.filter(s => {
     const el = document.getElementById(s.id);
     return !el || el.checked;
