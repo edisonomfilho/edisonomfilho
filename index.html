@@ -3565,7 +3565,50 @@ function renderAba3() {
     if (tfAgf) tfAgf.innerHTML = `<tr><td>TOTAIS</td><td>${sumQtd.toLocaleString("pt-BR")}</td><td>${sumMeta.toLocaleString("pt-BR")}</td><td>${sumFalta.toLocaleString("pt-BR")}</td><td>${sumMeta > 0 ? ((sumQtd / sumMeta) * 100).toFixed(1) : 0}%</td><td>—</td><td>+${sumAcoesGratis.toLocaleString("pt-BR")}</td><td>—</td><td>—</td><td>${fmt(sumRendaReal)}</td><td colspan="12">Mapa do Dividendo Inteligente (Mês atual em destaque)</td></tr>`;
   }
 
-  const tbIr = document.getElementById("tbodyIrRelatorio");
+  const tbFluxo = document.getElementById("tbodyFluxoMdi");
+  const tfFluxo = document.getElementById("tfootFluxoMdi");
+  if (tbFluxo && tfFluxo) {
+    const totaisMes = Array(12).fill(0);
+    let totalGeralFluxo = 0;
+
+    tbFluxo.innerHTML = acoesAtivas.filter(a => (+a.qtd || 0) > 0 && (+a.div || 0) > 0).map(a => {
+      const cfg = st.agfMetas[a.ticker] || { mdi: Array(12).fill(0) };
+      const mdi = cfg.mdi || Array(12).fill(0);
+      const qtdMesesPagos = mdi.reduce((s, x) => s + (x ? 1 : 0), 0);
+      const rendaAnualAt = (+a.qtd || 0) * (+a.div || 0);
+      const parcelaMes = qtdMesesPagos > 0 ? (rendaAnualAt / qtdMesesPagos) : 0;
+
+      const cols = mdi.map((ativoMes, mIdx) => {
+        const valM = ativoMes ? parcelaMes : 0;
+        totaisMes[mIdx] += valM;
+        const destMes = mIdx === mesAtual ? "background:#fff8e1;" : "";
+        return valM > 0
+          ? `<td style="${destMes}color:#1b5e20;font-weight:bold">${fmt(valM)}</td>`
+          : `<td style="${destMes}color:#b0bec5">—</td>`;
+      }).join("");
+
+      totalGeralFluxo += rendaAnualAt;
+      return `<tr><td><b>${a.ticker}</b></td>${cols}<td style="font-weight:bold;color:#0d47a1;background:#f1f8ff">${fmt(rendaAnualAt)}</td></tr>`;
+    }).join("");
+
+    const maxMesVal = Math.max(...totaisMes);
+    const minMesVal = Math.min(...totaisMes);
+    const idxMax = totaisMes.indexOf(maxMesVal);
+    const idxMin = totaisMes.indexOf(minMesVal);
+
+    tfFluxo.innerHTML = `<tr><td>TOTAL MÊS</td>${totaisMes.map((v, idx) => {
+      const cor = v === maxMesVal && v > 0 ? "color:#1b5e20;background:#c8e6c9;" : (v === minMesVal ? "color:#e65100;background:#ffecb3;" : "");
+      return `<td style="${cor}">${fmt(v)}</td>`;
+    }).join("")}<td>${fmt(totalGeralFluxo)}</td></tr>`;
+
+    const badgeFluxo = document.getElementById("a3FluxoResumoBadge");
+    if (badgeFluxo && totalGeralFluxo > 0) {
+      badgeFluxo.textContent = `Pico: ${mesesNomesFull[idxMax]} (${fmt(maxMesVal)}) | Vale: ${mesesNomesFull[idxMin]} (${fmt(minMesVal)})`;
+    }
+  }
+
+  const tbIr = document.getElementById("tbodyIrRelatorio"); 
+  
   if (tbIr) {
     let totCustoIr = 0, totMercIr = 0, totProvIr = 0;
     tbIr.innerHTML = acoesAtivas.map(a => {
