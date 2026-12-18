@@ -4855,6 +4855,12 @@ setInterval(() => {
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && dentroDoPregaoB3()) atualizarCotacoes(true);
 });
+
+document.addEventListener("click", () => {
+  const m = document.getElementById("menuDadosAba1");
+  if (m) m.classList.remove("open");
+});
+
 </script>
 </body>
 </html>
