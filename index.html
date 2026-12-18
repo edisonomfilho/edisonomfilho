@@ -50,9 +50,10 @@ canvas#grafCagr { width: 100%; height: 450px; display: block; border-radius: 8px
   .tag-besst { display: inline-block; font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 3px; color: #fff; margin-left: 5px; vertical-align: middle; text-transform: uppercase; }
   .besst-S { background: #0277bd; } .besst-E { background: #2e7d32; } .besst-B { background: #6a1b9a; } .besst-T { background: #00838f; } .besst-N { background: #546e7a; }
   .live-badge { font-size: 10px; background: rgba(255,255,255,0.18); padding: 2px 8px; border-radius: 10px; font-weight: normal; margin-left: 8px; }
-  .sec-a3 { margin: 12px 15px; }
-  .kpi-row-a3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 15px; }
-  @media (max-width: 1050px) { .kpi-row-a3 { grid-template-columns: repeat(2, 1fr); } }
+  .sec-a3 { margin: 12px 15px; }  
+    .kpi-row-a3 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 12px 15px; }
+  @media (max-width: 1250px) { .kpi-row-a3 { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 780px) { .kpi-row-a3 { grid-template-columns: repeat(2, 1fr); } }  
   .kpi-mini { background: #fff; border: 1px solid #cfd8dc; border-left: 4px solid #1b365d; border-radius: 6px; padding: 10px 12px; }
   .kpi-mini small { display: block; font-size: 11px; color: #607d8b; font-weight: bold; text-transform: uppercase; }
   .kpi-mini b { display: block; font-size: 17px; color: #1b365d; margin-top: 3px; }
@@ -131,9 +132,11 @@ canvas#grafCagr { width: 100%; height: 450px; display: block; border-radius: 8px
     <button class="tab-btn" onclick="abrirAba('aba4', this)">💰 4. Orçamento Mensal</button>
     <button class="tab-btn" onclick="abrirAba('aba5', this)">🏆 5. Benchmarking & Metas</button>
     <div style="margin-left:auto;display:flex;gap:6px;align-items:center;padding-bottom:6px">
-      <button id="btnTema" class="btn" style="background:#212529" onclick="toggleTema()">🌙 DARK</button>
+    <span id="statusDriveBadge" style="font-size:11px;font-weight:bold;padding:4px 9px;border-radius:12px;background:#e2e8f0;color:#475569;border:1px solid #cbd5e1">☁️ Drive: Aguardando</span>
+    <button id="btnTema" class="btn" style="background:#212529" onclick="toggleTema()">🌙 DARK</button>
       <button class="btn" style="background:#455a64" onclick="bloquearTelaWeb()">🔒 BLOQUEAR</button>
-    </div>
+      <button class="btn" style="background:#c62828" onclick="sairSistema()">🚪 SAIR</button>
+    </div>     
   </nav>
   <div id="aba1" class="tab-pane active">
     <div class="bar">
@@ -178,11 +181,9 @@ canvas#grafCagr { width: 100%; height: 450px; display: block; border-radius: 8px
       <button class="btn" style="background:#1b365d" onclick="exportarJSON()">EXPORTAR JSON</button>
            
       <button class="btn" style="background:#6a1b9a" onclick="document.getElementById('fileIn').click()">IMPORTAR JSON</button>
-      <button class="btn" style="background:#c62828" onclick="resetarCacheSeguro()">🧹 RESET CACHE</button>
-      <button class="btn" style="background:#212529" onclick="sairSistema()">🚪 SAIR</button>
+      <button class="btn" style="background:#c62828" onclick="resetarCacheSeguro()">🧹 RESET CACHE</button>             
       <input id="fileIn" type="file" accept=".json" style="display:none" onchange="importarJSON(event)">
     </div>
-
     <div id="painelResumoAporte" class="resumo-aporte">
       <div class="resumo-header">
         <span id="resumoTitulo">🎯 PLANO DE APORTE SUGERIDO</span>
@@ -404,8 +405,8 @@ canvas#grafCagr { width: 100%; height: 450px; display: block; border-radius: 8px
       <div class="kpi-mini" style="border-left-color:#1565c0"><small>Total Proventos (12 Meses / Acum.)</small><b id="a3Tot12m">R$ 26.565,13</b><span id="a3TotGeral">Acumulado 2022–2027: R$ 70.747,34</span></div>
       <div class="kpi-mini" style="border-left-color:#6a1b9a"><small>Rentabilidade Histórica (TWR)</small><b id="a3TwrTotal">+157,22%</b><span id="a3TwrSub">12m: +10,47% | Último mês: -7,94%</span></div>
       <div class="kpi-mini" style="border-left-color:#ef6c00"><small>Cobertura de Despesas Mensais</small><b id="a3CobPct">0,0%</b><span>Despesa base: R$ <input id="a3DespesaInp" type="number" step="500" value="12000" style="width:72px;padding:1px 4px;font-size:11px;font-weight:bold;border:1px solid #ccc;border-radius:3px" onchange="st.despesaMensal=+this.value;renderAba3()"></span></div>
-    </div>
-
+      <div class="kpi-mini" style="border-left-color:#00897b"><small>Dividend Yield & YoC (Carteira)</small><b id="a3DyYocVal">0,00% / 0,00%</b><span id="a3DyYocSub">DY Atual | Yield on Cost (PM)</span></div>
+    </div>     
     <div class="card sec-a3" style="border-left:5px solid #00897b">
       <div class="card-title"><span>🔔 PREVISÃO DE DATA COM (MAPA DO DIVIDENDO INTELIGENTE — MÊS ATUAL & PRÓXIMO)</span><span style="font-size:11px;color:#00897b">Baseado no histórico MDI</span></div>
       <div id="bannerMdiAlerta" style="font-size:12px;line-height:1.6"></div>
@@ -553,17 +554,17 @@ canvas#grafCagr { width: 100%; height: 450px; display: block; border-radius: 8px
         <button class="btn" style="background:#2e7d32;padding:7px 11px" onclick="enviarAporteParaCarteira()">➡️ ENVIAR APORTES</button>
       </div>
     </div>
-
-    <div style="display:grid;grid-template-columns:1.25fr 1fr 0.9fr;gap:10px;margin:10px 15px">
+  
+      <div style="display:grid;grid-template-columns:1.25fr 1fr 0.9fr;gap:10px;margin:10px 15px">
       <div class="card">
         <div class="card-title"><span>💵 RECEITA MENSAL (PROJETADA VS. REAL)</span><span style="font-size:10px;color:#607d8b">* Dízimo descontado</span></div>
         <table class="cls-table">
           <thead><tr><th style="text-align:left;padding-left:6px">Descrição</th><th>Projetada R$</th><th>Real R$</th></tr></thead>
           <tbody>
-            <tr><td style="text-align:left;padding-left:6px">Salário Líquido</td><td><input id="orcSalProj" type="number" step="100" style="width:88px" onchange="atualizarReceitaOrc()"></td><td><input id="orcSalReal" type="number" step="100" style="width:88px;background:#fffde7" onchange="atualizarReceitaOrc()"></td></tr>
-            <tr><td style="text-align:left;padding-left:6px">Outros (Família / 13º / Extras)</td><td><input id="orcOutProj" type="number" step="100" style="width:88px" onchange="atualizarReceitaOrc()"></td><td><input id="orcOutReal" type="number" step="100" style="width:88px;background:#fffde7" onchange="atualizarReceitaOrc()"></td></tr>
-            <tr><td style="text-align:left;padding-left:6px;color:#6a1b9a">(-) Dízimo do Senhor</td><td><input id="orcDizProj" type="number" step="10" style="width:88px" onchange="atualizarReceitaOrc()"></td><td><input id="orcDizReal" type="number" step="10" style="width:88px;background:#fffde7" onchange="atualizarReceitaOrc()"></td></tr>
-            <tr><td style="text-align:left;padding-left:6px">(+) Aportes / Resgates</td><td><input id="orcApRecProj" type="number" step="10" style="width:88px" onchange="atualizarReceitaOrc()"></td><td><input id="orcApRecReal" type="number" step="10" style="width:88px;background:#fffde7" onchange="atualizarReceitaOrc()"></td></tr>
+            <tr><td style="text-align:left;padding-left:6px">Salário Líquido</td><td><input id="orcSalProj" type="number" step="100" style="width:102px" onchange="atualizarReceitaOrc()"></td><td><input id="orcSalReal" type="number" step="100" style="width:102px;background:#fffde7" onchange="atualizarReceitaOrc()"></td></tr>
+            <tr><td style="text-align:left;padding-left:6px">Outros (Família / 13º / Extras)</td><td><input id="orcOutProj" type="number" step="100" style="width:102px" onchange="atualizarReceitaOrc()"></td><td><input id="orcOutReal" type="number" step="100" style="width:102px;background:#fffde7" onchange="atualizarReceitaOrc()"></td></tr>
+            <tr><td style="text-align:left;padding-left:6px;color:#6a1b9a">(-) Dízimo do Senhor</td><td><input id="orcDizProj" type="number" step="10" style="width:102px" onchange="atualizarReceitaOrc()"></td><td><input id="orcDizReal" type="number" step="10" style="width:102px;background:#fffde7" onchange="atualizarReceitaOrc()"></td></tr>
+            <tr><td style="text-align:left;padding-left:6px">(+) Aportes / Resgates</td><td><input id="orcApRecProj" type="number" step="10" style="width:102px" onchange="atualizarReceitaOrc()"></td><td><input id="orcApRecReal" type="number" step="10" style="width:102px;background:#fffde7" onchange="atualizarReceitaOrc()"></td></tr>
           </tbody>
           <tfoot><tr style="background:#e8eef5;font-weight:bold;color:#1b365d"><td style="text-align:left;padding-left:6px">RECEITA TOTAL LÍQUIDA</td><td id="a4RecTotProj">R$ 0,00</td><td id="a4RecTotReal">R$ 0,00</td></tr></tfoot>
         </table>
@@ -586,16 +587,17 @@ canvas#grafCagr { width: 100%; height: 450px; display: block; border-radius: 8px
         <div class="card-title"><span>🏦 CONCILIAÇÃO DE CAIXA ATUAL</span><span style="font-size:10px;color:#607d8b">Disponível</span></div>
         <table class="cls-table">
           <tbody>
-            <tr><td style="text-align:left;padding-left:6px">Cartões</td><td><input id="cxCartoes" type="number" step="1" style="width:82px" onchange="atualizarCaixaOrc()"></td></tr>
-            <tr><td style="text-align:left;padding-left:6px">Carteira (Espécie)</td><td><input id="cxCarteira" type="number" step="1" style="width:82px" onchange="atualizarCaixaOrc()"></td></tr>
-            <tr><td style="text-align:left;padding-left:6px">BB + Caixa</td><td><input id="cxBanco" type="number" step="1" style="width:82px" onchange="atualizarCaixaOrc()"></td></tr>
+            <tr><td style="text-align:left;padding-left:6px">Cartões</td><td><input id="cxCartoes" type="number" step="1" style="width:102px" onchange="atualizarCaixaOrc()"></td></tr>
+            <tr><td style="text-align:left;padding-left:6px">Carteira (Espécie)</td><td><input id="cxCarteira" type="number" step="1" style="width:102px" onchange="atualizarCaixaOrc()"></td></tr>
+            <tr><td style="text-align:left;padding-left:6px">BB + Caixa</td><td><input id="cxBanco" type="number" step="1" style="width:102px" onchange="atualizarCaixaOrc()"></td></tr>
           </tbody>
           <tfoot><tr style="background:#e8f5e9;font-weight:bold;color:#1b5e20"><td style="text-align:left;padding-left:6px">TOTAL DISPONÍVEL</td><td id="cxTotalDisp" style="font-size:13px">R$ 0,00</td></tr></tfoot>
         </table>
       </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:1.15fr 1.15fr 0.85fr;gap:10px;margin:0 15px 15px;align-items:start">
+    <div style="display:grid;grid-template-columns:1.22fr 1.22fr 0.76fr;gap:10px;margin:0 15px 15px;align-items:start">
+       
       <div id="colOrcEsquerda" style="display:flex;flex-direction:column;gap:10px"></div>
       <div id="colOrcCentro" style="display:flex;flex-direction:column;gap:10px"></div>
       <div style="display:flex;flex-direction:column;gap:10px">
@@ -816,18 +818,19 @@ async function verificarSenhaWeb() {
     if (dados && dados.ativos) {
       st = migrarEstado(dados);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
-      if (typeof st.aporte === "number" && document.getElementById("aporte")) document.getElementById("aporte").value = st.aporte;
-      if (st.cenarioCagr && document.getElementById("cenarioCagr")) document.getElementById("cenarioCagr").value = st.cenarioCagr;
-      renderReserva(); renderRV(); renderTabela(); renderStocks();
-      sincronizarCaixaProventos();
-      renderAba3(); renderOrcamento(); renderAba5();
     }
+    if (typeof st.aporte === "number" && document.getElementById("aporte")) document.getElementById("aporte").value = st.aporte;
+    if (st.cenarioCagr && document.getElementById("cenarioCagr")) document.getElementById("cenarioCagr").value = st.cenarioCagr;
+    renderReserva(); renderRV(); renderTabela(); renderStocks();
+    sincronizarCaixaProventos();
+    renderAba3(); renderOrcamento(); renderAba5();
 
     await atualizarCotacoes(true);
     calcular(true);
     document.getElementById("inpSenhaWeb").value = "";
     document.getElementById("telaSenha").style.display = "none";
-    _driveProntoParaSalvar = true;
+    _driveProntoParaSalvar = true;    
+        atualizarStatusDrive("ok", "Sincronizado");    
   } catch (e) {
     console.error("Erro no login/Drive:", e);
     msg.textContent = "Detalhe: " + (e.message || e);
@@ -1111,9 +1114,36 @@ const fmtUsd = v => "US$ " + (+v || 0).toLocaleString("en-US", { minimumFraction
 
 let _timerAutoDrive = null;
 let _driveProntoParaSalvar = false;
+let _alteracoesPendentesDrive = false;
+
+window.addEventListener("beforeunload", function (e) {
+  if (_alteracoesPendentesDrive && _tokenSessao) {
+    e.preventDefault();
+    e.returnValue = "Existem alterações ainda sendo salvas no Google Drive. Deseja realmente sair?";
+  }
+});
+
+function atualizarStatusDrive(estado, texto) {
+  const el = document.getElementById("statusDriveBadge");
+  if (!el) return;
+  const estilos = {
+    pendente: { bg: "#fff8e1", cor: "#e65100", borda: "#ffb74d", icone: "🟡" },
+    salvando: { bg: "#e3f2fd", cor: "#1565c0", borda: "#90caf9", icone: "🔄" },
+    ok:       { bg: "#e8f5e9", cor: "#1b5e20", borda: "#81c784", icone: "☁️" },
+    erro:     { bg: "#ffebee", cor: "#c62828", borda: "#ef9a9a", icone: "⚠️" }
+  };
+  const cfg = estilos[estado] || estilos.ok;
+  el.style.background = cfg.bg;
+  el.style.color = cfg.cor;
+  el.style.borderColor = cfg.borda;
+  el.textContent = `${cfg.icone} ${texto}`;
+}
+
 function salvarLocal() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
   if (!_driveProntoParaSalvar || !_tokenSessao) return;
+  _alteracoesPendentesDrive = true;
+  atualizarStatusDrive("pendente", "Salvando em 4s...");
   clearTimeout(_timerAutoDrive);
   _timerAutoDrive = setTimeout(() => {
     if (typeof salvarNoDrive === "function") salvarNoDrive(true);
@@ -1839,11 +1869,15 @@ function calcular(sugerir) {
     cardsBox.innerHTML = htmlCards;
   } else if (painel) painel.style.display = "none";
 
-  desenharPizza(patAcoes, patRF, rAt, rvAt, contarRes, contarRV);
-  desenharGrafico(pago, prov, rAtual, alvoAno, patAcoes, patRF, contarRes ? rAt : 0, rendaTot);
-  desenharGraficoCagr(pago, prov);
-  if (typeof desenharAvancoMetaPrevidenciaria === "function") desenharAvancoMetaPrevidenciaria();
-  if (typeof desenharPatrimonioMensal === "function") desenharPatrimonioMensal();
+  const aba2Ativa = document.getElementById("aba2")?.classList.contains("active");
+  if (aba2Ativa) {
+    desenharPizza(patAcoes, patRF, rAt, rvAt, contarRes, contarRV);
+    desenharGrafico(pago, prov, rAtual, alvoAno, patAcoes, patRF, contarRes ? rAt : 0, rendaTot);
+    desenharGraficoCagr(pago, prov);
+    if (typeof desenharAvancoMetaPrevidenciaria === "function") desenharAvancoMetaPrevidenciaria();
+    if (typeof desenharPatrimonioMensal === "function") desenharPatrimonioMensal();
+  }
+ 
   salvarLocal();
 }
 
@@ -1973,6 +2007,7 @@ async function importarJSON(ev) {
 
 async function salvarNoDrive(silencioso = false) {
   if (!_tokenSessao) return;
+  atualizarStatusDrive("salvando", "Salvando no Drive...");
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
     await fetch(URL_GOOGLE_COTACOES, {
@@ -1981,8 +2016,12 @@ async function salvarNoDrive(silencioso = false) {
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ token: _tokenSessao, dados: st })
     });
+    const hora = new Date().toLocaleTimeString("pt-BR");
+    _alteracoesPendentesDrive = false;
+    atualizarStatusDrive("ok", `Salvo (${hora})`);
     if (!silencioso) alert("✅ Backup enviado para a pasta 'Backup Edison Wealth' no Google Drive!");
   } catch (e) {
+    atualizarStatusDrive("erro", "Falha no Drive");
     if (!silencioso) alert("⚠️ Falha de conexão ao salvar no Google Drive.");
   }
 }
@@ -1990,6 +2029,7 @@ async function salvarNoDrive(silencioso = false) {
 async function carregarDoDrive(silencioso = false) {
   if (!_tokenSessao) return;
   if (!silencioso && !confirm("Substituir os dados atuais deste aparelho pelo último backup do Google Drive?")) return;
+  atualizarStatusDrive("salvando", "Carregando Drive...");
   try {
     const res = await fetch(`${URL_GOOGLE_COTACOES}?acao=ler_drive&token=${_tokenSessao}`);
     const dados = await res.json();
@@ -1999,14 +2039,19 @@ async function carregarDoDrive(silencioso = false) {
       renderReserva(); renderRV(); renderTabela(); renderStocks();
       sincronizarCaixaProventos(); calcular(true);
       renderAba3(); renderOrcamento(); renderAba5();
+      const hora = new Date().toLocaleTimeString("pt-BR");
+      atualizarStatusDrive("ok", `Carregado (${hora})`);
       if (!silencioso) alert("✅ Dados carregados com sucesso do Google Drive!");
-    } else if (!silencioso) {
-      alert("⚠️ Nenhum backup válido encontrado no Google Drive.");
+    } else {
+      atualizarStatusDrive("erro", "Backup não encontrado");
+      if (!silencioso) alert("⚠️ Nenhum backup válido encontrado no Google Drive.");
     }
   } catch (e) {
+    atualizarStatusDrive("erro", "Erro ao carregar");
     if (!silencioso) alert("⚠️ Falha ao ler o arquivo do Google Drive.");
   }
 }
+
 // =========================================================================
 // 5. COTAÇÕES AO VIVO (GOOGLE APPS SCRIPT) E GRÁFICOS DE ROSCA (ABA 2)
 // =========================================================================
@@ -3304,6 +3349,24 @@ function renderAba3() {
   if (document.getElementById("a3TotGeral")) document.getElementById("a3TotGeral").textContent = `Histórico 2019–2027: ${fmt(somaGeral)} (2022–2027: ${fmt(soma2022a2027)})`;
   if (document.getElementById("a3CobPct")) document.getElementById("a3CobPct").textContent = ((media12m / desp) * 100).toFixed(1).replace(".", ",") + "%";
 
+  const acoesCart = (st.ativos || []).filter(a => a.classe !== "RF" && (+a.qtd || 0) > 0);
+  const patMercAc = acoesCart.reduce((s, a) => s + (+a.qtd || 0) * (+a.preco || 0), 0);
+  const custoPmAc = acoesCart.reduce((s, a) => s + (+a.qtd || 0) * (+a.pm || +a.preco || 0), 0);
+  const rendaProjAc = acoesCart.reduce((s, a) => s + (+a.qtd || 0) * (+a.div || 0), 0);
+  const dyCart = patMercAc > 0 ? (rendaProjAc / patMercAc) * 100 : 0;
+  const yocCart = custoPmAc > 0 ? (rendaProjAc / custoPmAc) * 100 : 0;
+  const metaTeto = +document.getElementById("yteto")?.value || 6;
+
+  const elDyYoc = document.getElementById("a3DyYocVal");
+  const elDyYocSub = document.getElementById("a3DyYocSub");
+  if (elDyYoc) {
+    elDyYoc.textContent = `DY ${dyCart.toFixed(2).replace(".", ",")}% | YoC ${yocCart.toFixed(2).replace(".", ",")}%`;
+    elDyYoc.style.color = yocCart >= metaTeto ? "#2e7d32" : "#00695c";
+  }
+  if (elDyYocSub) {
+    elDyYocSub.textContent = `Renda Proj.: ${fmt(rendaProjAc)}/ano (Teto: ${metaTeto.toFixed(1).replace(".", ",")}%)`;
+  }
+
   const p5k = Math.min(100, (media12m / 5000) * 100), p9k = Math.min(100, (media12m / 9000) * 100);
   if (document.getElementById("a3Pct5k")) document.getElementById("a3Pct5k").textContent = p5k.toFixed(1) + "%";
   if (document.getElementById("a3Bar5k")) document.getElementById("a3Bar5k").style.width = p5k + "%";
@@ -3925,8 +3988,8 @@ function renderOrcamento() {
     thead.appendChild(trH);
     tbl.appendChild(thead);
 
-    const tbody = criarElOrc('tbody');
-    grp.itens.forEach((it, iIdx) => {
+    const tbody = criarElOrc('tbody');    
+      grp.itens.forEach((it, iIdx) => {
       const p = +it.proj || 0;
       const r = it.pago ? (+it.real || 0) : 0;
       gProj += p;
@@ -3935,25 +3998,25 @@ function renderOrcamento() {
 
       const tr = criarElOrc('tr');
       const tdDesc = criarElOrc('td', { style: 'text-align:left;padding-left:5px' });
-      tdDesc.appendChild(criarElOrc('input', { type: 'text', value: it.desc, style: 'width:100%;text-align:left;font-weight:normal;border:1px solid transparent;background:transparent', onchange: e => editarItemOrc(gIdx, iIdx, 'desc', e.target.value) }));
+      tdDesc.appendChild(criarElOrc('input', { type: 'text', value: it.desc, style: 'width:100%;min-width:110px;text-align:left;font-weight:normal;border:1px solid transparent;background:transparent', onchange: e => editarItemOrc(gIdx, iIdx, 'desc', e.target.value) }));
 
-      const tdProj = criarElOrc('td');
-      tdProj.appendChild(criarElOrc('input', { type: 'number', step: '10', value: p.toFixed(2), style: 'width:74px', onchange: e => editarItemOrc(gIdx, iIdx, 'proj', e.target.value) }));
+      const tdProj = criarElOrc('td', { style: 'width:102px' });
+      tdProj.appendChild(criarElOrc('input', { type: 'number', step: '10', value: p.toFixed(2), style: 'width:96px;padding:3px 4px', onchange: e => editarItemOrc(gIdx, iIdx, 'proj', e.target.value) }));
 
-      const tdReal = criarElOrc('td');
-      tdReal.appendChild(criarElOrc('input', { type: 'number', step: '10', value: (+it.real || 0).toFixed(2), style: 'width:74px;background:#fffde7', onchange: e => editarItemOrc(gIdx, iIdx, 'real', e.target.value) }));
+      const tdReal = criarElOrc('td', { style: 'width:102px' });
+      tdReal.appendChild(criarElOrc('input', { type: 'number', step: '10', value: (+it.real || 0).toFixed(2), style: 'width:96px;padding:3px 4px;background:#fffde7', onchange: e => editarItemOrc(gIdx, iIdx, 'real', e.target.value) }));
 
-      const tdPago = criarElOrc('td');
+      const tdPago = criarElOrc('td', { style: 'width:38px' });
       tdPago.appendChild(criarElOrc('input', { type: 'checkbox', checked: it.pago, style: 'width:auto;cursor:pointer', onchange: e => editarItemOrc(gIdx, iIdx, 'pago', e.target.checked) }));
 
-      const tdDel = criarElOrc('td');
+      const tdDel = criarElOrc('td', { style: 'width:28px' });
       tdDel.appendChild(criarElOrc('button', { class: 'btn', style: 'background:#c62828;padding:2px 5px;font-size:10px', onclick: () => delItemOrc(gIdx, iIdx) }, '✕'));
 
       tr.append(tdDesc, tdProj, tdReal, tdPago, tdDel);
       tbody.appendChild(tr);
-    });
+    });    
+    
     tbl.appendChild(tbody);
-
     const tfoot = criarElOrc('tfoot');
     const trF = criarElOrc('tr', { style: 'background:#f1f3f5;font-weight:bold;color:#1b365d' });
     trF.appendChild(criarElOrc('td', { style: 'text-align:left;padding-left:5px' }, 'SUBTOTAL'));
@@ -4519,16 +4582,7 @@ window.addEventListener("DOMContentLoaded", () => {
   document.getElementById("alvoAcoes").value = (st.classes && st.classes.Acoes) ?? 70;
   document.getElementById("alvoRF").value = (st.classes && st.classes.RF) ?? 30;
   if (st.cenarioRenda && document.getElementById("cenarioRenda")) document.getElementById("cenarioRenda").value = st.cenarioRenda;
-
-  renderReserva();
-  renderRV();
-  renderTabela();
-  renderStocks();
-  sincronizarCaixaProventos();
-  calcular(true);
-  renderAba3();
-  renderOrcamento();
-  renderAba5();
+  // Dados só são renderizados no DOM após a validação da senha em verificarSenhaWeb()
 });
 
 setInterval(() => {
