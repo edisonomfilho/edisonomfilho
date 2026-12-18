@@ -20,6 +20,11 @@
   .bar input, .bar select { padding: 4px 5px; border: 1px solid #ced4da; border-radius: 4px; width: 64px; text-align: center; font-weight: bold; font-size: 12px; }
   .btn { border: none; color: #fff; padding: 6px 9px; border-radius: 4px; font-weight: bold; font-size: 11px; cursor: pointer; transition: opacity 0.15s; }
   .btn:hover { opacity: 0.9; }
+   .dropdown-wrap { position: relative; display: inline-block; }
+  .dropdown-menu { display: none; position: absolute; right: 0; top: 100%; margin-top: 4px; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.18); min-width: 175px; z-index: 9999; padding: 5px; flex-direction: column; gap: 4px; }
+  .dropdown-menu.open { display: flex; }
+  .dropdown-menu .btn { width: 100%; text-align: left; padding: 7px 10px; font-size: 11.5px; }
+  body.dark .dropdown-menu { background: #263238 !important; border-color: #455a64 !important; }
   .grid-top { display: grid; grid-template-columns: 1fr 1fr 1.45fr; gap: 10px; margin: 10px 15px; }
   @media (max-width: 1180px) { .grid-top { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 820px) { .grid-top { grid-template-columns: 1fr; } }
@@ -172,18 +177,23 @@ canvas#grafCagr { width: 100%; height: 450px; display: block; border-radius: 8px
       </select>
       <button class="btn" style="background:#00695c" onclick="calcular(true)">🔄 REFRESH</button>
       <button class="btn" style="background:#0277bd" onclick="atualizarCotacoes()">COTAÇÕES</button>
-      <button class="btn" style="background:#00695c" onclick="salvarNoDrive()">☁️ SALVAR DRIVE</button>
-      <button class="btn" style="background:#0277bd" onclick="carregarDoDrive()">📥 CARREGAR DRIVE</button>
       <button class="btn" style="background:#2e7d32" onclick="calcular(true)">SUGERIR</button>
       <button class="btn" style="background:#00838f" onclick="calcular(false)">SIMULAR</button>
       <button class="btn" style="background:#ef6c00" onclick="aplicar()">APLICAR</button>
-      <button class="btn" style="background:#455a64" onclick="fecharAno()">FECHAR ANO</button>
-      <button class="btn" style="background:#1b365d" onclick="exportarJSON()">EXPORTAR JSON</button>
-           
-      <button class="btn" style="background:#6a1b9a" onclick="document.getElementById('fileIn').click()">IMPORTAR JSON</button>
-      <button class="btn" style="background:#c62828" onclick="resetarCacheSeguro()">🧹 RESET CACHE</button>             
+
+      <div class="dropdown-wrap">
+        <button class="btn" style="background:#37474f" onclick="event.stopPropagation();document.getElementById('menuDadosAba1').classList.toggle('open')">⚙️ DADOS & NUVEM ▾</button>
+        <div id="menuDadosAba1" class="dropdown-menu">
+          <button class="btn" style="background:#00695c" onclick="salvarNoDrive()">☁️ SALVAR DRIVE</button>
+          <button class="btn" style="background:#0277bd" onclick="carregarDoDrive()">📥 CARREGAR DRIVE</button>
+          <button class="btn" style="background:#1b365d" onclick="exportarJSON()">📤 EXPORTAR JSON</button>
+          <button class="btn" style="background:#6a1b9a" onclick="document.getElementById('fileIn').click()">📂 IMPORTAR JSON</button>
+          <button class="btn" style="background:#455a64" onclick="fecharAno()">📅 FECHAR ANO</button>
+          <button class="btn" style="background:#c62828" onclick="resetarCacheSeguro()">🧹 RESET CACHE</button>
+        </div>
+      </div>
       <input id="fileIn" type="file" accept=".json" style="display:none" onchange="importarJSON(event)">
-    </div>
+    </div>       
     <div id="painelResumoAporte" class="resumo-aporte">
       <div class="resumo-header">
         <span id="resumoTitulo">🎯 PLANO DE APORTE SUGERIDO</span>
@@ -373,8 +383,25 @@ canvas#grafCagr { width: 100%; height: 450px; display: block; border-radius: 8px
       </div>
       <div id="txtDiagnosticoPatMensal" style="font-size:11.5px;color:#cfd8dc;margin-bottom:8px;line-height:1.45"></div>
       <canvas id="cvPatrimonioMensal" width="1280" height="330" style="width:100%;height:330px;display:block;border-radius:8px"></canvas>
+    </div>    
+    <div class="gbox">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+        <span style="color:#ffd54f;font-size:11.5px;font-weight:bold">❄️ GRÁFICO 5 — SIMULADOR BOLA DE NEVE (APORTE + REINVESTIMENTO VS. APENAS REINVESTIMENTO)</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <label style="color:#eceff1;font-size:11px;font-weight:bold">💵 Aporte Mensal R$:
+            <input id="inpAporteBolaNeve" type="number" step="500" value="3000" style="width:78px;padding:3px;border-radius:4px;border:1px solid #546e7a;text-align:center;font-weight:bold" onchange="desenharSimuladorBolaDeNeve()">
+          </label>
+          <label style="color:#eceff1;font-size:11px;font-weight:bold">📈 Cresc. Cotação % a.a.:
+            <input id="inpCrescCotaBola" type="number" step="0.5" value="6.0" style="width:55px;padding:3px;border-radius:4px;border:1px solid #546e7a;text-align:center;font-weight:bold" onchange="desenharSimuladorBolaDeNeve()">
+          </label>
+          <label style="color:#eceff1;font-size:11px;font-weight:bold">💰 DY Médio %:
+            <input id="inpDyBolaNeve" type="number" step="0.5" value="7.5" style="width:55px;padding:3px;border-radius:4px;border:1px solid #546e7a;text-align:center;font-weight:bold" onchange="desenharSimuladorBolaDeNeve()">
+          </label>
+        </div>
+      </div>
+      <div id="txtDiagnosticoBolaNeve" style="font-size:11.5px;color:#cfd8dc;margin-bottom:8px;line-height:1.45"></div>
+      <canvas id="cvBolaDeNeve" width="1280" height="310" style="width:100%;height:310px;display:block;border-radius:8px"></canvas>
     </div>
-
     <div class="grid-graf-triplo">
       <div class="card">
         <div class="card-title"><span>🍩 PATRIMÔNIO CONSOLIDADO</span><span style="font-size:11px;color:#666">Composição Geral</span></div>
@@ -516,9 +543,28 @@ canvas#grafCagr { width: 100%; height: 450px; display: block; border-radius: 8px
           <tbody id="tbodyTwr"></tbody>
         </table>
       </div>
-    </div>
-
-    <div class="card sec-a3" style="border-left:5px solid #6a1b9a">
+    </div>    
+          <div class="card sec-a3" style="border-left:5px solid #0277bd">
+      <div class="card-title">
+        <span>🗓️ FLUXO DE CAIXA PROJETADO DE PROVENTOS (ATIVO × 12 MESES — BASE MDI)</span>
+        <span id="a3FluxoResumoBadge" style="font-size:11px;color:#0277bd">Distribuição estimada pela recorrência MDI</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="main">
+          <thead>
+            <tr>
+              <th>Ativo</th>
+              <th>Jan</th><th>Fev</th><th>Mar</th><th>Abr</th><th>Mai</th><th>Jun</th>
+              <th>Jul</th><th>Ago</th><th>Set</th><th>Out</th><th>Nov</th><th>Dez</th>
+              <th style="background:#e3f2fd;color:#0d47a1">Total Ano</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyFluxoMdi"></tbody>
+          <tfoot id="tfootFluxoMdi"></tfoot>
+        </table>
+      </div>
+    </div>      
+      <div class="card sec-a3" style="border-left:5px solid #6a1b9a"> 
       <div class="card-title"><span>🧾 RELATÓRIO CONSOLIDADO PARA IMPOSTO DE RENDA (BENS E DIREITOS — CUSTO DE AQUISIÇÃO)</span><span id="irAnoRefBadge" style="font-size:11px;color:#6a1b9a">Atualizado automaticamente pelo PM</span></div>
       <div style="overflow-x:auto">
         <table class="main">
@@ -1876,6 +1922,7 @@ function calcular(sugerir) {
     desenharGraficoCagr(pago, prov);
     if (typeof desenharAvancoMetaPrevidenciaria === "function") desenharAvancoMetaPrevidenciaria();
     if (typeof desenharPatrimonioMensal === "function") desenharPatrimonioMensal();
+    if (typeof desenharSimuladorBolaDeNeve === "function") desenharSimuladorBolaDeNeve();
   }
  
   salvarLocal();
@@ -3052,6 +3099,110 @@ function desenharPatrimonioMensal() {
     }
   });
 }
+
+function desenharSimuladorBolaDeNeve() {
+  const cv = document.getElementById("cvBolaDeNeve");
+  const diag = document.getElementById("txtDiagnosticoBolaNeve");
+  if (!cv || !diag) return;
+
+  const patAtual = (st.ativos || []).reduce((s, a) => s + (+a.qtd || 0) * (+a.preco || 0), 0)
+    + (st.stocks || []).reduce((s, x) => s + (+x.qtd || 0) * (+x.preco || 0) * (st.usdLive || 5.80), 0);
+
+  const aporteMes = Math.max(0, +document.getElementById("inpAporteBolaNeve")?.value || 3000);
+  const gCota = (+document.getElementById("inpCrescCotaBola")?.value || 6) / 100;
+  const dyMedio = (+document.getElementById("inpDyBolaNeve")?.value || 7.5) / 100;
+  const anoIni = +st.ano || 2026;
+  const anoFim = Math.max(anoIni + 1, +st.anoFinalPrev || 2038);
+
+  const anos = [];
+  const patComAporte = [];
+  const patSemAporte = [];
+
+  let pCom = patAtual;
+  let pSem = patAtual;
+
+  for (let a = anoIni; a <= anoFim; a++) {
+    anos.push(String(a));
+    patComAporte.push(+pCom.toFixed(2));
+    patSemAporte.push(+pSem.toFixed(2));
+
+    const divCom = pCom * dyMedio;
+    const divSem = pSem * dyMedio;
+    pCom = pCom * (1 + gCota) + divCom + (aporteMes * 12);
+    pSem = pSem * (1 + gCota) + divSem;
+  }
+
+  const ultCom = patComAporte[patComAporte.length - 1] || 0;
+  const ultSem = patSemAporte[patSemAporte.length - 1] || 0;
+  const rendaMesCom = (ultCom * dyMedio) / 12;
+  const rendaMesSem = (ultSem * dyMedio) / 12;
+
+  diag.innerHTML = `Partindo de <b>${fmt(patAtual)}</b> hoje até <b>${anoFim}</b> (DY <b>${(dyMedio * 100).toFixed(1).replace(".", ",")}%</b> + Valorização <b>${(gCota * 100).toFixed(1).replace(".", ",")}% a.a.</b>): ` +
+    `🟢 <b>Com Aporte (${fmt(aporteMes)}/mês + Reinv.):</b> <b style="color:#69f0ae">${fmt(ultCom)}</b> (Renda: <b>${fmt(rendaMesCom)}/mês</b>) &nbsp;|&nbsp; ` +
+    `🟠 <b>Só Bola de Neve (Sem Aporte Novo):</b> <b style="color:#ffb74d">${fmt(ultSem)}</b> (Renda: <b>${fmt(rendaMesSem)}/mês</b>).`;
+
+  const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#263238"); bg.addColorStop(1, "#141a1d");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  const padL = 88, padR = 35, padT = 30, padB = 34, plotW = W - padL - padR, plotH = H - padT - padB, by = H - padB;
+  const maxV = Math.max(...patComAporte, 10000) * 1.14;
+
+  ctx.font = "10.5px 'Segoe UI', sans-serif";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  for (let i = 0; i <= 5; i++) {
+    const v = (maxV / 5) * i, y = by - (v / maxV) * plotH;
+    ctx.strokeStyle = i === 0 ? "rgba(255,255,255,0.25)" : "rgba(255,255,255,0.07)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillStyle = "#b0bec5";
+    ctx.fillText(i === 0 ? "R$ 0" : fmt(v), padL - 8, y);
+  }
+
+  const step = plotW / anos.length;
+  const getX = i => padL + i * step + step / 2;
+  const getY = v => by - (v / maxV) * plotH;
+
+  ctx.beginPath();
+  patComAporte.forEach((v, i) => { if (i === 0) ctx.moveTo(getX(i), getY(v)); else ctx.lineTo(getX(i), getY(v)); });
+  ctx.lineTo(getX(anos.length - 1), by); ctx.lineTo(getX(0), by); ctx.closePath();
+  ctx.fillStyle = "rgba(0, 230, 118, 0.14)"; ctx.fill();
+
+  ctx.beginPath(); ctx.strokeStyle = "#00e676"; ctx.lineWidth = 3;
+  patComAporte.forEach((v, i) => { if (i === 0) ctx.moveTo(getX(i), getY(v)); else ctx.lineTo(getX(i), getY(v)); });
+  ctx.stroke();
+
+  ctx.save();
+  ctx.beginPath(); ctx.strokeStyle = "#ffb74d"; ctx.lineWidth = 2.4; ctx.setLineDash([6, 4]);
+  patSemAporte.forEach((v, i) => { if (i === 0) ctx.moveTo(getX(i), getY(v)); else ctx.lineTo(getX(i), getY(v)); });
+  ctx.stroke();
+  ctx.restore();
+
+  anos.forEach((ano, i) => {
+    const cx = getX(i);
+    ctx.fillStyle = "#00e676"; ctx.beginPath(); ctx.arc(cx, getY(patComAporte[i]), 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffb74d"; ctx.beginPath(); ctx.arc(cx, getY(patSemAporte[i]), 3.5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#69f0ae"; ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
+    const lblCom = patComAporte[i] >= 1000000 ? (patComAporte[i] / 1000000).toFixed(2).replace(".", ",") + "M" : (patComAporte[i] / 1000).toFixed(0) + "k";
+    ctx.fillText(lblCom, cx, getY(patComAporte[i]) - 10);
+
+    if (i > 0 && (i % 2 === 0 || i === anos.length - 1)) {
+      ctx.fillStyle = "#ffcc80"; ctx.font = "bold 9px 'Segoe UI', sans-serif";
+      const lblSem = patSemAporte[i] >= 1000000 ? (patSemAporte[i] / 1000000).toFixed(2).replace(".", ",") + "M" : (patSemAporte[i] / 1000).toFixed(0) + "k";
+      ctx.fillText(lblSem, cx, getY(patSemAporte[i]) + 14);
+    }
+
+    ctx.fillStyle = i === anos.length - 1 ? "#ffd54f" : "#cfd8dc";
+    ctx.font = i === anos.length - 1 ? "bold 11px 'Segoe UI', sans-serif" : "10px 'Segoe UI', sans-serif";
+    ctx.fillText(ano, cx, by + 16);
+  });
+}
+
 // =========================================================================
 // 6. ABA 3 — PROVENTOS, INVESTIDOR10 PRO, MDI, TWR & IMPOSTO DE RENDA
 // =========================================================================
