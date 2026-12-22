@@ -897,10 +897,10 @@
             <th class="th-rf">Poupança / CDB</th>
             <th class="th-rv">Total RV</th>
             <th class="th-rf">Total RF / Caixa</th>
+            <th class="th-aud">Patrimônio Total</th>
             <th>% RV / RF</th>
           </tr>
-        </thead>   
-             
+        </thead>                
          <tbody id="tbodyExtratoAba6"></tbody>
       </table>
     </div>
@@ -4685,6 +4685,7 @@ function renderAba6() {
       <td>${inp(13, r[13])}</td><td>${inp(5, r[5])}</td><td>${inp(6, r[6])}${ym >= "2026-12" && (+r[6] || 0) > 0 ? `<div style="font-size:9.5px;color:#00897b;font-weight:bold">≈ ${fmt((+r[6] || 0) * usd)}</div>` : ""}</td><td>${inp(7, r[7])}</td><td>${inp(8, r[8])}</td><td>${inp(9, r[9])}</td>      
       <td style="font-weight:bold;color:#1565c0">${temReal ? fmt(rv) : "—"}</td>
       <td style="font-weight:bold;color:#2e7d32">${temReal ? fmt(rf) : "—"}</td>
+      <td style="font-weight:bold;color:#1b365d;background:rgba(21,101,192,0.06)">${temReal ? fmt(tot) : "—"}</td>
       <td style="font-size:10.5px">${temReal ? `${pctRv} / ${pctRf}` : "—"}</td>
     </tr>`;
   }).join("");
