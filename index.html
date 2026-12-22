@@ -1005,8 +1005,8 @@ async function verificarSenhaWeb() {
     }
     if (typeof st.aporte === "number" && document.getElementById("aporte")) document.getElementById("aporte").value = st.aporte;
     if (st.cenarioCagr && document.getElementById("cenarioCagr")) document.getElementById("cenarioCagr").value = st.cenarioCagr;
-    renderReserva(); renderRV(); renderTabela(); renderStocks();
-    sincronizarCaixaProventos();
+        renderReserva(); renderRV(); renderTabela(); renderStocks();
+    consolidarProventosPorData(true);
     renderAba3(); renderOrcamento(); renderAba5();
     if (typeof renderAba6 === "function") renderAba6();
 
@@ -3126,15 +3126,74 @@ function toggleTravaHistorico() {
   renderAba3();
 }
 
+function jaEmbutidoEmDezembro2026(ano, idxMes) {
+  if (String(ano) !== "2026" || idxMes !== 11) return false;
+  const soma26 = +(st.proventosMensal["2026"] || []).reduce((s, v) => s + (+v || 0), 0).toFixed(2);
+  const prov26Aberto = +(st.proventosLista || [])
+    .filter(p => p.status === "A Receber" && p.dataPag && p.dataPag.startsWith("2026-"))
+    .reduce((s, p) => s + (+p.liquido || 0), 0)
+    .toFixed(2);
+  return soma26 > 23800 && prov26Aberto > 0;
+}
+
+function consolidarProventosPorData(silencioso = true) {
+  const hoje = new Date();
+  const hojeISO = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}-${String(hoje.getDate()).padStart(2, "0")}`;
+
+  let baixados = 0;
+  let totalBaixado = 0;
+
+  (st.proventosLista || []).forEach(item => {
+    if (item.status === "A Receber" && item.dataPag && item.dataPag <= hojeISO) {
+      if (item.dataPag.includes("-")) {
+        const [ano, mes] = item.dataPag.split("-");
+        const idxMes = parseInt(mes, 10) - 1;
+        if (!st.proventosMensal[ano]) st.proventosMensal[ano] = Array(12).fill(0);
+
+        if (!jaEmbutidoEmDezembro2026(ano, idxMes) && idxMes >= 0 && idxMes < 12) {
+          st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + (+item.liquido || 0)).toFixed(2);
+        }
+      }
+
+      item.status = "Pago";
+      baixados++;
+      totalBaixado += (+item.liquido || 0);
+    }
+  });
+
+  sincronizarCaixaProventos();
+
+  if (baixados > 0) {
+    if (typeof renderAba3 === "function") renderAba3();
+    if (typeof renderAba5 === "function") renderAba5();
+    if (typeof renderAba6 === "function") renderAba6();
+    salvarLocal();
+    if (!silencioso) {
+      alert(`✅ ${baixados} provento(s) vencido(s) até ${hojeISO.split("-").reverse().join("/")} baixado(s) como PAGO (${fmt(totalBaixado)})!`);
+    }
+  } else if (!silencioso) {
+    alert("ℹ️ Todos os proventos vencidos até hoje já estão atualizados.");
+  }
+}
+
+const processarBaixaAutomaticaProventos = consolidarProventosPorData;
+
 function sincronizarCaixaProventos() {
   const anoStr = String(st.ano), proxAnoStr = String(st.ano + 1);
 
   const mesesAtual = st.proventosMensal[anoStr] || Array(12).fill(0);
-  st.pago = +mesesAtual.reduce((s, v) => s + (+v || 0), 0).toFixed(2);
-  st.prov = +(st.proventosLista || [])
+  const somaTabelaAtual = +mesesAtual.reduce((s, v) => s + (+v || 0), 0).toFixed(2);
+  const provListaAtual = +(st.proventosLista || [])
     .filter(p => p.status === "A Receber" && p.dataPag && p.dataPag.startsWith(anoStr + "-"))
     .reduce((s, p) => s + (+p.liquido || 0), 0)
     .toFixed(2);
+
+  st.prov = provListaAtual;
+  if (anoStr === "2026" && somaTabelaAtual > 23800 && provListaAtual > 0) {
+    st.pago = +(somaTabelaAtual - provListaAtual).toFixed(2);
+  } else {
+    st.pago = somaTabelaAtual;
+  }
 
   const mesesProx = st.proventosMensal[proxAnoStr] || Array(12).fill(0);
   st.pago2027 = +mesesProx.reduce((s, v) => s + (+v || 0), 0).toFixed(2);
@@ -3193,8 +3252,9 @@ function importarTextoInvestidor10() {
         if (ant.status === "A Receber" && status === "Pago") {
           const [ano, mes] = dataPag.split("-"), idxMes = parseInt(mes, 10) - 1;
           if (!st.proventosMensal[ano]) st.proventosMensal[ano] = Array(12).fill(0);
-          if (idxMes >= 0 && idxMes < 12) st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + liquido).toFixed(2);
-          if (ano === "2026") { st.pago = +((+st.pago || 0) + liquido).toFixed(2); st.prov = +Math.max(0, (+st.prov || 0) - liquido).toFixed(2); }
+          if (!jaEmbutidoEmDezembro2026(ano, idxMes) && idxMes >= 0 && idxMes < 12) {
+            st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + liquido).toFixed(2);
+          }
         }
         st.proventosLista[idxExistente] = { ...ant, status, dataCom, qtd, bruto, liquido };
         atualizados++;
@@ -3205,27 +3265,34 @@ function importarTextoInvestidor10() {
     if (status === "Pago" && dataPag.includes("-")) {
       const [ano, mes] = dataPag.split("-"), idxMes = parseInt(mes, 10) - 1;
       if (!st.proventosMensal[ano]) st.proventosMensal[ano] = Array(12).fill(0);
-      if (idxMes >= 0 && idxMes < 12) st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + liquido).toFixed(2);
-      if (ano === "2026") st.pago = +((+st.pago || 0) + liquido).toFixed(2);
+      if (!jaEmbutidoEmDezembro2026(ano, idxMes) && idxMes >= 0 && idxMes < 12) {
+        st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + liquido).toFixed(2);
+      }
     }
     novos++;
   });
   if (novos === 0 && atualizados === 0 && duplicados === 0 && ignoradosPassado === 0) return alert("⚠️ Nenhuma linha válida encontrada.");
   if (box) box.value = "";
-  sincronizarCaixaProventos(); renderAba3();
+  consolidarProventosPorData(true);
+  renderAba3();
   alert(`✅ Importação concluída!\n• Novos: ${novos}\n• Atualizados: ${atualizados}\n• Já existentes: ${duplicados}`);
 }
+
 function darBaixaProvento(id) {
   const item = (st.proventosLista || []).find(p => p.id === id);
   if (!item || item.status === "Pago") return;
-  item.status = "Pago";
+
   if (item.dataPag && item.dataPag.includes("-")) {
     const [ano, mes] = item.dataPag.split("-"), idxMes = parseInt(mes, 10) - 1;
     if (!st.proventosMensal[ano]) st.proventosMensal[ano] = Array(12).fill(0);
-    if (idxMes >= 0 && idxMes < 12) st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + (+item.liquido || 0)).toFixed(2);
-    if (ano === "2026") { st.pago = +((+st.pago || 0) + (+item.liquido || 0)).toFixed(2); st.prov = +Math.max(0, (+st.prov || 0) - (+item.liquido || 0)).toFixed(2); }
+    if (!jaEmbutidoEmDezembro2026(ano, idxMes) && idxMes >= 0 && idxMes < 12) {
+      st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + (+item.liquido || 0)).toFixed(2);
+    }
   }
-  sincronizarCaixaProventos(); renderAba3();
+
+  item.status = "Pago";
+  sincronizarCaixaProventos();
+  renderAba3();
 }
 
 function adicionarProvento() {
