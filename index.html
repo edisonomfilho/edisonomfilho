@@ -831,15 +831,16 @@
           </select>
         </label>
       </div>
-                  <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+                      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
         <label style="background:#e8eef5;padding:4px 8px;border-radius:4px;color:#1b365d">📅 Mês Ativo:
           <select id="a6SelMesAtivo" style="width:95px" onchange="mudarMesAtivoAba6(this.value)"></select>
-        </label
-        <button class="btn" style="background:#0277bd" onclick="atualizarCotacoes()">🔄 COTAÇÕES</button>
+        </label>
+        <button class="btn" style="background:#0277bd" onclick="processarBaixaAutomaticaProventos(true); atualizarCotacoes()">🔄 ATUALIZAR TUDO</button>
         <button class="btn" style="background:#00897b" onclick="fecharMesAtualAba6(false)">💾 FECHAR & AVANÇAR MÊS</button>
         <button class="btn" style="background:#1565c0" onclick="estenderHorizonteAba6()">➕ +1 ANO</button>
       </div>
     </div>
+
 
       <div class="kpi-row-a3" style="grid-template-columns:repeat(5, 1fr)">
       <div class="kpi-mini" style="border-left-color:#1565c0">
@@ -3127,30 +3128,26 @@ function toggleTravaHistorico() {
 
 function sincronizarCaixaProventos() {
   const anoStr = String(st.ano), proxAnoStr = String(st.ano + 1);
-  const meses2027 = st.proventosMensal[proxAnoStr] || Array(12).fill(0);
-  st.pago2027 = +meses2027.reduce((s, v) => s + (+v || 0), 0).toFixed(2);
-  st.prov2027 = +(st.proventosLista || [])
-    .filter(p => p.status === "A Receber" && p.dataPag && p.dataPag.startsWith(proxAnoStr))
+
+  const mesesAtual = st.proventosMensal[anoStr] || Array(12).fill(0);
+  st.pago = +mesesAtual.reduce((s, v) => s + (+v || 0), 0).toFixed(2);
+  st.prov = +(st.proventosLista || [])
+    .filter(p => p.status === "A Receber" && p.dataPag && p.dataPag.startsWith(anoStr + "-"))
     .reduce((s, p) => s + (+p.liquido || 0), 0)
     .toFixed(2);
 
-  if (anoStr === "2026") {
-    const prov2026Lista = (st.proventosLista || [])
-      .filter(p => p.status === "A Receber" && p.dataPag && p.dataPag.startsWith("2026-"))
-      .reduce((s, p) => s + (+p.liquido || 0), 0);
-    if (typeof st.pago !== "number" || st.pago <= 0) st.pago = 23711.15;
-    st.prov = +(prov2026Lista > 0 ? prov2026Lista : 0).toFixed(2);
-  } else {
-    const mesesAtual = st.proventosMensal[anoStr] || Array(12).fill(0);
-    st.pago = +mesesAtual.reduce((s, v) => s + (+v || 0), 0).toFixed(2);
-    st.prov = +(st.proventosLista || [])
-      .filter(p => p.status === "A Receber" && p.dataPag && p.dataPag.startsWith(anoStr))
-      .reduce((s, p) => s + (+p.liquido || 0), 0)
-      .toFixed(2);
-  }
+  const mesesProx = st.proventosMensal[proxAnoStr] || Array(12).fill(0);
+  st.pago2027 = +mesesProx.reduce((s, v) => s + (+v || 0), 0).toFixed(2);
+  st.prov2027 = +(st.proventosLista || [])
+    .filter(p => p.status === "A Receber" && p.dataPag && p.dataPag.startsWith(proxAnoStr + "-"))
+    .reduce((s, p) => s + (+p.liquido || 0), 0)
+    .toFixed(2);
 
-  document.getElementById("pago").value = (+st.pago || 0).toFixed(2);
-  document.getElementById("prov").value = (+st.prov || 0).toFixed(2);
+  const inpPago = document.getElementById("pago");
+  const inpProv = document.getElementById("prov");
+  if (inpPago) inpPago.value = (+st.pago || 0).toFixed(2);
+  if (inpProv) inpProv.value = (+st.prov || 0).toFixed(2);
+
   calcular(st.ativos.some(a => (a.mov || 0) > 0));
 }
 
