@@ -161,13 +161,15 @@
 <header>EDISON WEALTH — GESTÃO PREVIDENCIÁRIA & PORTFÓLIO</header>
 
 <div class="app-container">
-  <nav class="tabs-nav">
-    <button class="tab-btn active" onclick="abrirAba('aba1', this)">📊 1. Carteira & Aporte</button>
-    <button class="tab-btn" onclick="abrirAba('aba2', this)">📈 2. Gráficos & CAGR</button>
-    <button class="tab-btn" id="btnTab3" onclick="abrirAba('aba3', this)">🎯 3. AGF+, Proventos & IR</button>
-    <button class="tab-btn" onclick="abrirAba('aba4', this)">💰 4. Orçamento Mensal</button>
-    <button class="tab-btn" onclick="abrirAba('aba5', this)">🏆 5. Benchmarking & Metas</button>
-    <button class="tab-btn" id="btnTab6" onclick="abrirAba('aba6', this)">📒 6. Extrato & Auditoria</button>
+    <nav class="tabs-nav" id="barraAbasNav">
+    <button class="tab-btn active" data-tab="aba1" onclick="abrirAba('aba1', this)">📊 1. Carteira & Aporte</button>
+    <button class="tab-btn" data-tab="aba2" onclick="abrirAba('aba2', this)">📈 2. Gráficos & CAGR</button>
+    <button class="tab-btn" id="btnTab3" data-tab="aba3" onclick="abrirAba('aba3', this)">🎯 3. AGF+, Proventos & IR</button>
+    <button class="tab-btn" data-tab="aba4" onclick="abrirAba('aba4', this)">💰 4. Orçamento Mensal</button>
+    <button class="tab-btn" data-tab="aba5" onclick="abrirAba('aba5', this)">🏆 5. Benchmarking & Metas</button>
+    <button class="tab-btn" id="btnTab6" data-tab="aba6" onclick="abrirAba('aba6', this)">📒 6. Extrato & Auditoria</button>
+    <button class="tab-btn" id="btnTab7" data-tab="aba7" onclick="abrirAba('aba7', this)">🧭 7. Bússola & Carta Mensal</button>
+   
     <div style="margin-left:auto;display:flex;gap:6px;align-items:center;padding-bottom:6px">
       <span id="statusDriveBadge" style="font-size:11px;font-weight:bold;padding:4px 9px;border-radius:12px;background:#e2e8f0;color:#475569;border:1px solid #cbd5e1">☁️ Drive: Aguardando</span>
       <button id="btnTema" class="btn" style="background:#212529" onclick="toggleTema()">🌙 DARK</button>
@@ -775,8 +777,11 @@
         <div class="card-title" style="flex-wrap:wrap;gap:8px">
           <span id="tituloGrafRentabHist">📈 RENTABILIDADE DESDE JAN/2019 (CARTEIRA × BENCHMARKS)</span>
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12px">
+            
             <label style="cursor:pointer;color:#1565c0;font-weight:bold"><input type="checkbox" id="chkGrafCart" checked onchange="renderAba5()"> Carteira</label>
             <label style="cursor:pointer;color:#00897b;font-weight:bold"><input type="checkbox" id="chkGrafIdiv" checked onchange="renderAba5()"> IDIV</label>
+            <label style="cursor:pointer;color:#388e3c;font-weight:bold"><input type="checkbox" id="chkGrafIee" onchange="renderAba5()"> IEE (Energia)</label>
+            <label style="cursor:pointer;color:#5e35b1;font-weight:bold"><input type="checkbox" id="chkGrafIfnc" onchange="renderAba5()"> IFNC (Financ.)</label>
             <label style="cursor:pointer;color:#ef6c00;font-weight:bold"><input type="checkbox" id="chkGrafCdi" checked onchange="renderAba5()"> CDI</label>
             <label style="cursor:pointer;color:#2e7d32;font-weight:bold"><input type="checkbox" id="chkGrafIbov" onchange="renderAba5()"> IBOV</label>
             <label style="cursor:pointer;color:#0277bd;font-weight:bold"><input type="checkbox" id="chkGrafIvvb" onchange="renderAba5()"> IVVB11</label>
@@ -905,6 +910,131 @@
       </table>
     </div>
   </div>
+  <div id="aba7" class="tab-pane">
+    <div class="bar" style="justify-content:space-between;margin:10px 15px 0;border-radius:6px;border:1px solid #cfd8dc">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span style="font-weight:bold;color:#1b365d;font-size:13px">🧭 FACT SHEET & BÚSSOLA DO PORTFÓLIO</span>
+        <span id="a7DataRefBadge" style="font-size:11px;background:#e3f2fd;color:#1565c0;padding:3px 9px;border-radius:10px;font-weight:bold">Atualizado agora</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="btn" style="background:#0277bd" onclick="renderAba7()">🔄 ATUALIZAR BÚSSOLA</button>
+        <button class="btn" style="background:#455a64" title="Restaurar ordem padrão das abas 1 a 7" onclick="resetarOrdemAbas()">↔️ REORDENAR ABAS PADRÃO</button>
+      </div>
+    </div>
+
+    <div class="kpi-row-a3" style="grid-template-columns:repeat(4, 1fr)">
+      <div class="kpi-mini" style="border-left-color:#1565c0">
+        <small>Alfa Acumulado (2022–Atual)</small>
+        <b id="a7AlfaIdv">+0,00%</b>
+        <span id="a7AlfaSub">vs. IBOV | vs. CDI: +0,00%</span>
+      </div>
+      <div class="kpi-mini" style="border-left-color:#2e7d32">
+        <small>Taxa de Vitória Anual (2022+)</small>
+        <b id="a7WinRate">0 / 0 anos</b>
+        <span id="a7WinSub">Anos acima do CDI / IBOV</span>
+      </div>
+      <div class="kpi-mini" style="border-left-color:#00897b">
+        <small>Ritmo Previdenciário (2038)</small>
+        <b id="a7RitmoVal">0,0%</b>
+        <span id="a7RitmoSub">Projeção de cobertura da meta</span>
+      </div>
+      <div class="kpi-mini" style="border-left-color:#6a1b9a">
+        <small>Índice de Aderência BESST</small>
+        <b id="a7BesstScore">0,0%</b>
+        <span id="a7BesstSub">Alocado nos pilares perenes</span>
+      </div>
+    </div>
+
+    <div class="card sec-a3" style="border-left:5px solid #1b365d">
+      <div class="card-title"><span>📋 PARECER EXECUTIVO AUTOMÁTICO (DIAGNÓSTICO DE GESTÃO)</span><span style="font-size:11px;color:#546e7a">Síntese objetiva dos indicadores</span></div>
+      <div id="a7ParecerTexto" style="font-size:12.5px;line-height:1.65;color:#263238"></div>
+    </div>
+
+       <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin:12px 15px;align-items:start">
+      <div class="card" style="border-left:5px solid #0277bd">
+        <div class="card-title" style="flex-wrap:wrap;gap:6px">
+          <span>📐 MATRIZ RISCO × RETORNO (2022–ATUAL)</span>
+           <div style="display:flex;flex-wrap:wrap;gap:7px;font-size:11px">
+            <label style="cursor:pointer;color:#ef6c00;font-weight:bold"><input type="checkbox" id="chkMrrSelic" checked onchange="atualizarVisaoBenchmarksAba7()"> Selic</label>
+            <label style="cursor:pointer;color:#00897b;font-weight:bold"><input type="checkbox" id="chkMrrIdiv" checked onchange="atualizarVisaoBenchmarksAba7()"> IDIV</label>
+            <label style="cursor:pointer;color:#388e3c;font-weight:bold"><input type="checkbox" id="chkMrrIee" checked onchange="atualizarVisaoBenchmarksAba7()"> IEE</label>
+            <label style="cursor:pointer;color:#5e35b1;font-weight:bold"><input type="checkbox" id="chkMrrIfnc" checked onchange="atualizarVisaoBenchmarksAba7()"> IFNC</label>
+            <label style="cursor:pointer;color:#2e7d32;font-weight:bold"><input type="checkbox" id="chkMrrIbov" onchange="atualizarVisaoBenchmarksAba7()"> IBOV</label>
+            <label style="cursor:pointer;color:#0277bd;font-weight:bold"><input type="checkbox" id="chkMrrIvvb" onchange="atualizarVisaoBenchmarksAba7()"> IVVB11</label>
+            <label style="cursor:pointer;color:#6a1b9a;font-weight:bold"><input type="checkbox" id="chkMrrIfix" onchange="atualizarVisaoBenchmarksAba7()"> IFIX</label>
+          </div>
+        </div>           
+        <canvas id="cvMatrizRiscoRetorno" width="680" height="330" style="width:100%;height:330px;display:block;border-radius:6px"></canvas>
+      </div>
+
+      <div class="card" style="border-left:5px solid #ef6c00">
+        <div class="card-title"><span>🚦 SEMÁFORO BESST & CONCENTRAÇÃO DE RISCO</span><span style="font-size:11px;color:#546e7a">Limites saudáveis de carteira</span></div>
+        <div id="a7SemaforoLista" style="display:flex;flex-direction:column;gap:8px;font-size:12px"></div>
+      </div>
+    </div>  
+    
+        <div class="card sec-a3" style="border-left:5px solid #102a43">
+      <div class="card-title" style="flex-wrap:wrap;gap:8px">
+        <span>📓 CARTA MENSAL AO ACIONISTA — RELATÓRIO EXECUTIVO (ESTILO BERKSHIRE)</span>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <label style="font-size:11.5px">Competência:
+            <select id="a7SelMes" style="width:128px;padding:3px 5px" onchange="aoMudarSeletorCartaAba7()"></select>
+            <select id="a7SelAno" style="width:74px;padding:3px 5px" onchange="aoMudarSeletorCartaAba7()"></select>
+            <input id="a7CartaMes" type="hidden" value="2026-12">
+          </label>
+          <button class="btn" style="background:#1565c0" onclick="gerarCartaVisualAba7(false)">✨ GERAR RELATÓRIO VISUAL</button>
+          <button class="btn" style="background:#6a1b9a" onclick="gerarCartaVisualAba7(true)">🤖 REDIGIR COM GEMINI</button>
+          <button class="btn" style="background:#00897b" onclick="salvarCartaMensalAba7()">💾 CONGELAR NO DRIVE</button>
+          <button class="btn" style="background:#455a64" onclick="imprimirCartaMensalAba7()">🖨️ IMPRIMIR / PDF</button>
+          <button class="btn" style="background:#c62828" onclick="excluirCartaMensalAba7()">🗑️</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:2.2fr 0.8fr;gap:14px;align-items:start">
+        <div id="a7CartaDocumentoVisual" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,0.06)">
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:10px">
+            <div style="font-weight:bold;font-size:11.5px;color:#1b365d;margin-bottom:6px">✍️ Notas do Gestor (Editável):</div>
+            <textarea id="a7CartaTexto" rows="5" placeholder="Escreva aqui suas reflexões pessoais do mês, decisões de aporte ou lições..." style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:5px;font-family:'Segoe UI',sans-serif;font-size:12px;line-height:1.45;resize:vertical" oninput="atualizarNotasNaCartaVisual()"></textarea>
+          </div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:10px;max-height:260px;overflow-y:auto">
+            <div style="font-weight:bold;font-size:11.5px;color:#1b365d;margin-bottom:6px">📚 Arquivo de Cartas Congeladas:</div>
+            <div id="a7ListaCartas" style="display:flex;flex-direction:column;gap:5px;font-size:11.5px"></div>
+          </div>
+        </div>
+      </div>
+    </div> 
+    
+        <div class="card sec-a3" style="border-left:5px solid #455a64">
+      <div class="card-title">
+        <span>📘 NOTA METODOLÓGICA & PAINEL DE ALFA (α) POR BENCHMARK — ATUALIZADO AO VIVO</span>
+        <span style="font-size:11px;color:#546e7a">Fórmula: α = Retorno Carteira (TWR) − Retorno Benchmark</span>
+      </div>
+      <div style="font-size:12px;line-height:1.55;margin-bottom:10px">
+        O <b>Alfa (α)</b> mede o retorno excedente gerado pela sua seleção ativa de ativos acima do mercado de referência:
+        <b>α &gt; 0</b> indica geração de valor acima do índice; <b>α = 0</b> indica empate; <b>α &lt; 0</b> indica desempenho abaixo do referencial no período.
+      </div>
+      <div style="overflow-x:auto">
+        <table class="main">
+          <thead>
+            <tr>
+              <th>Benchmark</th>
+              <th>Retorno Acum. (2022–Atual)</th>
+              <th>Sua Carteira (TWR)</th>
+              <th>Seu Alfa (α)</th>
+              <th style="text-align:left;padding-left:8px">O que este Alfa revela na estratégia previdenciária</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyA7NotaAlfa"></tbody>
+        </table>
+      </div>
+      <div style="font-size:11px;color:#607d8b;margin-top:8px;line-height:1.45">
+        * <b>Nota técnica:</b> No mercado institucional também existe o <i>Alfa de Jensen</i>, que desconta o risco sistemático (Beta) via modelo CAPM. Na Bússola do <b>EDISON WEALTH</b> adotamos o <b>Alfa Simples (Excesso de Retorno)</b> por ser direto, auditável e complementado pela dispersão de volatilidade (σ) na Matriz Risco × Retorno acima.
+      </div>
+    </div>    
+  </div>
 </div>
 
 <script>
@@ -1009,6 +1139,7 @@ async function verificarSenhaWeb() {
     consolidarProventosPorData(true);
     renderAba3(); renderOrcamento(); renderAba5();
     if (typeof renderAba6 === "function") renderAba6();
+    if (typeof inicializarAbasArrastaveis === "function") inicializarAbasArrastaveis();
 
     await atualizarCotacoes(true);
     calcular(true);
@@ -1052,6 +1183,7 @@ function abrirAba(idAba, btn) {
   if (idAba === "aba4" && typeof renderOrcamento === "function") renderOrcamento();
   if (idAba === "aba5" && typeof renderAba5 === "function") renderAba5();
   if (idAba === "aba6" && typeof renderAba6 === "function") renderAba6();
+  if (idAba === "aba7" && typeof renderAba7 === "function") renderAba7();
 }
 
 // =========================================================================
@@ -2211,6 +2343,7 @@ async function importarJSON(ev) {
       sincronizarCaixaProventos(); calcular(true);
       renderAba3(); renderOrcamento(); renderAba5();
       if (typeof renderAba6 === "function") renderAba6();
+      if (typeof inicializarAbasArrastaveis === "function") inicializarAbasArrastaveis();
       if (_tokenSessao) await salvarNoDrive(true);
       alert("✅ JSON importado com sucesso e sincronizado com o Google Drive!");
     } catch (err) { alert("❌ Erro ao ler JSON: " + err.message); }
@@ -4118,10 +4251,12 @@ function desenharGraficoRentabHist(lista) {
   const cdiMensal = { "2019":[0.54,0.49,0.47,0.52,0.54,0.47,0.57,0.50,0.46,0.48,0.38,0.37],"2020":[0.38,0.29,0.34,0.28,0.24,0.21,0.19,0.16,0.16,0.16,0.15,0.16],"2021":[0.15,0.13,0.20,0.21,0.27,0.31,0.36,0.43,0.44,0.49,0.59,0.77],"2022":[0.73,0.75,0.92,0.83,1.03,1.01,1.03,1.17,1.07,1.02,1.02,1.12],"2023":[1.12,0.92,1.17,0.92,1.12,1.07,1.07,1.14,0.97,1.00,0.92,0.90],"2024":[0.97,0.80,0.83,0.89,0.83,0.79,0.91,0.87,0.84,0.93,0.79,0.93],"2025":[1.01,0.99,0.96,1.06,1.14,1.10,1.28,1.16,1.22,1.28,1.05,1.22],"2026":[1.15,1.05,1.12,1.08,1.05,1.08,1.12,1.05,1.02,1.05,1.00,1.04] };
   const ibovMensal = { "2019":[10.82,-1.86,-0.18,0.98,0.70,4.06,0.84,-0.67,3.57,2.36,0.95,6.85],"2020":[-1.63,-8.43,-29.90,10.25,8.57,8.76,8.27,-3.44,-4.80,-0.69,15.90,9.30],"2021":[-3.32,-4.37,6.00,1.94,6.16,0.46,-3.94,-2.48,-6.57,-6.74,-1.53,2.85],"2022":[6.98,0.89,6.06,-10.10,3.22,-11.50,4.69,6.16,0.47,5.45,-3.06,-2.45],"2023":[3.37,-7.49,-2.91,2.50,3.74,9.00,3.27,-5.09,0.71,-2.94,12.54,5.38],"2024":[-4.79,0.99,-0.71,-1.70,-3.04,1.48,3.02,6.54,-3.08,-1.60,-3.12,-4.28],"2025":[4.86,-2.64,6.08,3.69,1.45,1.33,-4.17,6.28,3.40,2.26,6.37,1.29],"2026":[1.80,-0.90,1.25,-0.60,0.85,1.10,-0.75,0.95,0.40,-0.50,0.35,-0.35] };
   const idivMensal = { "2019":[11.40,-1.10,0.45,1.60,2.15,4.80,1.95,0.30,4.20,2.90,1.85,8.90],"2020":[-1.20,-7.80,-28.40,8.90,6.40,7.80,6.90,-2.80,-4.10,-0.40,14.80,8.40],"2021":[-2.80,-3.90,5.40,1.50,5.10,-0.20,-3.10,-1.90,-5.80,-6.10,-0.90,3.40],"2022":[5.12,1.15,5.80,-6.20,4.10,-8.40,3.90,6.80,-0.90,4.85,-2.10,-0.85],"2023":[2.85,-4.90,-1.85,3.40,4.15,8.20,2.90,-3.15,1.45,-1.80,10.40,4.10],"2024":[-3.20,1.40,-0.45,-1.10,-2.15,1.85,2.65,5.40,-2.40,-1.15,-1.90,-1.35],"2025":[4.10,-1.80,5.20,3.10,1.95,1.60,-2.90,5.40,2.85,1.90,4.65,0.85],"2026":[1.45,-0.65,0.95,-0.40,0.65,0.85,-0.55,0.75,0.30,-0.40,0.25,-0.55] };
+  const ieeMensal  = { "2019":[13.25,0.06,2.91,2.24,5.48,3.03,3.84,2.38,0.39,-0.25,2.13,10.42],"2020":[2.19,-3.52,-23.70,6.39,8.21,5.71,9.07,-5.96,-4.72,2.02,10.48,7.20],"2021":[-2.85,-3.40,4.90,1.15,3.60,-1.45,-2.60,-1.80,-4.90,-5.80,-1.10,2.95],"2022":[3.80,0.95,5.10,-4.80,3.45,-6.90,3.60,5.90,-1.20,4.40,-1.85,-0.35],"2023":[2.10,-4.20,-1.50,2.90,3.80,7.10,2.40,-2.80,1.10,-2.10,7.80,0.15],"2024":[-2.90,0.85,-0.60,-1.40,-2.35,1.20,2.10,4.10,-2.60,-1.45,-2.10,-0.95],"2025":[5.40,-1.60,6.80,4.20,3.10,2.40,-2.50,6.90,4.10,3.20,11.40,5.34],"2026":[1.90,-0.45,1.35,-0.30,0.75,1.15,-0.60,0.85,0.40,-0.50,0.25,-2.68] };
+  const ifncMensal = { "2019":[11.20,-1.45,-0.30,1.15,1.40,4.30,1.10,-0.85,3.40,2.10,1.25,4.55],"2020":[-3.77,-5.30,-32.63,3.62,4.38,13.06,9.31,-7.90,-6.49,-0.03,16.93,12.39],"2021":[-6.50,-6.86,6.36,0.79,6.87,-0.45,-3.93,-2.29,-9.44,-5.65,-2.11,-3.84],"2022":[6.80,1.20,5.95,-8.90,3.85,-9.80,4.50,6.40,0.60,5.60,-2.60,-1.15],"2023":[3.95,-6.10,-2.40,3.20,4.60,9.80,3.65,-4.10,1.20,-2.35,13.40,6.35],"2024":[-4.95,0.65,-0.95,-2.10,-3.45,1.10,2.85,6.10,-3.40,-1.95,-3.50,-4.25],"2025":[5.20,-2.10,6.95,4.15,2.10,1.85,-3.60,7.10,4.05,2.95,7.60,2.75],"2026":[1.45,-1.15,0.90,-0.85,0.55,0.80,-1.10,0.65,-0.35,-1.20,-0.95,-2.95] };
   const ivvbMensal = { "2019":[3.80,3.40,2.90,4.20,-4.80,4.90,1.10,5.20,1.90,0.50,4.80,2.90],"2020":[5.60,-4.50,1.20,15.80,3.90,2.10,1.50,11.40,-2.90,-1.10,3.20,1.80],"2021":[2.90,3.80,5.40,1.90,-1.80,-1.90,4.80,2.60,0.40,10.20,-0.50,4.10],"2022":[-9.10,-6.50,-4.30,-4.90,-4.20,1.50,8.10,-4.30,-5.20,5.10,6.20,-7.20],"2023":[3.40,-0.50,1.10,-0.20,1.90,1.10,1.50,2.00,-3.10,-1.10,6.30,2.80],"2024":[3.95,5.85,3.45,-0.65,6.20,10.10,2.30,2.15,-1.70,5.20,9.65,0.65],"2025":[-2.95,-1.10,-8.10,-1.90,7.05,0.25,4.65,-1.20,1.65,4.80,-1.05,3.05],"2026":[2.50,-1.35,2.90,-0.20,1.10,2.35,1.80,1.40,1.95,-1.25,-0.60,-1.15] };
   const ifixMensal = { "2019":[2.47,1.03,1.98,0.87,1.67,2.93,1.29,-0.13,1.21,1.45,4.02,10.63],"2020":[-3.76,-3.69,-15.85,4.39,2.12,5.59,-2.61,1.79,0.46,-1.03,1.51,2.19],"2021":[0.32,0.25,-1.38,0.51,-1.56,-2.19,2.51,-2.63,-1.24,-1.47,-3.64,8.78],"2022":[-1.00,-1.29,1.42,1.19,0.26,-0.88,0.66,5.76,0.49,0.02,-4.15,0.00],"2023":[-1.60,-0.45,-1.69,3.52,5.43,4.71,1.33,0.49,0.20,-1.97,0.66,4.25],"2024":[0.67,0.79,1.43,-0.77,0.02,-1.04,0.52,0.86,-2.58,-3.06,-2.11,-0.67],"2025":[-3.07,3.34,6.14,3.01,1.44,0.63,-1.36,1.16,3.25,0.11,1.25,3.60],"2026":[2.27,1.32,-1.06,1.53,-1.33,-1.21,-0.32,-1.46,-0.20,-2.89,1.22,-5.00] };
   const ipcaMensal = { "2019":[0.32,0.43,0.75,0.57,0.13,0.01,0.19,0.11,-0.04,0.10,0.51,1.15],"2020":[0.21,0.25,0.07,-0.31,-0.38,0.26,0.36,0.24,0.64,0.86,0.89,1.35],"2021":[0.25,0.86,0.93,0.31,0.83,0.53,0.96,0.87,1.16,1.25,0.95,0.73],"2022":[0.54,1.01,1.62,1.06,0.47,0.67,-0.68,-0.36,-0.29,0.59,0.41,0.62],"2023":[0.53,0.84,0.71,0.61,0.23,-0.08,0.12,0.23,0.26,0.24,0.28,0.56],"2024":[0.42,0.83,0.16,0.38,0.46,0.21,0.38,-0.02,0.44,0.56,0.39,0.52],"2025":[0.16,1.31,0.56,0.43,0.26,0.24,0.26,-0.11,0.48,0.09,0.18,0.33],"2026":[0.35,0.52,0.38,0.34,0.31,0.28,0.32,0.29,0.33,0.35,0.31,0.36] };
-  const usdMensal = { "2019":[-5.78,2.38,4.24,1.24,-0.45,-2.35,-1.78,9.81,0.54,-3.60,5.51,-4.97],"2020":[6.30,4.86,15.62,4.55,-0.32,0.93,-4.94,5.51,2.93,2.31,-7.65,-2.51],"2021":[5.38,1.01,3.01,-4.46,-3.57,-4.34,2.41,0.42,5.76,3.74,-0.41,-0.71],"2022":[-4.01,-3.72,-7.81,4.31,-4.31,10.75,-0.96,-0.19,4.38,-2.75,0.71,-1.46],"2023":[-2.68,2.13,-2.45,-1.61,1.54,-5.04,-1.58,3.80,1.72,1.01,-2.41,-1.54],"2024":[2.33,0.61,0.25,3.51,1.35,6.44,1.12,-0.11,-3.65,6.13,3.69,3.16],"2025":[-5.64,0.31,-2.51,-1.14,0.82,-4.65,2.38,-3.12,-1.85,2.45,-1.20,2.95],"2026":[1.10,-0.45,0.85,0.60,-0.35,0.90,0.40,-0.25,0.55,0.30,0.45,0.42] };
+  const usdMensal  = { "2019":[-5.78,2.38,4.24,1.24,-0.45,-2.35,-1.78,9.81,0.54,-3.60,5.51,-4.97],"2020":[6.30,4.86,15.62,4.55,-0.32,0.93,-4.94,5.51,2.93,2.31,-7.65,-2.51],"2021":[5.38,1.01,3.01,-4.46,-3.57,-4.34,2.41,0.42,5.76,3.74,-0.41,-0.71],"2022":[-4.01,-3.72,-7.81,4.31,-4.31,10.75,-0.96,-0.19,4.38,-2.75,0.71,-1.46],"2023":[-2.68,2.13,-2.45,-1.61,1.54,-5.04,-1.58,3.80,1.72,1.01,-2.41,-1.54],"2024":[2.33,0.61,0.25,3.51,1.35,6.44,1.12,-0.11,-3.65,6.13,3.69,3.16],"2025":[-5.64,0.31,-2.51,-1.14,0.82,-4.65,2.38,-3.12,-1.85,2.45,-1.20,2.95],"2026":[1.10,-0.45,0.85,0.60,-0.35,0.90,0.40,-0.25,0.55,0.30,0.45,0.42] };
   const smllMensal = { "2019":[9.41,-1.82,0.10,1.66,1.97,6.99,6.75,0.48,2.08,2.28,5.14,12.65],"2020":[0.45,-8.27,-35.07,10.19,5.07,14.43,9.50,-1.23,-5.44,-2.28,16.64,7.52],"2021":[-3.43,-1.84,4.56,4.38,6.32,1.29,-5.80,-3.82,-6.43,-12.53,-2.29,3.80],"2022":[3.42,-5.19,8.81,-8.36,-1.82,-16.33,5.16,10.90,-1.84,7.30,-11.23,-3.01],"2023":[3.10,-6.80,-3.40,2.10,8.90,9.80,4.20,-6.90,-1.50,-4.80,11.40,2.41],"2024":[-5.80,0.40,-0.90,-4.60,-2.80,-1.90,1.50,5.80,-4.50,-2.90,-4.80,-7.24],"2025":[5.40,-3.20,6.50,4.80,2.90,1.80,-3.90,5.90,3.10,1.60,5.20,-2.23],"2026":[1.20,-2.10,0.80,-1.90,-1.40,0.60,-2.30,-1.50,-1.10,-2.40,-1.80,-1.55] };
 
   const pontos = [];
@@ -4130,7 +4265,8 @@ function desenharGraficoRentabHist(lista) {
     for (let m = 0; m < 12; m++) {
       pontos.push({
         ano: anoStr, mesIdx: m, label: `${mesesNomes[m]}/${anoStr}`, cart: +twrAno[m] || 0,
-        idiv: (idivMensal[anoStr]?.[m]) ?? 0, cdi: (cdiMensal[anoStr]?.[m]) ?? 0, ibov: (ibovMensal[anoStr]?.[m]) ?? 0,
+        idiv: (idivMensal[anoStr]?.[m]) ?? 0, iee: (ieeMensal[anoStr]?.[m]) ?? 0, ifnc: (ifncMensal[anoStr]?.[m]) ?? 0,
+        cdi: (cdiMensal[anoStr]?.[m]) ?? 0, ibov: (ibovMensal[anoStr]?.[m]) ?? 0,
         ivvb: (ivvbMensal[anoStr]?.[m]) ?? 0, ifix: (ifixMensal[anoStr]?.[m]) ?? 0, smll: (smllMensal[anoStr]?.[m]) ?? 0,
         usd: (usdMensal[anoStr]?.[m]) ?? 0, ipca: (ipcaMensal[anoStr]?.[m]) ?? 0
       });
@@ -4146,26 +4282,36 @@ function desenharGraficoRentabHist(lista) {
   };
 
   const todasSeries = [
-    { id: "chkGrafCart", nome: "Carteira", cor: "#1565c0", grossura: 2.8, dash: [], vals: montarSerieMensal("cart") },
-    { id: "chkGrafIdiv", nome: "IDIV", cor: "#00897b", grossura: 2.1, dash: [], vals: montarSerieMensal("idiv") },
-    { id: "chkGrafCdi", nome: "CDI", cor: "#ef6c00", grossura: 2.0, dash: [], vals: montarSerieMensal("cdi") },
-    { id: "chkGrafIbov", nome: "IBOV", cor: "#2e7d32", grossura: 1.9, dash: [], vals: montarSerieMensal("ibov") },
-    { id: "chkGrafIvvb", nome: "IVVB11", cor: "#0277bd", grossura: 2.0, dash: [], vals: montarSerieMensal("ivvb") },
-    { id: "chkGrafIfix", nome: "IFIX", cor: "#f57c00", grossura: 2.0, dash: [], vals: montarSerieMensal("ifix") },
-    { id: "chkGrafSmll", nome: "Small Caps", cor: "#00838f", grossura: 2.0, dash: [], vals: montarSerieMensal("smll") },
-   
+    { id: "chkGrafCart", nome: "Carteira", cor: "#1565c0", grossura: 2.8, dash: new Array(), vals: montarSerieMensal("cart") },
+    { id: "chkGrafIdiv", nome: "IDIV", cor: "#00897b", grossura: 2.1, dash: new Array(), vals: montarSerieMensal("idiv") },
+    { id: "chkGrafIee", nome: "IEE", cor: "#388e3c", grossura: 2.0, dash: new Array(5, 3), vals: montarSerieMensal("iee") },
+    { id: "chkGrafIfnc", nome: "IFNC", cor: "#5e35b1", grossura: 2.0, dash: new Array(5, 3), vals: montarSerieMensal("ifnc") },
+    { id: "chkGrafCdi", nome: "CDI", cor: "#ef6c00", grossura: 2.0, dash: new Array(), vals: montarSerieMensal("cdi") },
+    { id: "chkGrafIbov", nome: "IBOV", cor: "#2e7d32", grossura: 1.9, dash: new Array(), vals: montarSerieMensal("ibov") },
+    { id: "chkGrafIvvb", nome: "IVVB11", cor: "#0277bd", grossura: 2.0, dash: new Array(), vals: montarSerieMensal("ivvb") },
+    { id: "chkGrafIfix", nome: "IFIX", cor: "#f57c00", grossura: 2.0, dash: new Array(), vals: montarSerieMensal("ifix") },
+    { id: "chkGrafSmll", nome: "Small Caps", cor: "#00838f", grossura: 2.0, dash: new Array(), vals: montarSerieMensal("smll") },
     { id: "chkGrafUsd", nome: "Dólar", cor: "#d81b60", grossura: 1.8, dash: new Array(6, 3), vals: montarSerieMensal("usd") },
     { id: "chkGrafIpca", nome: "IPCA", cor: "#8e24aa", grossura: 1.8, dash: new Array(4, 4), vals: montarSerieMensal("ipca") }
-
   ];
   const series = todasSeries.filter(s => { const el = document.getElementById(s.id); return !el || el.checked; });
 
   if (!cv._anim) cv._anim = { hoverAtivo: false, alvoMouseX: null, atualGuiaX: null, atualCardX: null, rafId: null };
   const agendarQuadro = () => { if (cv._anim.rafId) return; cv._anim.rafId = requestAnimationFrame(() => { cv._anim.rafId = null; desenharGraficoRentabHist(cv._listaRentab); }); };
   if (!cv._eventosConfigurados) {
-    cv._eventosConfigurados = true; cv.style.cursor = "crosshair";
-    cv.addEventListener("mousemove", ev => { const r = cv.getBoundingClientRect(); cv._anim.hoverAtivo = true; cv._anim.alvoMouseX = ev.clientX - r.left; agendarQuadro(); });
-    cv.addEventListener("mouseleave", () => { cv._anim.hoverAtivo = false; cv._anim.alvoMouseX = null; agendarQuadro(); });
+    cv._eventosConfigurados = true;
+    cv.style.cursor = "crosshair";
+    cv.addEventListener("mousemove", function(ev) {
+      const r = cv.getBoundingClientRect();
+      cv._anim.hoverAtivo = true;
+      cv._anim.alvoMouseX = ev.clientX - r.left;
+      agendarQuadro();
+    });
+    cv.addEventListener("mouseleave", function() {
+      cv._anim.hoverAtivo = false;
+      cv._anim.alvoMouseX = null;
+      agendarQuadro();
+    });
   }
 
   const ctx = cv.getContext("2d"), dpr = window.devicePixelRatio || 1, rect = cv.getBoundingClientRect();
@@ -4185,7 +4331,10 @@ function desenharGraficoRentabHist(lista) {
   if (cv._anim.hoverAtivo && cv._anim.alvoMouseX !== null) {
     alvoGuiaX = Math.max(padL, Math.min(padL + plotW, cv._anim.alvoMouseX));
     let menorDist = Infinity;
-    pontos.forEach((_, idx) => { const d = Math.abs(alvoGuiaX - getX(idx)); if (d < menorDist) { menorDist = d; idxAtivo = idx; } });
+    for (let idx = 0; idx < pontos.length; idx++) {
+      const d = Math.abs(alvoGuiaX - getX(idx));
+      if (d < menorDist) { menorDist = d; idxAtivo = idx; }
+    }
     alvoCardX = (alvoGuiaX + 18 + larguraCard <= W - 8) ? (alvoGuiaX + 18) : Math.max(padL + 8, alvoGuiaX - larguraCard - 18);
   }
   if (cv._anim.atualGuiaX === null) cv._anim.atualGuiaX = alvoGuiaX;
@@ -4235,7 +4384,7 @@ function desenharGraficoRentabHist(lista) {
   });
 
   const ranking = series.map(s => ({ nome: s.nome, cor: s.cor, val: s.vals[idxAtivo] })).sort((a, b) => b.val - a.val);
-  const rowH = 24, headerH = 28, cardH = headerH + ranking.length * rowH + 10, cardY = Math.max(padT, (H - cardH) / 2), cardX = cv._anim.atualCardX;
+  const rowH = 22, headerH = 26, cardH = headerH + ranking.length * rowH + 10, cardY = Math.max(8, (H - cardH) / 2), cardX = cv._anim.atualCardX;
   ctx.save();
   ctx.fillStyle = dark ? "rgba(37, 43, 49, 0.96)" : "rgba(255, 255, 255, 0.96)";
   ctx.strokeStyle = cv._anim.hoverAtivo ? (dark ? "#90caf9" : "#1565c0") : (dark ? "#37474f" : "#cfd8dc");
@@ -4243,9 +4392,9 @@ function desenharGraficoRentabHist(lista) {
   if (ctx.roundRect) ctx.roundRect(cardX, cardY, larguraCard, cardH, 8); else ctx.rect(cardX, cardY, larguraCard, cardH);
   ctx.fill(); ctx.stroke();
   ctx.fillStyle = dark ? "#90caf9" : "#1b365d"; ctx.font = "bold 11.5px 'Segoe UI', sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-  ctx.fillText(`${modo === "ACUM" ? `Acumulado ${anoInicio}–` : "Retorno Mês "}${pontos[idxAtivo].label}`, cardX + 12, cardY + 15);
+  ctx.fillText(`${modo === "ACUM" ? `Acumulado ${anoInicio}–` : "Retorno Mês "}${pontos[idxAtivo].label}`, cardX + 12, cardY + 14);
   ranking.forEach((item, idx) => {
-    const ry = cardY + headerH + 14 + idx * rowH;
+    const ry = cardY + headerH + 13 + idx * rowH;
     ctx.fillStyle = item.cor; ctx.beginPath(); ctx.arc(cardX + 16, ry, 4.5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = dark ? "#eceff1" : "#263238"; ctx.font = item.nome === "Carteira" ? "bold 11.5px 'Segoe UI', sans-serif" : "11.5px 'Segoe UI', sans-serif"; ctx.textAlign = "left";
     ctx.fillText(item.nome, cardX + 27, ry);
@@ -4256,6 +4405,7 @@ function desenharGraficoRentabHist(lista) {
   ctx.restore();
   if (precisaContinuar) agendarQuadro();
 }
+ 
 function renderAba5() {
   const selic = typeof st.selicSharpe === "number" ? st.selicSharpe : 11.25;
   const inpSelic = document.getElementById("selicSharpeInp");
@@ -4705,6 +4855,410 @@ function renderAba6() {
 }
 
 // =========================================================================
+// 9B. ABA 7 — BÚSSOLA DO PORTFÓLIO, MATRIZ RISCO×RETORNO & CARTA MENSAL
+// =========================================================================
+const BENCH_ANUAL_SETORIAL = {
+  idiv: { 2022: 12.15, 2023: 26.85, 2024: -3.15, 2025: 29.85, 2026: 2.35 },
+  iee:  { 2022: 11.80, 2023: 16.50, 2024: -7.40, 2025: 61.18, 2026: 2.06 },
+  ifnc: { 2022: 11.40, 2023: 34.60, 2024: -14.30, 2025: 46.20, 2026: -4.20 },
+  cdi:  { 2022: 12.39, 2023: 13.04, 2024: 10.88, 2025: 14.15, 2026: 13.40 }
+};
+
+function calcularMetricasBussola() {
+  const bench = (st.benchmarking || new Array()).filter(r => r.ano >= 2022 && typeof r.port === "number");
+  let prodPort = 1, prodIbov = 1, prodCdi = 1, prodIdiv = 1, prodIee = 1, prodIfnc = 1;
+  let vitoriasIbov = 0, vitoriasCdi = 0, vitoriasIdiv = 0;
+
+  bench.forEach(r => {
+    const p = r.port || 0, ib = r.ibov || 0;
+    const cd = BENCH_ANUAL_SETORIAL.cdi[r.ano] ?? 11.25;
+    const idv = BENCH_ANUAL_SETORIAL.idiv[r.ano] ?? ib;
+    const iee = BENCH_ANUAL_SETORIAL.iee[r.ano] ?? ib;
+    const ifnc = BENCH_ANUAL_SETORIAL.ifnc[r.ano] ?? ib;
+
+    prodPort *= (1 + p / 100);
+    prodIbov *= (1 + ib / 100);
+    prodCdi  *= (1 + cd / 100);
+    prodIdiv *= (1 + idv / 100);
+    prodIee  *= (1 + iee / 100);
+    prodIfnc *= (1 + ifnc / 100);
+
+    if (p > ib) vitoriasIbov++;
+    if (p > cd) vitoriasCdi++;
+    if (p > idv) vitoriasIdiv++;
+  });
+
+  const acumPort = (prodPort - 1) * 100;
+  const acumIbov = (prodIbov - 1) * 100;
+  const acumCdi  = (prodCdi - 1) * 100;
+  const acumIdiv = (prodIdiv - 1) * 100;
+  const acumIee  = (prodIee - 1) * 100;
+  const acumIfnc = (prodIfnc - 1) * 100;
+
+  const m2026 = st.proventosMensal?.["2026"] || Array(12).fill(0);
+  const media12m = m2026.reduce((s, v) => s + (+v || 0), 0) / 12;
+  const metaMensal = st.metaMensalFinal || 10000;
+  const pctRitmo = metaMensal > 0 ? (media12m / metaMensal) * 100 : 0;
+
+  const acoes = (st.ativos || new Array()).filter(a => a.classe !== "RF" && (+a.qtd || 0) > 0);
+  const patAc = acoes.reduce((s, a) => s + (+a.qtd || 0) * (+a.preco || 0), 0);
+  const patBesst = acoes.filter(a => new Array("B", "E", "S", "T").includes((a.besst || "").toUpperCase())).reduce((s, a) => s + (+a.qtd || 0) * (+a.preco || 0), 0);
+  const pctBesst = patAc > 0 ? (patBesst / patAc) * 100 : 0;
+
+  return {
+    bench, acumPort, acumIbov, acumCdi, acumIdiv, acumIee, acumIfnc,
+    alfaIbov: acumPort - acumIbov,
+    alfaCdi: acumPort - acumCdi,
+    alfaIdiv: acumPort - acumIdiv,
+    alfaIee: acumPort - acumIee,
+    alfaIfnc: acumPort - acumIfnc,
+    vitoriasIbov, vitoriasCdi, vitoriasIdiv,
+    media12m, metaMensal, pctRitmo, acoes, patAc, patBesst, pctBesst
+  };
+}
+
+function renderAba7() {
+  const elRef = document.getElementById("a7DataRefBadge");
+  if (elRef) elRef.textContent = `Ref.: ${new Date().toLocaleDateString("pt-BR")} ${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+
+  const m = calcularMetricasBussola();
+
+  const elAlfa = document.getElementById("a7AlfaIdv");
+  if (elAlfa) {
+    elAlfa.textContent = fmtPct(m.alfaIdiv);
+    elAlfa.style.color = m.alfaIdiv >= 0 ? "#2e7d32" : "#c62828";
+  }
+  const elAlfaSub = document.getElementById("a7AlfaSub");
+  if (elAlfaSub) elAlfaSub.textContent = `vs. IDIV | IBOV: ${fmtPct(m.alfaIbov)} | CDI: ${fmtPct(m.alfaCdi)}`;
+
+  const elWin = document.getElementById("a7WinRate");
+  if (elWin) elWin.textContent = `${m.vitoriasIdiv} / ${m.bench.length} anos`;
+  const elWinSub = document.getElementById("a7WinSub");
+  if (elWinSub) elWinSub.textContent = `Bateu IDIV (${m.vitoriasIdiv}a), IBOV (${m.vitoriasIbov}a) e CDI (${m.vitoriasCdi}a)`;
+
+  if (document.getElementById("a7RitmoVal")) document.getElementById("a7RitmoVal").textContent = m.pctRitmo.toFixed(1).replace(".", ",") + "%";
+  if (document.getElementById("a7RitmoSub")) document.getElementById("a7RitmoSub").textContent = `${fmt(m.media12m)}/mês de ${fmt(m.metaMensal)}/mês alvo`;
+
+  if (document.getElementById("a7BesstScore")) document.getElementById("a7BesstScore").textContent = m.pctBesst.toFixed(1).replace(".", ",") + "%";
+  if (document.getElementById("a7BesstSub")) document.getElementById("a7BesstSub").textContent = `${fmt(m.patBesst)} de ${fmt(m.patAc)} em ações`;
+
+  const elParecer = document.getElementById("a7ParecerTexto");
+  if (elParecer) {
+    const maiorAtivo = [...m.acoes].sort((a, b) => (b.qtd * b.preco) - (a.qtd * a.preco))[0];
+    const pesoMaior = (maiorAtivo && m.patAc > 0) ? ((maiorAtivo.qtd * maiorAtivo.preco) / m.patAc) * 100 : 0;
+    elParecer.innerHTML = `
+      • <b>Performance Relativa (Era TWR 2022–${st.ano}):</b> A carteira acumula retorno de <b style="color:#1565c0">${fmtPct(m.acumPort)}</b>, gerando Alfa de <b style="color:${m.alfaIdiv >= 0 ? '#2e7d32' : '#c62828'}">${fmtPct(m.alfaIdiv)}</b> sobre o <b>IDIV</b> (${fmtPct(m.acumIdiv)}) e <b style="color:${m.alfaIbov >= 0 ? '#2e7d32' : '#c62828'}">${fmtPct(m.alfaIbov)}</b> sobre o <b>IBOV</b> (${fmtPct(m.acumIbov)}).<br>
+      • <b>Auditoria Setorial BESST (Energia & Financeiro):</b> Contra os índices setoriais da B3 no mesmo período, o Alfa acumulado é de <b style="color:${m.alfaIee >= 0 ? '#2e7d32' : '#c62828'}">${fmtPct(m.alfaIee)}</b> frente ao <b>IEE (Energia: ${fmtPct(m.acumIee)})</b> e <b style="color:${m.alfaIfnc >= 0 ? '#2e7d32' : '#c62828'}">${fmtPct(m.alfaIfnc)}</b> frente ao <b>IFNC (Bancos/Seguros: ${fmtPct(m.acumIfnc)})</b>.<br>
+      • <b>Renda Passiva & Estrutura:</b> Média mensal em <b>${fmt(m.media12m)}/mês</b> (${m.pctRitmo.toFixed(1).replace(".", ",")}% da meta de ${fmt(m.metaMensal)}/mês), com <b>${m.pctBesst.toFixed(1).replace(".", ",")}%</b> das ações nos pilares BESST${maiorAtivo ? ` e maior exposição em <b>${maiorAtivo.ticker}</b> (${pesoMaior.toFixed(1).replace(".", ",")}%)` : ""}.
+    `;
+  }
+
+  const elSem = document.getElementById("a7SemaforoLista");
+  if (elSem) {
+    const rendaTot = m.acoes.reduce((s, a) => s + (+a.qtd || 0) * (+a.div || 0), 0);
+    const maiorPat = [...m.acoes].sort((a, b) => (b.qtd * b.preco) - (a.qtd * a.preco))[0];
+    const maiorDiv = [...m.acoes].sort((a, b) => (b.qtd * b.div) - (a.qtd * a.div))[0];
+    const pctPatMax = (maiorPat && m.patAc > 0) ? ((maiorPat.qtd * maiorPat.preco) / m.patAc) * 100 : 0;
+    const pctDivMax = (maiorDiv && rendaTot > 0) ? ((maiorDiv.qtd * maiorDiv.div) / rendaTot) * 100 : 0;
+    const rAt = (st.reserva?.itens || new Array()).reduce((s, it) => s + (+it.qtd || 0) * (+it.pu || 0), 0);
+    const rMt = Math.max(1, +st.reserva?.meta || 100000);
+    const pctRE = (rAt / rMt) * 100;
+
+    const itemSemaforo = (cor, titulo, desc) => {
+      const mapa = { verde: new Array("#e8f5e9", "#2e7d32", "🟢"), amarelo: new Array("#fff8e1", "#ef6c00", "🟡"), vermelho: new Array("#ffebee", "#c62828", "🔴") };
+      const [bg, bd, ic] = mapa[cor];
+      return `<div style="background:${bg};border-left:4px solid ${bd};padding:7px 10px;border-radius:4px"><b>${ic} ${titulo}:</b> <span style="color:#37474f">${desc}</span></div>`;
+    };
+
+    elSem.innerHTML = new Array(
+      itemSemaforo(pctPatMax <= 25 ? "verde" : (pctPatMax <= 35 ? "amarelo" : "vermelho"),
+        `Concentração Patrimonial (${maiorPat ? maiorPat.ticker : "—"}: ${pctPatMax.toFixed(1)}%)`,
+        pctPatMax <= 25 ? "Dentro do limite saudável (≤ 25%)." : "Acima de 25% — priorizar novos aportes em ativos defasados."),
+      itemSemaforo(pctDivMax <= 30 ? "verde" : (pctDivMax <= 45 ? "amarelo" : "vermelho"),
+        `Dependência de Dividendos (${maiorDiv ? maiorDiv.ticker : "—"}: ${pctDivMax.toFixed(1)}%)`,
+        pctDivMax <= 30 ? "Fluxo de proventos bem diversificado." : "Alta dependência de um único pagador; diluir com novos aportes."),
+      itemSemaforo(m.pctBesst >= 75 ? "verde" : (m.pctBesst >= 60 ? "amarelo" : "vermelho"),
+        `Aderência Filosofia BESST (${m.pctBesst.toFixed(1)}%)`,
+        m.pctBesst >= 75 ? "Forte concentração em setores perenes." : "Aumentar participação em Bancos, Energia, Seguros e Telecom."),
+      itemSemaforo(pctRE >= 100 ? "verde" : (pctRE >= 50 ? "amarelo" : "vermelho"),
+        `Colchão de Liquidez / RE (${pctRE.toFixed(1)}%)`,
+        pctRE >= 100 ? "Reserva de emergência 100% integralizada." : `Faltam ${fmt(Math.max(0, rMt - rAt))} para completar a meta.`)
+    ).join("");
+  }
+
+  desenharMatrizRiscoRetorno();
+  inicializarCartasMensaisAba7();
+    
+      renderTabelaNotaAlfaAba7(m);
+}
+
+function atualizarVisaoBenchmarksAba7() {
+  desenharMatrizRiscoRetorno();
+  renderTabelaNotaAlfaAba7();
+}
+
+function renderTabelaNotaAlfaAba7(metricasPreCalc) {
+  const tbNotaAlfa = document.getElementById("tbodyA7NotaAlfa");
+  if (!tbNotaAlfa) return;
+  const m = metricasPreCalc || calcularMetricasBussola();
+
+  const todasLinhasAlfa = new Array(
+    { chk: "chkMrrSelic", nome: "CDI / Selic",       retBench: m.acumCdi,  alfa: m.alfaCdi,  desc: "Compensação de risco: mostra se estar na Bolsa valeu a pena frente à renda fixa pós-fixada (Tesouro Selic)." },
+    { chk: "chkMrrIbov",  nome: "IBOV",              retBench: m.acumIbov, alfa: m.alfaIbov, desc: "Desempenho geral: mostra se a carteira superou a média ampla da Bolsa brasileira (que inclui empresas sem dividendos)." },
+    { chk: "chkMrrIdiv",  nome: "IDIV",              retBench: m.acumIdiv, alfa: m.alfaIdiv, desc: "Teste do método previdenciário: mede se a sua carteira de dividendos bateu o índice oficial das maiores pagadoras da B3." },
+    { chk: "chkMrrIee",   nome: "IEE (Energia)",     retBench: m.acumIee,  alfa: m.alfaIee,  desc: "Filtro setorial de energia: avalia se suas escolhas (CPFE3, CMIG4) superaram a média do setor elétrico." },
+    { chk: "chkMrrIfnc",  nome: "IFNC (Bancos/Seg.)",retBench: m.acumIfnc, alfa: m.alfaIfnc, desc: "Filtro setorial financeiro: avalia se suas escolhas (BBSE3, CXSE3, ITSA4, BBDC3) superaram o setor financeiro." },
+    { chk: "chkMrrIvvb",  nome: "IVVB11 (S&P 500)",  retBench: m.acumIvvb, alfa: m.alfaIvvb, desc: "Custo de oportunidade internacional: compara sua carteira brasileira com o índice americano dolarizado (S&P 500 em BRL)." },
+    { chk: "chkMrrIfix",  nome: "IFIX (FIIs)",       retBench: m.acumIfix, alfa: m.alfaIfix, desc: "Alternativa de renda imobiliária: mostra se sua carteira de ações superou a média dos fundos imobiliários listados na B3." }
+  );
+
+  const selecionadas = todasLinhasAlfa.filter(l => document.getElementById(l.chk)?.checked);
+
+  if (!selecionadas.length) {
+    tbNotaAlfa.innerHTML = `<tr><td colspan="5" style="color:#78909c;padding:10px">Marque pelo menos um benchmark nos checkboxes da Matriz Risco × Retorno acima para exibir a análise comparativa.</td></tr>`;
+    return;
+  }
+
+  tbNotaAlfa.innerHTML = selecionadas.map(l => {
+    const corAlfa = l.alfa >= 0 ? "#2e7d32" : "#c62828";
+    const sinal = l.alfa >= 0 ? "🟢 +" : "🔴 ";
+    return `<tr>
+      <td><b>${l.nome}</b></td>
+      <td>${fmtPct(l.retBench)}</td>
+      <td style="font-weight:bold;color:#1565c0">${fmtPct(m.acumPort)}</td>
+      <td style="font-weight:bold;color:${corAlfa}">${sinal}${l.alfa.toFixed(2).replace(".", ",")}%</td>
+      <td style="text-align:left;padding-left:8px">${l.desc}</td>
+    </tr>`;
+  }).join("");
+}
+    
+function desenharMatrizRiscoRetorno() {
+  const cv = document.getElementById("cvMatrizRiscoRetorno");
+  if (!cv) return;
+  const dark = document.body.classList.contains("dark");
+  const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = dark ? "#1e1e1e" : "#f8fafc";
+  ctx.fillRect(0, 0, W, H);
+
+  const lista = (st.benchmarking || new Array()).filter(r => r.ano >= 2022 && typeof r.port === "number");
+  const stats = arr => {
+    const v = arr.filter(x => typeof x === "number" && !isNaN(x));
+    if (!v.length) return { ret: 0, vol: 1 };
+    const m = v.reduce((s, x) => s + x, 0) / v.length;
+    const dp = v.length > 1 ? Math.sqrt(v.reduce((s, x) => s + Math.pow(x - m, 2), 0) / (v.length - 1)) : 1;
+    return { ret: m, vol: Math.max(1.5, dp) };
+  };
+
+  const pPort = stats(lista.map(r => r.port));
+  const pIbov = stats(lista.map(r => r.ibov));
+  const pIvvb = stats(lista.map(r => r.ivvb));
+  const pIfix = stats(lista.map(r => r.ifix));
+  const pIdiv = stats(lista.map(r => BENCH_ANUAL_SETORIAL.idiv[r.ano]));
+  const pIee  = stats(lista.map(r => BENCH_ANUAL_SETORIAL.iee[r.ano]));
+  const pIfnc = stats(lista.map(r => BENCH_ANUAL_SETORIAL.ifnc[r.ano]));
+  const selic = typeof st.selicSharpe === "number" ? st.selicSharpe : 11.25;
+
+  const candidatos = new Array(
+    { chk: null,           nome: "Carteira",  vol: pPort.vol, ret: pPort.ret, cor: "#1565c0", r: 9 },
+    { chk: "chkMrrSelic",  nome: "Selic/CDI", vol: 2.0,       ret: selic,     cor: "#ef6c00", r: 7 },
+    { chk: "chkMrrIdiv",   nome: "IDIV",      vol: pIdiv.vol, ret: pIdiv.ret, cor: "#00897b", r: 7 },
+    { chk: "chkMrrIee",    nome: "IEE",       vol: pIee.vol,  ret: pIee.ret,  cor: "#388e3c", r: 7 },
+    { chk: "chkMrrIfnc",   nome: "IFNC",      vol: pIfnc.vol, ret: pIfnc.ret, cor: "#5e35b1", r: 7 },
+    { chk: "chkMrrIbov",   nome: "IBOV",      vol: pIbov.vol, ret: pIbov.ret, cor: "#2e7d32", r: 7 },
+    { chk: "chkMrrIvvb",   nome: "IVVB11",    vol: pIvvb.vol, ret: pIvvb.ret, cor: "#0277bd", r: 7 },
+    { chk: "chkMrrIfix",   nome: "IFIX",      vol: pIfix.vol, ret: pIfix.ret, cor: "#6a1b9a", r: 7 }
+  );
+
+  const pontos = candidatos.filter(c => !c.chk || document.getElementById(c.chk)?.checked);
+
+  const maxVol = Math.max(...pontos.map(p => p.vol), 35) * 1.18;
+  const maxRet = Math.max(...pontos.map(p => p.ret), 30) * 1.18;
+  const minRet = Math.min(...pontos.map(p => p.ret), 0) - 3;
+  const padL = 54, padR = 32, padT = 24, padB = 38, plotW = W - padL - padR, plotH = H - padT - padB;
+  const getX = v => padL + (v / maxVol) * plotW;
+  const getY = r => padT + ((maxRet - r) / Math.max(1, maxRet - minRet)) * plotH;
+
+  ctx.strokeStyle = dark ? "#333" : "#e2e8f0"; ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (plotH * i) / 4;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    const valY = maxRet - ((maxRet - minRet) * i) / 4;
+    ctx.fillStyle = dark ? "#b0bec5" : "#546e7a"; ctx.font = "10.5px 'Segoe UI', sans-serif"; ctx.textAlign = "right";
+    ctx.fillText(valY.toFixed(0) + "%", padL - 6, y + 3);
+  }
+  for (let i = 0; i <= 4; i++) {
+    const x = padL + (plotW * i) / 4;
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
+    const valX = (maxVol * i) / 4;
+    ctx.fillStyle = dark ? "#b0bec5" : "#546e7a"; ctx.textAlign = "center";
+    ctx.fillText(valX.toFixed(0) + "%", x, H - padB + 15);
+  }
+
+  const ySelic = getY(selic);
+  ctx.save(); ctx.strokeStyle = "rgba(239, 108, 0, 0.55)"; ctx.setLineDash(new Array(5, 4));
+  ctx.beginPath(); ctx.moveTo(padL, ySelic); ctx.lineTo(W - padR, ySelic); ctx.stroke(); ctx.restore();
+
+  ctx.fillStyle = dark ? "#90caf9" : "#1b365d"; ctx.font = "bold 11px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("Volatilidade Anualizada (Risco %)", padL + plotW / 2, H - 6);
+
+  pontos.forEach(p => {
+    const x = getX(p.vol), y = getY(p.ret);
+    ctx.fillStyle = p.cor; ctx.beginPath(); ctx.arc(x, y, p.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = dark ? "#eceff1" : "#1e293b"; ctx.font = p.nome === "Carteira" ? "bold 11.5px 'Segoe UI', sans-serif" : "11px 'Segoe UI', sans-serif";
+    const alinharEsq = x > (W - 185);
+    ctx.textAlign = alinharEsq ? "right" : "left";
+    ctx.fillText(`${p.nome} (${p.ret.toFixed(1)}% | σ ${p.vol.toFixed(1)}%)`, alinharEsq ? x - 11 : x + 11, y + 4);
+  });
+}
+
+function inicializarCartasMensaisAba7() {
+  if (!st.cartasMensais) st.cartasMensais = {};
+  const inpMes = document.getElementById("a7CartaMes");
+  if (inpMes && !inpMes.value) {
+    const agora = new Date();
+    inpMes.value = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}`;
+  }
+  carregarCartaMensalAba7();
+  renderListaCartasAba7();
+}
+
+function carregarCartaMensalAba7() {
+  if (!st.cartasMensais) st.cartasMensais = {};
+  const mes = document.getElementById("a7CartaMes")?.value;
+  const txt = document.getElementById("a7CartaTexto");
+  const snapBox = document.getElementById("a7CartaSnapshotBox");
+  if (!mes || !txt) return;
+  const reg = st.cartasMensais[mes];
+  txt.value = reg?.texto || "";
+  if (snapBox) {
+    if (reg && reg.snapshot) {
+      const s = reg.snapshot;
+      snapBox.style.display = "block";
+      snapBox.innerHTML = `📸 <b>Foto Congelada em ${reg.dataGravacao}:</b> Patrimônio <b>${fmt(s.patrimonio)}</b> | Média Prov. <b>${fmt(s.media12m)}/mês</b> (${s.pctRitmo.toFixed(1).replace(".", ",")}% meta) | Alfa IDIV: <b>${fmtPct(s.alfaIdiv)}</b> | BESST: <b>${s.pctBesst.toFixed(1).replace(".", ",")}%</b>`;
+    } else {
+      snapBox.style.display = "none";
+    }
+  }
+}
+
+function salvarCartaMensalAba7() {
+  if (!st.cartasMensais) st.cartasMensais = {};
+  const mes = document.getElementById("a7CartaMes")?.value;
+  const texto = (document.getElementById("a7CartaTexto")?.value || "").trim();
+  if (!mes) return alert("Selecione a competência (Mês/Ano).");
+  const listaAtivos = Array.isArray(st.ativos) ? st.ativos : new Array();
+  const patAc = listaAtivos.reduce((s, a) => s + (+a.qtd || 0) * (+a.preco || 0), 0);
+  const m = calcularMetricasBussola();
+  st.cartasMensais[mes] = {
+    dataGravacao: new Date().toLocaleDateString("pt-BR"),
+    patrimonio: +patAc.toFixed(2),
+    snapshot: {
+      patrimonio: +patAc.toFixed(2),
+      media12m: +m.media12m.toFixed(2),
+      pctRitmo: +m.pctRitmo.toFixed(2),
+      alfaIdiv: +m.alfaIdiv.toFixed(2),
+      alfaIbov: +m.alfaIbov.toFixed(2),
+      pctBesst: +m.pctBesst.toFixed(2)
+    },
+    texto
+  };
+  carregarCartaMensalAba7();
+  renderListaCartasAba7();
+  salvarLocal();
+  alert(`✅ Carta Mensal e foto dos indicadores de ${mes} congeladas e enviadas para o Google Drive!`);
+}
+
+function excluirCartaMensalAba7() {
+  const mes = document.getElementById("a7CartaMes")?.value;
+  if (!mes || !st.cartasMensais?.[mes]) return;
+  if (!confirm(`Excluir a Carta Mensal de ${mes}?`)) return;
+  delete st.cartasMensais[mes];
+  document.getElementById("a7CartaTexto").value = "";
+  const snapBox = document.getElementById("a7CartaSnapshotBox");
+  if (snapBox) snapBox.style.display = "none";
+  renderListaCartasAba7();
+  salvarLocal();
+}
+
+function renderListaCartasAba7() {
+  const box = document.getElementById("a7ListaCartas");
+  if (!box) return;
+  const chaves = Object.keys(st.cartasMensais || {}).sort().reverse();
+  if (!chaves.length) {
+    box.innerHTML = `<span style="color:#78909c">Nenhuma carta congelada ainda.</span>`;
+    return;
+  }
+  box.innerHTML = chaves.map(k => {
+    const c = st.cartasMensais[k];
+    return `<div style="background:#fff;border:1px solid #cbd5e1;padding:5px 8px;border-radius:4px;cursor:pointer;display:flex;justify-content:space-between;align-items:center" onclick="document.getElementById('a7CartaMes').value='${k}';carregarCartaMensalAba7()">
+      <span><b>📅 ${k}</b> <small style="color:#607d8b">(${fmt(c.patrimonio || 0)})</small></span>
+      <span style="font-size:10px;color:#00897b">Abrir ➔</span>
+    </div>`;
+  }).join("");
+}
+
+// =========================================================================
+// 9C. ABAS ARRASTÁVEIS ESTILO FIREFOX (DRAG & DROP COM PERSISTÊNCIA)
+// =========================================================================
+function inicializarAbasArrastaveis() {
+  const nav = document.getElementById("barraAbasNav");
+  if (!nav) return;
+  const blocoDireita = nav.lastElementChild;
+  const botoes = Array.from(nav.querySelectorAll(".tab-btn[data-tab]"));
+
+  if (Array.isArray(st.ordemAbas) && st.ordemAbas.length) {
+    st.ordemAbas.forEach(function(tabId) {
+      const btn = botoes.find(function(b) { return b.getAttribute("data-tab") === tabId; });
+      if (btn) nav.insertBefore(btn, blocoDireita);
+    });
+  }
+
+  let abaArrastada = null;
+  Array.from(nav.querySelectorAll(".tab-btn[data-tab]")).forEach(function(btn) {
+    btn.setAttribute("draggable", "true");
+    btn.style.cursor = "grab";
+
+    btn.addEventListener("dragstart", function(e) {
+      abaArrastada = btn;
+      btn.style.opacity = "0.45";
+      btn.style.cursor = "grabbing";
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", btn.getAttribute("data-tab"));
+      }
+    });
+
+    btn.addEventListener("dragend", function() {
+      if (abaArrastada) {
+        abaArrastada.style.opacity = "1";
+        abaArrastada.style.cursor = "grab";
+      }
+      abaArrastada = null;
+      st.ordemAbas = Array.from(nav.querySelectorAll(".tab-btn[data-tab]")).map(function(b) {
+        return b.getAttribute("data-tab");
+      });
+      salvarLocal();
+    });
+
+    btn.addEventListener("dragover", function(e) {
+      e.preventDefault();
+      if (!abaArrastada || abaArrastada === btn) return;
+      const rect = btn.getBoundingClientRect();
+      const inserirDepois = (e.clientX - rect.left) > (rect.width / 2);
+      nav.insertBefore(abaArrastada, inserirDepois ? btn.nextSibling : btn);
+    });
+  });
+}
+
+function resetarOrdemAbas() {
+  st.ordemAbas = new Array("aba1", "aba2", "aba3", "aba4", "aba5", "aba6", "aba7");
+  inicializarAbasArrastaveis();
+  salvarLocal();
+}
+
+// =========================================================================
 // 10. INICIALIZAÇÃO DO SISTEMA E MONITOR EM TEMPO REAL
 // =========================================================================
 window.addEventListener("DOMContentLoaded", () => {
@@ -4734,6 +5288,401 @@ window.addEventListener("DOMContentLoaded", () => {
 setInterval(() => { if (!document.hidden && dentroDoPregaoB3()) atualizarCotacoes(true); }, 30 * 1000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && dentroDoPregaoB3()) atualizarCotacoes(true); });
 document.addEventListener("click", () => { const m = document.getElementById("menuDadosAba1"); if (m) m.classList.remove("open"); });
+
+calcularMetricasBussola = function() {
+  const bench = (st.benchmarking || []).filter(r => r.ano >= 2022 && typeof r.port === "number");
+  let prodPort = 1, prodIbov = 1, prodCdi = 1, prodIdiv = 1, prodIee = 1, prodIfnc = 1, prodIvvb = 1, prodIfix = 1;
+  let vitoriasIbov = 0, vitoriasCdi = 0, vitoriasIdiv = 0;
+
+  bench.forEach(r => {
+    const p = r.port || 0, ib = r.ibov || 0;
+    const cd = BENCH_ANUAL_SETORIAL.cdi[r.ano] ?? 11.25;
+    const idv = BENCH_ANUAL_SETORIAL.idiv[r.ano] ?? ib;
+    const iee = BENCH_ANUAL_SETORIAL.iee[r.ano] ?? ib;
+    const ifnc = BENCH_ANUAL_SETORIAL.ifnc[r.ano] ?? ib;
+    const ivvb = typeof r.ivvb === "number" ? r.ivvb : 0;
+    const ifix = typeof r.ifix === "number" ? r.ifix : 0;
+
+    prodPort *= (1 + p / 100);
+    prodIbov *= (1 + ib / 100);
+    prodCdi  *= (1 + cd / 100);
+    prodIdiv *= (1 + idv / 100);
+    prodIee  *= (1 + iee / 100);
+    prodIfnc *= (1 + ifnc / 100);
+    prodIvvb *= (1 + ivvb / 100);
+    prodIfix *= (1 + ifix / 100);
+
+    if (p > ib) vitoriasIbov++;
+    if (p > cd) vitoriasCdi++;
+    if (p > idv) vitoriasIdiv++;
+  });
+
+  const acumPort = (prodPort - 1) * 100;
+  const acumIbov = (prodIbov - 1) * 100;
+  const acumCdi  = (prodCdi - 1) * 100;
+  const acumIdiv = (prodIdiv - 1) * 100;
+  const acumIee  = (prodIee - 1) * 100;
+  const acumIfnc = (prodIfnc - 1) * 100;
+  const acumIvvb = (prodIvvb - 1) * 100;
+  const acumIfix = (prodIfix - 1) * 100;
+
+  const m2026 = st.proventosMensal?.["2026"] || Array(12).fill(0);
+  const media12m = m2026.reduce((s, v) => s + (+v || 0), 0) / 12;
+  const metaMensal = st.metaMensalFinal || 10000;
+  const pctRitmo = metaMensal > 0 ? (media12m / metaMensal) * 100 : 0;
+
+  const acoes = (st.ativos || []).filter(a => a.classe !== "RF" && (+a.qtd || 0) > 0);
+  const patAc = acoes.reduce((s, a) => s + (+a.qtd || 0) * (+a.preco || 0), 0);
+  const patBesst = acoes.filter(a => ["B", "E", "S", "T"].includes((a.besst || "").toUpperCase())).reduce((s, a) => s + (+a.qtd || 0) * (+a.preco || 0), 0);
+  const pctBesst = patAc > 0 ? (patBesst / patAc) * 100 : 0;
+
+  return {
+    bench, acumPort, acumIbov, acumCdi, acumIdiv, acumIee, acumIfnc, acumIvvb, acumIfix,
+    alfaIbov: acumPort - acumIbov,
+    alfaCdi:  acumPort - acumCdi,
+    alfaIdiv: acumPort - acumIdiv,
+    alfaIee:  acumPort - acumIee,
+    alfaIfnc: acumPort - acumIfnc,
+    alfaIvvb: acumPort - acumIvvb,
+    alfaIfix: acumPort - acumIfix,
+    vitoriasIbov, vitoriasCdi, vitoriasIdiv,
+    media12m, metaMensal, pctRitmo, acoes, patAc, patBesst, pctBesst
+  };
+};
+
+function atualizarVisaoBenchmarksAba7() {
+  if (typeof desenharMatrizRiscoRetorno === "function") desenharMatrizRiscoRetorno();
+  renderTabelaNotaAlfaAba7();
+}
+
+function renderTabelaNotaAlfaAba7(metricasPreCalc) {
+  const tbNotaAlfa = document.getElementById("tbodyA7NotaAlfa");
+  if (!tbNotaAlfa) return;
+  const m = metricasPreCalc || calcularMetricasBussola();
+
+  const todasLinhasAlfa = [
+    { chk: "chkMrrSelic", nome: "CDI / Selic",        retBench: m.acumCdi,  alfa: m.alfaCdi,  desc: "Compensação de risco: mostra se estar na Bolsa valeu a pena frente à renda fixa pós-fixada (Tesouro Selic)." },
+    { chk: "chkMrrIbov",  nome: "IBOV",               retBench: m.acumIbov, alfa: m.alfaIbov, desc: "Desempenho geral: mostra se a carteira superou a média ampla da Bolsa brasileira (que inclui empresas sem dividendos)." },
+    { chk: "chkMrrIdiv",  nome: "IDIV",               retBench: m.acumIdiv, alfa: m.alfaIdiv, desc: "Teste do método previdenciário: mede se a sua carteira de dividendos bateu o índice oficial das maiores pagadoras da B3." },
+    { chk: "chkMrrIee",   nome: "IEE (Energia)",      retBench: m.acumIee,  alfa: m.alfaIee,  desc: "Filtro setorial de energia: avalia se suas escolhas (CPFE3, CMIG4) superaram a média do setor elétrico." },
+    { chk: "chkMrrIfnc",  nome: "IFNC (Bancos/Seg.)", retBench: m.acumIfnc, alfa: m.alfaIfnc, desc: "Filtro setorial financeiro: avalia se suas escolhas (BBSE3, CXSE3, ITSA4, BBDC3) superaram o setor financeiro." },
+    { chk: "chkMrrIvvb",  nome: "IVVB11 (S&P 500)",   retBench: m.acumIvvb, alfa: m.alfaIvvb, desc: "Custo de oportunidade internacional: compara sua carteira brasileira com o índice americano dolarizado (S&P 500 em BRL)." },
+    { chk: "chkMrrIfix",  nome: "IFIX (FIIs)",        retBench: m.acumIfix, alfa: m.alfaIfix, desc: "Alternativa de renda imobiliária: mostra se sua carteira de ações superou a média dos fundos imobiliários listados na B3." }
+  ];
+
+  const selecionadas = todasLinhasAlfa.filter(l => {
+    const el = document.getElementById(l.chk);
+    return el && el.checked;
+  });
+
+  if (!selecionadas.length) {
+    tbNotaAlfa.innerHTML = `<tr><td colspan="5" style="color:#78909c;padding:10px">Marque pelo menos um benchmark nos checkboxes da Matriz Risco × Retorno acima para exibir a análise comparativa.</td></tr>`;
+    return;
+  }
+
+  tbNotaAlfa.innerHTML = selecionadas.map(l => {
+    const retB = typeof l.retBench === "number" ? l.retBench : 0;
+    const alf = typeof l.alfa === "number" ? l.alfa : 0;
+    const corAlfa = alf >= 0 ? "#2e7d32" : "#c62828";
+    const sinal = alf >= 0 ? "🟢 +" : "🔴 ";
+    return `<tr>
+      <td><b>${l.nome}</b></td>
+      <td>${fmtPct(retB)}</td>
+      <td style="font-weight:bold;color:#1565c0">${fmtPct(m.acumPort)}</td>
+      <td style="font-weight:bold;color:${corAlfa}">${sinal}${alf.toFixed(2).replace(".", ",")}%</td>
+      <td style="text-align:left;padding-left:8px">${l.desc}</td>
+    </tr>`;
+  }).join("");
+}
+
+const _renderAba7Base = renderAba7;
+renderAba7 = function() {
+  _renderAba7Base();
+  renderTabelaNotaAlfaAba7();
+};
+
+function montarHtmlCartaVisual(mes, dataRef, m, notasGestor, textoAnaliseIA) {
+  const mesesPt = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+  const [anoStr, mesStr] = (mes || "2026-12").split("-");
+  const nomeMes = `${mesesPt[Math.max(0, parseInt(mesStr || "12", 10) - 1)]} de ${anoStr}`;
+
+  const rowsBench = [
+    { nome: "Sua Carteira (TWR)", acum: m.acumPort, alfa: null, destaque: true },
+    { nome: "IEE (Energia)",      acum: m.acumIee,  alfa: m.alfaIee },
+    { nome: "IDIV (Dividendos)",  acum: m.acumIdiv, alfa: m.alfaIdiv },
+    { nome: "CDI / Selic",        acum: m.acumCdi,  alfa: m.alfaCdi },
+    { nome: "IFNC (Bancos/Seg.)", acum: m.acumIfnc, alfa: m.alfaIfnc },
+    { nome: "IVVB11 (S&P 500)",   acum: m.acumIvvb, alfa: m.alfaIvvb },
+    { nome: "IBOV",               acum: m.acumIbov, alfa: m.alfaIbov },
+    { nome: "IFIX (FIIs)",        acum: m.acumIfix, alfa: m.alfaIfix }
+  ];
+
+  const tabelaHtml = rowsBench.map(r => {
+    if (r.destaque) {
+      return `<tr style="background:#e8eef5;font-weight:bold;color:#102a43">
+        <td style="text-align:left;padding:6px 8px">🏆 ${r.nome}</td>
+        <td>${fmtPct(r.acum)}</td>
+        <td>—</td>
+      </tr>`;
+    }
+    const corA = r.alfa >= 0 ? "#1b5e20" : "#c62828";
+    return `<tr>
+      <td style="text-align:left;padding:5px 8px"><b>${r.nome}</b></td>
+      <td>${fmtPct(r.acum)}</td>
+      <td style="font-weight:bold;color:${corA}">${r.alfa >= 0 ? "+" : ""}${r.alfa.toFixed(2).replace(".", ",")}%</td>
+    </tr>`;
+  }).join("");
+
+  const maiorAtivo = [...(m.acoes || [])].sort((a, b) => (b.qtd * b.preco) - (a.qtd * a.preco))[0];
+  const pesoMaior = (maiorAtivo && m.patAc > 0) ? ((maiorAtivo.qtd * maiorAtivo.preco) / m.patAc) * 100 : 0;
+
+  const blocoAnalise = textoAnaliseIA
+    ? `<div style="white-space:pre-line">${textoAnaliseIA}</div>`
+    : `<ul style="margin:4px 0 0 18px;padding:0;line-height:1.55">
+        <li><b>Geração de Alfa (Era TWR 2022–${anoStr}):</b> A carteira acumula <b>${fmtPct(m.acumPort)}</b>, superando o <b>IDIV</b> em <b>${fmtPct(m.alfaIdiv)}</b>, o <b>CDI</b> em <b>${fmtPct(m.alfaCdi)}</b> e o <b>S&P 500 (IVVB11)</b> em <b>${fmtPct(m.alfaIvvb)}</b>.</li>
+        <li><b>Ritmo Previdenciário:</b> Média mensal de proventos em <b>${fmt(m.media12m)}/mês</b>, representando <b>${m.pctRitmo.toFixed(1).replace(".", ",")}%</b> da meta de independência financeira (${fmt(m.metaMensal)}/mês).</li>
+        <li><b>Aderência BESST & Risco:</b> <b>${m.pctBesst.toFixed(1).replace(".", ",")}%</b> do portfólio de ações está alocado nos setores perenes.${maiorAtivo ? ` Maior posição atual: <b>${maiorAtivo.ticker}</b> (${pesoMaior.toFixed(1).replace(".", ",")}% das ações).` : ""}</li>
+      </ul>`;
+
+  const notasFmt = (notasGestor || "").trim()
+    ? notasGestor.trim().replace(/\n/g, "<br>")
+    : "<i style='color:#64748b'>Adicione suas notas pessoais do mês no quadro ao lado para compor esta seção.</i>";
+
+  return `
+    <div style="background:linear-gradient(90deg,#102a43,#1b365d);color:#fff;padding:14px 18px;border-radius:7px;margin-bottom:12px">
+      <div style="font-size:15px;font-weight:bold;letter-spacing:0.4px">CARTA MENSAL AO ACIONISTA — EDISON WEALTH</div>
+      <div style="font-size:11.5px;color:#cbd5e1;margin-top:3px">Competência: <b>${nomeMes}</b> • Fechamento Consolidado em ${dataRef}</div>
+    </div>
+
+    <div style="background:#fff;border:1px solid #e2e8f0;border-left:5px solid #1565c0;border-radius:6px;padding:10px 14px;margin-bottom:10px">
+      <div style="font-weight:bold;color:#102a43;font-size:12.5px;margin-bottom:6px">1. PLACAR CONSOLIDADO DE PERFORMANCE (ERA TWR: 2022–${anoStr})</div>
+      <table class="main" style="font-size:11.5px">
+        <thead>
+          <tr>
+            <th style="text-align:left;padding-left:8px">Ativo / Benchmark</th>
+            <th>Retorno Acumulado</th>
+            <th>Alfa da Carteira (α)</th>
+          </tr>
+        </thead>
+        <tbody>${tabelaHtml}</tbody>
+      </table>
+    </div>
+
+    <div style="background:#fff;border:1px solid #e2e8f0;border-left:5px solid #2e7d32;border-radius:6px;padding:10px 14px;margin-bottom:10px;font-size:12px;color:#1e293b">
+      <div style="font-weight:bold;color:#1b5e20;font-size:12.5px;margin-bottom:5px">2. DIAGNÓSTICO EXECUTIVO & ADERÊNCIA À TESE</div>
+      ${blocoAnalise}
+    </div>
+
+    <div style="background:#fffbeb;border:1px solid #fde68a;border-left:5px solid #d97706;border-radius:6px;padding:9px 14px;margin-bottom:10px;font-size:11.5px;color:#78350f">
+      <b>⚠️ Disciplina de Risco & Rebalanceamento:</b> Manter tetos de compra respeitados (Yield mínimo), diluir concentrações acima de 25% via novos aportes e preservar o colchão de liquidez no Tesouro Selic.
+    </div>
+
+    <div style="background:#fff;border:1px solid #e2e8f0;border-left:5px solid #6a1b9a;border-radius:6px;padding:10px 14px;font-size:12px;color:#1e293b">
+      <div style="font-weight:bold;color:#4a148c;font-size:12.5px;margin-bottom:5px">3. NOTAS DO GESTOR & DECISÕES DO MÊS</div>
+      <div id="a7CartaNotasPreview" style="line-height:1.55">${notasFmt}</div>
+    </div>
+  `;
+}
+
+function atualizarNotasNaCartaVisual() {
+  const prev = document.getElementById("a7CartaNotasPreview");
+  const txt = document.getElementById("a7CartaTexto")?.value || "";
+  if (prev) {
+    prev.innerHTML = txt.trim()
+      ? txt.trim().replace(/\n/g, "<br>")
+      : "<i style='color:#64748b'>Adicione suas notas pessoais do mês no quadro ao lado para compor esta seção.</i>";
+  }
+}
+
+async function gerarCartaVisualAba7(usarGemini) {
+  const mes = document.getElementById("a7CartaMes")?.value || "2026-12";
+  const notas = document.getElementById("a7CartaTexto")?.value || "";
+  const m = calcularMetricasBussola();
+  const docBox = document.getElementById("a7CartaDocumentoVisual");
+  if (!docBox) return;
+
+  let textoIA = "";
+  if (usarGemini) {
+    if (!_tokenSessao) {
+      alert("Faça login com sua senha primeiro para autenticar a consulta ao Gemini.");
+      return;
+    }
+    docBox.innerHTML = `<div style="padding:24px;text-align:center;color:#6a1b9a;font-weight:bold">🤖 Consultando Gemini na nuvem Google... aguarde alguns segundos...</div>`;
+    try {
+      const resumoDados = {
+        mes,
+        acumPort: m.acumPort.toFixed(2),
+        alfaIdiv: m.alfaIdiv.toFixed(2),
+        alfaIee: m.alfaIee.toFixed(2),
+        alfaIfnc: m.alfaIfnc.toFixed(2),
+        alfaIbov: m.alfaIbov.toFixed(2),
+        alfaIvvb: m.alfaIvvb.toFixed(2),
+        media12m: m.media12m.toFixed(2),
+        pctRitmo: m.pctRitmo.toFixed(1),
+        pctBesst: m.pctBesst.toFixed(1),
+        notas
+      };
+      const res = await fetch(`${URL_GOOGLE_COTACOES}?acao=gemini_carta&token=${_tokenSessao}&dados=${encodeURIComponent(JSON.stringify(resumoDados))}`);
+      const json = await res.json();
+      if (json && json.texto) textoIA = json.texto;
+      else if (json && json.erro) alert("⚠️ Aviso do Gemini: " + json.erro + "\n\nGerando relatório com o motor local.");
+    } catch (e) {
+      alert("⚠️ Não foi possível conectar ao Gemini agora. Gerando relatório com o motor local.");
+    }
+  }
+
+  const dataRef = new Date().toLocaleDateString("pt-BR");
+  const htmlFinal = montarHtmlCartaVisual(mes, dataRef, m, notas, textoIA);
+  docBox.innerHTML = htmlFinal;
+  docBox.dataset.analiseIa = textoIA;
+}
+
+carregarCartaMensalAba7 = function() {
+  if (!st.cartasMensais) st.cartasMensais = {};
+  const mes = document.getElementById("a7CartaMes")?.value || "2026-12";
+  const txt = document.getElementById("a7CartaTexto");
+  const docBox = document.getElementById("a7CartaDocumentoVisual");
+  const reg = st.cartasMensais[mes];
+  if (txt) txt.value = reg?.texto || "";
+  if (docBox) {
+    if (reg && reg.htmlVisual) {
+      docBox.innerHTML = reg.htmlVisual;
+      docBox.dataset.analiseIa = reg.analiseIa || "";
+    } else {
+      const m = calcularMetricasBussola();
+      docBox.innerHTML = montarHtmlCartaVisual(mes, new Date().toLocaleDateString("pt-BR"), m, reg?.texto || "", "");
+      docBox.dataset.analiseIa = "";
+    }
+  }
+};
+
+salvarCartaMensalAba7 = function() {
+  if (!st.cartasMensais) st.cartasMensais = {};
+  const mes = document.getElementById("a7CartaMes")?.value;
+  const texto = (document.getElementById("a7CartaTexto")?.value || "").trim();
+  const docBox = document.getElementById("a7CartaDocumentoVisual");
+  if (!mes || !docBox) return alert("Selecione a competência (Mês/Ano).");
+
+  const listaAtivos = Array.isArray(st.ativos) ? st.ativos : [];
+  const patAc = listaAtivos.reduce((s, a) => s + (+a.qtd || 0) * (+a.preco || 0), 0);
+  const m = calcularMetricasBussola();
+  const dataRef = new Date().toLocaleDateString("pt-BR");
+  const analiseIa = docBox.dataset.analiseIa || "";
+  const htmlVisual = montarHtmlCartaVisual(mes, dataRef, m, texto, analiseIa);
+  docBox.innerHTML = htmlVisual;
+
+  st.cartasMensais[mes] = {
+    dataGravacao: dataRef,
+    patrimonio: +patAc.toFixed(2),
+    texto,
+    analiseIa,
+    htmlVisual
+  };
+    popularSeletoresCartaAba7(mes);
+  carregarCartaMensalAba7();
+  renderListaCartasAba7();
+  salvarLocal();
+  if (_tokenSessao && typeof salvarNoDrive === "function") salvarNoDrive(true);
+  alert(`✅ Carta Executiva Visual de ${mes} congelada e gravada imediatamente no Google Drive!`);
+};
+
+function imprimirCartaMensalAba7() {
+  const docBox = document.getElementById("a7CartaDocumentoVisual");
+  if (!docBox) return;
+  const w = window.open("", "_blank", "width=920,height=820");
+  w.document.write(`<html><head><title>Carta Mensal — EDISON WEALTH</title><style>*{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;box-sizing:border-box}body{font-family:'Segoe UI',sans-serif;padding:20px;color:#1e293b}table.main{width:100%;border-collapse:collapse}table.main th{background:#e9ecef;padding:6px;border:1px solid #cbd5e1}table.main td{padding:5px;border:1px solid #e2e8f0;text-align:center}</style></head><body>${docBox.innerHTML}</body></html>`);
+  w.document.close();
+  w.focus();
+  setTimeout(() => w.print(), 350);
+}
+
+function popularSeletoresCartaAba7(ymAlvo) {
+  const selM = document.getElementById("a7SelMes");
+  const selA = document.getElementById("a7SelAno");
+  const hid = document.getElementById("a7CartaMes");
+  if (!selM || !selA || !hid) return;
+
+  const ym = ymAlvo || hid.value || "2026-12";
+  const [anoSel, mesSel] = ym.split("-");
+  const mesesPt = ["01 - Janeiro","02 - Fevereiro","03 - Março","04 - Abril","05 - Maio","06 - Junho","07 - Julho","08 - Agosto","09 - Setembro","10 - Outubro","11 - Novembro","12 - Dezembro"];
+
+  const anos = [];
+  for (let a = 2022; a <= 2038; a++) anos.push(String(a));
+  selA.innerHTML = anos.map(a => `<option value="${a}" ${a === anoSel ? "selected" : ""}>${a}</option>`).join("");
+
+  selM.innerHTML = mesesPt.map((lbl, idx) => {
+    const mm = String(idx + 1).padStart(2, "0");
+    const chave = `${anoSel}-${mm}`;
+    const temCarta = !!(st.cartasMensais && st.cartasMensais[chave]);
+    return `<option value="${mm}" ${mm === mesSel ? "selected" : ""}>${temCarta ? "🟢 " : ""}${lbl}</option>`;
+  }).join("");
+
+  hid.value = `${anoSel}-${mesSel}`;
+}
+
+function aoMudarSeletorCartaAba7() {
+  const selM = document.getElementById("a7SelMes");
+  const selA = document.getElementById("a7SelAno");
+  const hid = document.getElementById("a7CartaMes");
+  if (!selM || !selA || !hid) return;
+  const novoYm = `${selA.value}-${selM.value}`;
+  hid.value = novoYm;
+  popularSeletoresCartaAba7(novoYm);
+  carregarCartaMensalAba7();
+  renderListaCartasAba7();
+}
+
+function abrirCartaDoArquivoAba7(ym) {
+  popularSeletoresCartaAba7(ym);
+  carregarCartaMensalAba7();
+  renderListaCartasAba7();
+}
+
+inicializarCartasMensaisAba7 = function() {
+  if (!st.cartasMensais) st.cartasMensais = {};
+  const chavesSalvas = Object.keys(st.cartasMensais).sort().reverse();
+  const ymAtual = chavesSalvas[0] || document.getElementById("a7CartaMes")?.value || "2026-12";
+  popularSeletoresCartaAba7(ymAtual);
+  carregarCartaMensalAba7();
+  renderListaCartasAba7();
+};
+
+const _carregarCartaOrig = carregarCartaMensalAba7;
+carregarCartaMensalAba7 = function() {
+  _carregarCartaOrig();
+  const ym = document.getElementById("a7CartaMes")?.value || "2026-12";
+  const reg = st.cartasMensais?.[ym];
+  const docBox = document.getElementById("a7CartaDocumentoVisual");
+  if (docBox && reg) {
+    const selo = `<div style="background:#e8f5e9;border:1px solid #81c784;color:#1b5e20;padding:5px 10px;border-radius:5px;font-size:11px;font-weight:bold;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center"><span>🔒 CARTA CONGELADA & AUDITADA (${ym})</span><span>Gravada em ${reg.dataGravacao} • Patrimônio: ${fmt(reg.patrimonio || 0)}</span></div>`;
+    if (!docBox.innerHTML.includes("CARTA CONGELADA & AUDITADA")) {
+      docBox.innerHTML = selo + docBox.innerHTML;
+    }
+  }
+};
+
+renderListaCartasAba7 = function() {
+  const box = document.getElementById("a7ListaCartas");
+  if (!box) return;
+  const ymAtivo = document.getElementById("a7CartaMes")?.value || "";
+  const chaves = Object.keys(st.cartasMensais || {}).sort().reverse();
+  if (!chaves.length) {
+    box.innerHTML = `<span style="color:#78909c">Nenhuma carta congelada ainda.</span>`;
+    return;
+  }
+  box.innerHTML = chaves.map(k => {
+    const c = st.cartasMensais[k];
+    const ativo = (k === ymAtivo);
+    const estiloAtivo = ativo
+      ? "background:#e3f2fd;border:2px solid #1565c0;box-shadow:0 1px 4px rgba(21,101,192,0.2)"
+      : "background:#fff;border:1px solid #cbd5e1";
+    return `<div style="${estiloAtivo};padding:6px 8px;border-radius:5px;cursor:pointer;display:flex;justify-content:space-between;align-items:center" onclick="abrirCartaDoArquivoAba7('${k}')">
+      <span><b>${ativo ? "📂" : "📅"} ${k}</b> <small style="color:#455a64">(${fmt(c.patrimonio || 0)})</small></span>
+      <span style="font-size:10.5px;font-weight:bold;color:${ativo ? '#1565c0' : '#00897b'}">${ativo ? "Aberta ✔" : "Abrir ➔"}</span>
+    </div>`;
+  }).join("");
+};
+
 </script>
 </body>
 </html>
