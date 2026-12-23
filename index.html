@@ -142,8 +142,33 @@
     0% { background-color: rgba(239, 68, 68, 0.45); box-shadow: inset 0 0 0 1.5px #ef4444; }
     100% { background-color: transparent; box-shadow: inset 0 0 0 0 transparent; }
   }
+  
   .advfn-alta { animation: flashAltaAdvfn 1.4s ease-out forwards; }
   .advfn-baixa { animation: flashBaixaAdvfn 1.4s ease-out forwards; }
+
+  /* === BOXES DE CONSULTA INTELIGENTE (IA) === */
+  .ia-box { background: linear-gradient(135deg, #f0f7ff, #e8f5e9); border: 1px solid #90caf9; border-left: 5px solid #1565c0; border-radius: 8px; padding: 10px 14px; margin: 10px 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+  .ia-box-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .ia-box-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: 1; min-width: 280px; }
+  .ia-box-controls input { flex: 1; min-width: 200px; padding: 5px 9px; border: 1px solid #90caf9; border-radius: 5px; font-size: 12px; font-weight: normal; text-align: left; }
+  .ia-resp { margin-top: 8px; padding: 9px 12px; background: rgba(255,255,255,0.88); border: 1px solid #cfe2f3; border-radius: 6px; font-size: 12px; line-height: 1.55; color: #1e293b; display: none; white-space: pre-line; }
+  body.dark .ia-box { background: linear-gradient(135deg, #162231, #15281e) !important; border-color: #2c4c6e !important; }
+  body.dark .ia-resp { background: rgba(18, 24, 32, 0.92) !important; border-color: #2c3e50 !important; color: #e2e8f0 !important; }
+
+  /* === PENTE-FINO VISUAL: PADRÃO PRIVATE BANKING & NÚMEROS TABULARES === */
+  body { font-feature-settings: "tnum" 1; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+  table.main td, table.main th, .cls-table td, .cls-table th, .kpi-mini b, .resumo-item { font-variant-numeric: tabular-nums; }
+  .card, .wrap, .kpi, .kpi-mini, .gbox { border-radius: 10px !important; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06) !important; transition: box-shadow 0.2s ease, transform 0.15s ease; }
+  .card:hover, .kpi-mini:hover { box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1) !important; }
+  .btn { border-radius: 6px !important; letter-spacing: 0.2px; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+  .btn:active { transform: translateY(1px); }
+  table.main tbody tr:hover { background-color: rgba(21, 101, 192, 0.045); }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #1565c0 !important; box-shadow: 0 0 0 2px rgba(21, 101, 192, 0.18); }
+
+  /* Harmonização Dark Mode */
+  body.dark .card, body.dark .wrap, body.dark .kpi, body.dark .kpi-mini { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important; }
+  body.dark table.main tbody tr:hover { background-color: rgba(144, 202, 249, 0.08) !important; }
+  body.dark input:focus, body.dark select:focus, body.dark textarea:focus { border-color: #64b5f6 !important; box-shadow: 0 0 0 2px rgba(100, 181, 246, 0.22); }
 </style>
 </head>
 <body>
@@ -243,7 +268,20 @@
         <span id="radarLista" style="font-size:11.5px;font-weight:bold"></span>
       </div>
     </div>
-    <div class="grid-top">
+           
+    <div class="ia-box">
+      <div class="ia-box-head">
+        <span style="font-weight:bold;font-size:12px;color:#1565c0">🤖 CONSULTOR IA — SEGUNDA OPINIÃO DE APORTE & BESST</span>
+        <div class="ia-box-controls">
+          <input id="iaInp_aporte" type="text" placeholder="Pergunta livre sobre sua carteira ou deixe vazio para análise automática..." onkeydown="if(event.key==='Enter')consultarGeminiAba('aporte')">
+          <button id="iaBtn_aporte" class="btn" style="background:#1565c0" onclick="consultarGeminiAba('aporte')">✨ ANALISAR APORTE</button>
+          <button class="btn" style="background:#546e7a" onclick="document.getElementById('iaResp_aporte').style.display='none'">OCULTAR</button>
+        </div>
+      </div>
+      <div id="iaResp_aporte" class="ia-resp"></div>
+    </div>
+
+      <div class="grid-top">
       <div class="card">
         <div class="card-title"><span>🛡️ RESERVA DE EMERGÊNCIA</span><label style="font-size:11px;font-weight:normal;cursor:pointer"><input id="resContarPat" type="checkbox" style="width:auto;vertical-align:middle" onchange="toggleIncluirPat('RE',this.checked)"> Contar no Patrimônio</label><span id="resStatus" style="font-size:11px"></span></div>
         <div class="res-inputs" style="justify-content:space-between;margin-bottom:6px">
@@ -493,6 +531,18 @@
       </div>
     </div>
 
+    <div class="ia-box">
+      <div class="ia-box-head">
+        <span style="font-weight:bold;font-size:12px;color:#00695c">🤖 CONSULTOR IA — AUDITORIA DE RENDA PASSIVA & SAZONALIDADE MDI</span>
+        <div class="ia-box-controls">
+          <input id="iaInp_proventos" type="text" placeholder="Pergunte sobre seus dividendos, meses de vale ou Yield on Cost..." onkeydown="if(event.key==='Enter')consultarGeminiAba('proventos')">
+          <button id="iaBtn_proventos" class="btn" style="background:#00695c" onclick="consultarGeminiAba('proventos')">✨ DIAGNOSTICAR RENDA</button>
+          <button class="btn" style="background:#546e7a" onclick="document.getElementById('iaResp_proventos').style.display='none'">OCULTAR</button>
+        </div>
+      </div>
+      <div id="iaResp_proventos" class="ia-resp"></div>
+    </div>
+  
     <div class="gbox" style="margin:12px 15px">
       <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
         <span style="color:#ffd54f;font-size:12px;font-weight:bold">📊 CURVA HISTÓRICA DE PROVENTOS (+ MÉDIA MÓVEL 12M):</span>
@@ -511,15 +561,16 @@
     <div class="card sec-a3" id="cardMeusProventos">
       <div class="card-title"><span>📅 MEUS PROVENTOS — AGENDA DE PAGAMENTOS & BAIXA (SINCRONIZADA COM ABA 1)</span><span id="a3TotReceberBadge" style="font-size:12px;color:#e65100">A Receber: R$ 2.249,52</span></div>
       <div class="form-prov" style="background:#e8f5e9;border-color:#a5d6a7;justify-content:space-between">
-        <div style="display:flex;gap:6px;align-items:center;flex:1;min-width:280px">
+                           <div style="display:flex;gap:6px;align-items:center;flex:1;min-width:280px">
           <b>📋 Investidor10 Pro:</b>
           <textarea id="txtImpInv10" rows="1" placeholder="Abra Proventos no Investidor10, dê Ctrl+A, Ctrl+C e cole aqui (Ctrl+V)..." style="flex:1;padding:4px 6px;border:1px solid #81c784;border-radius:4px;font-size:11px;resize:vertical"></textarea>
         </div>
         <div style="display:flex;gap:5px">
           <button class="btn" style="background:#1b5e20" onclick="importarTextoInvestidor10()">📥 IMPORTAR DO INVESTIDOR10</button>
+          <button class="btn" style="background:#ef6c00" title="Remove lançamentos duplicados na mesma data de pagamento e corrige o histórico mensal" onclick="limparProventosDuplicados()">🧹 LIMPAR DUPLICADOS</button>
           <button class="btn" style="background:#546e7a" onclick="document.getElementById('txtImpInv10').value=''">LIMPAR</button>
         </div>
-      </div>
+      </div>     
       <div class="form-prov">
         <b>+ Novo Lançamento:</b>
         <input id="npAtivo" type="text" placeholder="Ativo (ex: BBSE3)" style="width:95px;text-transform:uppercase">
@@ -693,7 +744,17 @@
         </table>
       </div>
     </div>
-
+            <div class="ia-box" style="margin-top:0">
+      <div class="ia-box-head">
+        <span style="font-weight:bold;font-size:12px;color:#6a1b9a">🤖 CONSULTOR IA — RAIO-X DO ORÇAMENTO & OTIMIZAÇÃO DE APORTE</span>
+        <div class="ia-box-controls">
+          <input id="iaInp_orcamento" type="text" placeholder="Pergunte onde otimizar gastos ou como ampliar o aporte deste mês..." onkeydown="if(event.key==='Enter')consultarGeminiAba('orcamento')">
+          <button id="iaBtn_orcamento" class="btn" style="background:#6a1b9a" onclick="consultarGeminiAba('orcamento')">✨ RAIO-X ORÇAMENTO</button>
+          <button class="btn" style="background:#546e7a" onclick="document.getElementById('iaResp_orcamento').style.display='none'">OCULTAR</button>
+        </div>
+      </div>
+      <div id="iaResp_orcamento" class="ia-resp"></div>
+    </div>
     <div style="display:grid;grid-template-columns:1.22fr 1.22fr 0.76fr;gap:10px;margin:0 15px 15px;align-items:start">
       <div id="colOrcEsquerda" style="display:flex;flex-direction:column;gap:10px"></div>
       <div id="colOrcCentro" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -874,8 +935,18 @@
         <span id="a6MetaFinalSub">Alvo em dez/2038</span>
       </div>
     </div>
-        
-        <div id="scrollTopAba6" style="margin:0 15px;overflow-x:auto;overflow-y:hidden;height:16px;background:#e2e8f0;border:1px solid #cbd5e1;border-bottom:none;border-radius:6px 6px 0 0">
+       <div class="ia-box" style="margin-top:0">
+      <div class="ia-box-head">
+        <span style="font-weight:bold;font-size:12px;color:#1b365d">🤖 CONSULTOR IA — AUDITORIA PATRIMONIAL & RITMO 2038</span>
+        <div class="ia-box-controls">
+          <input id="iaInp_patrimonio" type="text" placeholder="Pergunte sobre sua evolução desde 2019, equilíbrio RV/RF ou meta 2038..." onkeydown="if(event.key==='Enter')consultarGeminiAba('patrimonio')">
+          <button id="iaBtn_patrimonio" class="btn" style="background:#1b365d" onclick="consultarGeminiAba('patrimonio')">✨ AUDITAR PATRIMÔNIO</button>
+          <button class="btn" style="background:#546e7a" onclick="document.getElementById('iaResp_patrimonio').style.display='none'">OCULTAR</button>
+        </div>
+      </div>
+      <div id="iaResp_patrimonio" class="ia-resp"></div>
+    </div>       
+       <div id="scrollTopAba6" style="margin:0 15px;overflow-x:auto;overflow-y:hidden;height:16px;background:#e2e8f0;border:1px solid #cbd5e1;border-bottom:none;border-radius:6px 6px 0 0">
       <div id="scrollTopInnerAba6" style="height:1px"></div>
     </div>
     <div id="wrapTabelaAba6" class="wrap" style="max-height:calc(100vh - 300px);overflow:auto;margin-top:0;margin-bottom:15px;border:1px solid #cfd8dc;border-radius:0 0 6px 6px;cursor:grab">
@@ -2846,13 +2917,18 @@ function desenharGrafico(pago, prov, proj, alvo, patAc=0, patRF=0, patRes=0, ren
       }
       barra3D(ctx, cx + 4, topM, bw, hm, "#ff5252", "#ff1744", "#8e0000", "#560000", 8);
     } else {
-      ctx.fillStyle = s.isFuturo && s.pg === 0 ? "#4fc3f7" : "#00e676"; ctx.beginPath(); ctx.arc(cx, topV, 5, 0, Math.PI*2); ctx.fill();
+          
+           ctx.fillStyle = s.isFuturo && s.pg === 0 ? "#4fc3f7" : "#00e676"; ctx.beginPath(); ctx.arc(cx, topV, 5, 0, Math.PI*2); ctx.fill();
       ctx.fillStyle = "#ff5252"; ctx.beginPath(); ctx.arc(cx, topM, 4, 0, Math.PI*2); ctx.fill();
     }
   });
 
   serie.forEach((s, i) => {
     const cx = padL + i * step + step / 2, ha = (s.v / maxV) * plotH, hm = ((s.v / 12) / maxV) * plotH, topV = by - ha, topM = by - hm;
+    const antVal = i > 0 ? serie[i - 1].v : 0;
+    const yoyAuto = (i > 0 && antVal > 0 && s.v > 0) ? (((s.v / antVal) - 1) * 100) : null;
+    const pctTxt = yoyAuto !== null ? `${yoyAuto >= 0 ? "+" : ""}${yoyAuto.toFixed(2).replace(".", ",")} %` : "";
+
     if (modo === "barras" && s.at) {
       const yPg = by - (Math.min(s.pg, s.v) / maxV) * plotH, yPr = by - (Math.min(s.pg + s.pr, s.v) / maxV) * plotH, rX = cx + bw + 14;
       if (s.pr > 0) {
@@ -2866,16 +2942,25 @@ function desenharGrafico(pago, prov, proj, alvo, patAc=0, patRF=0, patRes=0, ren
         ctx.textAlign = "left"; ctx.fillStyle = "#81c784"; ctx.font = "bold 9.5px 'Segoe UI', sans-serif"; ctx.fillText(`Pago: ${fmt(s.pg)}`, rX + 2, lyPg);
       }
     }
+
     if (s.isFuturo) {
-      const rX = cx + 14, rY = Math.max(padT + 14, topV - 44);
+      const rX = cx + 14, rY = Math.max(padT + 28, topV - 44);
       ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx - 4, topV - 4); ctx.lineTo(rX, rY - 3); ctx.lineTo(rX + 8, rY - 3); ctx.stroke();
       ctx.textAlign = "left"; ctx.fillStyle = "#ffffff"; ctx.font = "bold 11px 'Segoe UI', sans-serif"; ctx.fillText(fmt(s.v), rX + 10, rY);
+      if (pctTxt) {
+        ctx.fillStyle = yoyAuto < 0 ? "#ff8a80" : "#eceff1";
+        ctx.fillText(pctTxt, rX + 10, rY - 15);
+      }
     } else {
-      const lblX = cx - 22, lblY = Math.max(padT + 14, topV - 14);
+      const lblX = cx - 22, lblY = Math.max(padT + 28, topV - 14);
       ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx - bw/2 - 3, topV); ctx.lineTo(lblX, lblY - 3); ctx.lineTo(lblX - 8, lblY - 3); ctx.stroke();
       ctx.textAlign = "right"; ctx.fillStyle = "#ffffff"; ctx.font = "bold 11px 'Segoe UI', sans-serif"; ctx.fillText(fmt(s.v), lblX - 10, lblY);
-      if (s.pct) { const neg = s.pct.startsWith("-"); ctx.fillStyle = neg ? "#ff8a80" : "#eceff1"; ctx.fillText((neg ? "" : "+") + s.pct, lblX - 10, lblY - 15); }
+      if (pctTxt) {
+        ctx.fillStyle = yoyAuto < 0 ? "#ff8a80" : "#eceff1";
+        ctx.fillText(pctTxt, lblX - 10, lblY - 15);
+      }
     }
+
     const txtMed = fmt(s.v / 12);
     ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
     const xMed = cx + 4 + bw / 2, yMed = Math.min(by - 10, topM - 11);
@@ -2883,7 +2968,7 @@ function desenharGrafico(pago, prov, proj, alvo, patAc=0, patRF=0, patRes=0, ren
     ctx.textAlign = "center"; ctx.fillStyle = s.at ? "#ffd54f" : "#e0e0e0"; ctx.font = "bold 11px 'Segoe UI', sans-serif"; ctx.fillText(s.ano, cx, by + 18);
   });
 }
-
+    
 function desenharGraficoCagr(pago, prov) {
   const c = document.getElementById("grafCagr"); if (!c) return;
   const ctx = c.getContext("2d"), W = c.width, H = c.height;
@@ -3378,22 +3463,47 @@ function importarTextoInvestidor10() {
     const liquido = parseBR(valoresR[valoresR.length - 1]);
     if (liquido <= 0) return;
 
-    const idxExistente = (st.proventosLista || []).findIndex(p => p.ativo === ativo && p.dataCom === dataCom && p.dataPag === dataPag && p.tipo === tipo && Math.abs((+p.qtd || 0) - qtd) < 1);
+    let idxExistente = (st.proventosLista || []).findIndex(p =>
+      p.ativo === ativo && p.dataPag === dataPag && p.dataCom === dataCom && p.tipo === tipo && Math.abs((+p.qtd || 0) - qtd) < 1
+    );
+
+    if (idxExistente < 0) {
+      const candidatosMesmaData = (st.proventosLista || [])
+        .map((p, idx) => ({ p, idx }))
+        .filter(({ p }) => p.ativo === ativo && p.dataPag === dataPag);
+      if (candidatosMesmaData.length === 1) {
+        idxExistente = candidatosMesmaData[0].idx;
+      }
+    }
+
     if (idxExistente >= 0) {
       const ant = st.proventosLista[idxExistente];
-      if (ant.status !== status || Math.abs((+ant.liquido || 0) - liquido) >= 0.02) {
-        if (ant.status === "A Receber" && status === "Pago") {
+      const mudouStatus = ant.status !== status;
+      const mudouValor = Math.abs((+ant.liquido || 0) - liquido) >= 0.01;
+      const mudouQtd = Math.abs((+ant.qtd || 0) - qtd) >= 1;
+
+      if (mudouStatus || mudouValor || mudouQtd) {
+        if (dataPag.includes("-")) {
           const [ano, mes] = dataPag.split("-"), idxMes = parseInt(mes, 10) - 1;
           if (!st.proventosMensal[ano]) st.proventosMensal[ano] = Array(12).fill(0);
+
           if (!jaEmbutidoEmDezembro2026(ano, idxMes) && idxMes >= 0 && idxMes < 12) {
-            st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + liquido).toFixed(2);
+            if (ant.status === "Pago") {
+              st.proventosMensal[ano][idxMes] = Math.max(0, +((+st.proventosMensal[ano][idxMes] || 0) - (+ant.liquido || 0)).toFixed(2));
+            }
+            if (status === "Pago") {
+              st.proventosMensal[ano][idxMes] = +((+st.proventosMensal[ano][idxMes] || 0) + liquido).toFixed(2);
+            }
           }
         }
-        st.proventosLista[idxExistente] = { ...ant, status, dataCom, qtd, bruto, liquido };
+        st.proventosLista[idxExistente] = { ...ant, status, tipo, dataCom, qtd, bruto, liquido };
         atualizados++;
-      } else duplicados++;
+      } else {
+        duplicados++;
+      }
       return;
     }
+
     st.proventosLista.unshift({ id: Date.now() + Math.random(), ativo, status, tipo, dataCom, dataPag, qtd, bruto, liquido });
     if (status === "Pago" && dataPag.includes("-")) {
       const [ano, mes] = dataPag.split("-"), idxMes = parseInt(mes, 10) - 1;
@@ -3404,11 +3514,78 @@ function importarTextoInvestidor10() {
     }
     novos++;
   });
+
   if (novos === 0 && atualizados === 0 && duplicados === 0 && ignoradosPassado === 0) return alert("⚠️ Nenhuma linha válida encontrada.");
   if (box) box.value = "";
   consolidarProventosPorData(true);
   renderAba3();
   alert(`✅ Importação concluída!\n• Novos: ${novos}\n• Atualizados: ${atualizados}\n• Já existentes: ${duplicados}`);
+}
+
+function limparProventosDuplicados() {
+  const lista = st.proventosLista || [];
+  if (!lista.length) return alert("ℹ️ Nenhum provento cadastrado para verificar.");
+
+  const grupos = {};
+  lista.forEach((p, idx) => {
+    const chave = `${(p.ativo || "").toUpperCase().trim()}|${p.dataPag || ""}|${p.tipo || ""}`;
+    if (!grupos[chave]) grupos[chave] = [];
+    grupos[chave].push({ p, idx });
+  });
+
+  const idsRemover = new Set();
+  const estornoMensal = {};
+  let qtdDuplicados = 0;
+
+  Object.values(grupos).forEach(itens => {
+    if (itens.length <= 1) return;
+
+    itens.sort((a, b) => {
+      if (a.p.status !== b.p.status) return a.p.status === "Pago" ? -1 : 1;
+      return (+b.p.id || 0) - (+a.p.id || 0);
+    });
+
+    const excedentes = itens.slice(1);
+    excedentes.forEach(({ p }) => {
+      idsRemover.add(p.id);
+      qtdDuplicados++;
+
+      if (p.status === "Pago" && p.dataPag && p.dataPag >= "2027-01-01" && p.dataPag.includes("-")) {
+        const [ano, mes] = p.dataPag.split("-");
+        const idxMes = parseInt(mes, 10) - 1;
+        if (idxMes >= 0 && idxMes < 12) {
+          const kMes = `${ano}-${idxMes}`;
+          estornoMensal[kMes] = (estornoMensal[kMes] || 0) + (+p.liquido || 0);
+        }
+      }
+    });
+  });
+
+  if (qtdDuplicados === 0) {
+    return alert("✅ Nenhum lançamento duplicado encontrado na agenda!");
+  }
+
+  const totalEstorno = Object.values(estornoMensal).reduce((s, v) => s + v, 0);
+  if (!confirm(
+    `Foram encontrados ${qtdDuplicados} lançamento(s) duplicado(s) (mesmo Ativo + Data Pagto + Tipo).\n` +
+    (totalEstorno > 0 ? `Valor a estornar do Histórico Mensal (2027+): ${fmt(totalEstorno)}\n\n` : "\n") +
+    `Deseja remover os duplicados e manter apenas os registros mais recentes?`
+  )) return;
+
+  st.proventosLista = lista.filter(p => !idsRemover.has(p.id));
+
+  Object.entries(estornoMensal).forEach(([kMes, valorEstorno]) => {
+    const [ano, idxStr] = kMes.split("-");
+    const idxMes = parseInt(idxStr, 10);
+    if (st.proventosMensal && st.proventosMensal[ano] && idxMes >= 0 && idxMes < 12) {
+      st.proventosMensal[ano][idxMes] = Math.max(0, +((+st.proventosMensal[ano][idxMes] || 0) - valorEstorno).toFixed(2));
+    }
+  });
+
+  sincronizarCaixaProventos();
+  renderAba3();
+  salvarLocal();
+  alert(`✅ Limpeza concluída! ${qtdDuplicados} duplicado(s) removido(s) com sucesso.`);
 }
 
 function darBaixaProvento(id) {
@@ -5256,6 +5433,130 @@ function resetarOrdemAbas() {
   st.ordemAbas = new Array("aba1", "aba2", "aba3", "aba4", "aba5", "aba6", "aba7");
   inicializarAbasArrastaveis();
   salvarLocal();
+}
+
+// =========================================================================
+// 9D. CONECTOR UNIFICADO DE CONSULTA INTELIGENTE (GEMINI IA — ABAS 1, 3, 4 E 6)
+// =========================================================================
+function coletarContextoIA(modulo) {
+  if (modulo === "aporte") {
+    const rAt = (st.reserva?.itens || []).reduce((s, it) => s + (+it.qtd || 0) * (+it.pu || 0), 0);
+    const acoes = (st.ativos || []).filter(a => a.classe !== "RF").map(a => ({
+      ticker: a.ticker, besst: a.besst, qtd: a.qtd, pm: a.pm, preco: a.preco,
+      divAno: a.div, teto: a.tetoEf || a.teto, margemSegPct: +(a.margemSeg || 0).toFixed(1),
+      pesoAtualPct: +(a.pct || 0).toFixed(1), alvoPct: a.alvo, aporteSugeridoQtd: a.mov || 0
+    }));
+    return {
+      aporteDisponivel: st.aporte,
+      reservaEmergencia: { atual: rAt, meta: st.reserva?.meta || 100000, travaPrioridadeAtiva: st.travaRE !== false },
+      metasClasse: st.classes,
+      acoes
+    };
+  }
+
+  if (modulo === "proventos") {
+    const m2026 = st.proventosMensal?.["2026"] || [];
+    const aReceber = (st.proventosLista || []).filter(p => p.status === "A Receber").slice(0, 15).map(p => ({
+      ativo: p.ativo, tipo: p.tipo, dataPag: p.dataPag, liquido: p.liquido
+    }));
+    const metricasAtivos = (st.ativos || []).filter(a => a.classe !== "RF" && a.qtd > 0).map(a => ({
+      ticker: a.ticker, dyPct: a.preco > 0 ? +((a.div / a.preco) * 100).toFixed(2) : 0,
+      yocPct: a.pm > 0 ? +((a.div / a.pm) * 100).toFixed(2) : 0,
+      rendaAnualProj: +(a.qtd * a.div).toFixed(2),
+      lpa: st.agfMetas?.[a.ticker]?.lpa || 0
+    }));
+    return {
+      anoCorrente: st.ano, pagoNoAno: st.pago, provisionadoNoAno: st.prov,
+      despesaMensalBase: st.despesaMensal,
+      fluxoMensal2026: m2026,
+      proximosRecebimentos: aReceber,
+      indicadoresPorAcao: metricasAtivos
+    };
+  }
+  
+    if (modulo === "orcamento") {
+    const m = getMesOrc();
+    const recProj = (m.salProj || 0) + (m.outProj || 0) - (m.dizProj || 0) + (m.apRecProj || 0);
+    const recReal = (m.salReal || 0) + (m.outReal || 0) - (m.dizReal || 0) + (m.apRecReal || 0);
+    const grupos = (m.grupos || []).map(g => ({
+      grupo: g.nome,
+      ehAporte: !!g.ehAporte,
+      projetado: +g.itens.reduce((s, it) => s + (+it.proj || 0), 0).toFixed(2),
+      realizadoPago: +g.itens.reduce((s, it) => s + (it.pago ? (+it.real || 0) : 0), 0).toFixed(2),
+      itens: (g.itens || []).map(it => ({
+        item: it.desc,
+        proj: +it.proj || 0,
+        real: +it.real || 0,
+        pago: !!it.pago
+      }))
+    }));
+    return {
+      competencia: st.orc?.mesAtual,
+      receitaLiquidaProj: recProj,
+      receitaLiquidaReal: recReal,
+      caixaDisponivel: st.orc?.caixa || {},
+      grupos
+    };
+  }
+
+  const live = obterSaldosAoVivoAba1();
+  return {
+    mesAtivo: getMesAtivoAba6(),
+    acoesBR: live.acoesBr,
+    exteriorBrl: +(live.stocksVal + live.etfsVal + live.reitsVal).toFixed(2),
+    rendaFixaECaixa: +(live.rfCarteira + live.wiseTotalBrl + live.cxBanco + live.selicTotal + live.poupTotal).toFixed(2),
+    metaAtualRef: document.getElementById("a6MetaAtual")?.textContent || "",
+    desvioVsMeta: document.getElementById("a6DifAuditoria")?.textContent || "",
+    folgaEmMeses: document.getElementById("a6MesesFolga")?.textContent || "",
+    metaFinal2038: document.getElementById("a6MetaFinalVal")?.textContent || ""
+  };
+}
+
+async function consultarGeminiAba(modulo) {
+  if (!_tokenSessao) return alert("Faça login primeiro para autenticar a consulta IA.");
+  const inp = document.getElementById(`iaInp_${modulo}`);
+  const btn = document.getElementById(`iaBtn_${modulo}`);
+  const boxResp = document.getElementById(`iaResp_${modulo}`);
+  if (!btn || !boxResp) return;
+
+  const perguntasPadrao = {
+    aporte: "Avalie a sugestão de aporte atual frente à margem de segurança, preço-teto, pilares BESST e Reserva de Emergência. Há alguma concentração ou ajuste recomendado?",
+    proventos: "Analise a consistência da minha renda passiva, a sazonalidade mensal (vales e picos), o Yield on Cost atual e eventuais alertas de dividendos extraordinários.",
+    orcamento: "Analise os itens detalhados do orçamento e a conciliação de caixa, identifique onde há maior espaço para otimização sem perda de qualidade de vida e simule 3 cenários de economia mensal (conservador, moderado e arrojado) mostrando quanto de aporte extra isso libera no ano.",
+    patrimonio: "Audite minha posição patrimonial atual, o equilíbrio entre Renda Variável e Renda Fixa frente à meta 70/30 e o ritmo em relação à régua de 2038."
+  };
+  
+  const pergunta = (inp && inp.value.trim()) ? inp.value.trim() : perguntasPadrao[modulo];
+  const txtOriginalBtn = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "⏳ ANALISANDO...";
+  boxResp.style.display = "block";
+  boxResp.textContent = "🔄 Consultando Gemini com os dados ao vivo desta aba...";
+
+  try {
+    const res = await fetch(URL_GOOGLE_COTACOES, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        token: _tokenSessao,
+        acao: "gemini_consulta",
+        modulo,
+        pergunta,
+        contexto: coletarContextoIA(modulo)
+      })
+    });
+    const dados = await res.json();
+    if (dados.erro) {
+      boxResp.textContent = "⚠️ " + dados.erro;
+    } else {
+      boxResp.textContent = dados.resposta || "Sem resposta retornada.";
+    }
+  } catch (err) {
+    boxResp.textContent = "❌ Erro de comunicação com o Google Apps Script: " + (err.message || err);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = txtOriginalBtn;
+  }
 }
 
 // =========================================================================
