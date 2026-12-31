@@ -584,46 +584,6 @@ document.addEventListener('blur', function(ev) {
       </div>
       <div class="bloco-inner" style="padding-top:4px">
 
-    <div id="gavetaWealthOrc" class="gaveta-painel">
-      <div class="kpi-row-a3" style="grid-template-columns:repeat(4, 1fr);margin-top:10px">
-        <div class="kpi-mini" style="border-left-color:#1565c0"><small>Custo de Vida Médio (Sem Aportes)</small><b id="a4KpiCustoMedio">R$ 0,00</b><span id="a4KpiCustoSub">Média histórica consolidada</span></div>
-        <div class="kpi-mini" style="border-left-color:#ef6c00"><small>Inflação Pessoal (MoM / Acum.)</small><b id="a4KpiInfPessoal">0,00%</b><span id="a4KpiInfMeta">vs. Meta Aba 3 (5,0% a.a.)</span></div>
-        <div class="kpi-mini" style="border-left-color:#00897b"><small>Aporte Seguro (Safe Cash Sweep)</small><b id="a4KpiAporteSeguro">R$ 0,00</b><span id="a4KpiSweepSub">Caixa livre após obrigações</span></div>
-        <div class="kpi-mini" style="border-left-color:#6a1b9a"><small>Impacto Régua 2038 (Aporte Real)</small><b id="a4KpiImpacto2038">0 meses</b><span id="a4KpiImpactoSub">vs. premissa Aba 6</span></div>
-      </div>
-
-      <div class="gbox" style="margin:10px 15px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
-          <span style="color:#ffd54f;font-size:12px;font-weight:bold">📈 TRAJETÓRIA ORÇAMENTÁRIA (PASSADO REALIZADO → PROJEÇÃO FUTURA)</span>
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-            <select id="selCurvaOrcModo" style="width:215px;font-size:11px;padding:3px" onchange="desenharCurvaOrcamento()">
-              <option value="FLUXO" selected>1. Receita × Consumo × Aporte</option>
-              <option value="INFLACAO">2. Inflação Pessoal vs. Meta Aba 3</option>
-              <option value="SAVINGS">3. Taxa de Poupança (Savings Rate %)</option>
-            </select>
-            <select id="selCurvaOrcGrupo" style="width:185px;font-size:11px;padding:3px" onchange="atualizarFiltroItensCurvaOrc();desenharCurvaOrcamento()">
-              <option value="TODOS">Todos os Grupos (Consumo)</option>
-            </select>
-            <select id="selCurvaOrcItem" style="width:185px;font-size:11px;padding:3px" onchange="desenharCurvaOrcamento()">
-              <option value="TODOS">Todas as Linhas do Grupo</option>
-            </select>
-          </div>
-        </div>
-        <div id="txtDiagCurvaOrc" style="font-size:11.5px;color:#cfd8dc;margin-bottom:8px;line-height:1.45"></div>
-        <canvas id="cvOrcEvolucao" width="1360" height="310" style="width:100%;height:310px;display:block;border-radius:8px"></canvas>
-      </div>
-
-      <div class="card" style="margin:0 15px 10px;border-left:5px solid #ef6c00">
-        <div class="card-title"><span>🚦 SEMÁFORO DE ADERÊNCIA ORÇAMENTÁRIA (BUDGET DRIFT — PLANEJADO × REALIZADO)</span><span style="font-size:11px;color:#546e7a">Governança por Grupo Histórico</span></div>
-        <div style="overflow-x:auto">
-          <table class="main">
-            <thead><tr><th style="text-align:left;padding-left:8px">Grupo</th><th>Meses</th><th>Média Projetada</th><th>Média Realizada</th><th>Desvio Médio R$</th><th>Budget Drift %</th><th>Semáforo</th></tr></thead>
-            <tbody id="tbodyBudgetDrift"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
     <div style="display:grid;grid-template-columns:1.25fr 1fr 0.9fr;gap:10px;margin:10px 15px">
       <div class="card">
         <div class="card-title"><span>💵 RECEITA MENSAL (PROJETADA VS. REAL)</span><span style="font-size:10px;color:#0277bd;font-weight:bold" title="Data efetiva do crédito em conta corrente">* Regime de Caixa • Dízimo descontado</span></div>
@@ -631,7 +591,7 @@ document.addEventListener('blur', function(ev) {
           <thead><tr><th style="text-align:left;padding-left:6px">Descrição</th><th>Projetada R$</th><th>Real R$</th></tr></thead>
           <tbody>
             <tr><td style="text-align:left;padding-left:6px">Salário Líquido</td><td><input id="orcSalProj" oninput="atualizarReceitaOrc('SAL_PROJ')" type="number" step="100" style="width:102px" onchange="atualizarReceitaOrc('MANUAL')"></td><td><input id="orcSalReal" oninput="atualizarReceitaOrc('SAL_REAL')" type="number" step="100" style="width:102px;background:#fffde7" onchange="atualizarReceitaOrc('MANUAL')"></td></tr>
-            <tr><td style="text-align:left;padding-left:6px">Outros (Família / 13º / Extras)</td><td><input id="orcOutProj" type="number" step="100" style="width:102px" onchange="atualizarReceitaOrc('MANUAL')"></td><td><input id="orcOutReal" type="number" step="100" style="width:102px;background:#fffde7" onchange="atualizarReceitaOrc('MANUAL')"></td></tr>
+            <tr><td style="text-align:left;padding-left:6px">Outros (Família / 13º / Extras)</td><td><input id="orcOutProj" type="number" step="100" style="width:102px" oninput="atualizarReceitaOrc('AUTO_PROJ')" onchange="atualizarReceitaOrc('AUTO_PROJ')"></td><td><input id="orcOutReal" type="number" step="100" style="width:102px;background:#fffde7" oninput="atualizarReceitaOrc('AUTO_REAL')" onchange="atualizarReceitaOrc('AUTO_REAL')"></td></tr>
             <tr><td style="text-align:left;padding-left:6px;color:#6a1b9a">(-) Dízimo do Senhor</td><td><input id="orcDizProj" type="number" step="10" style="width:102px" onchange="atualizarReceitaOrc('MANUAL')"></td><td><input id="orcDizReal" type="number" step="10" style="width:102px;background:#fffde7" onchange="atualizarReceitaOrc('MANUAL')"></td></tr>
             <tr><td style="text-align:left;padding-left:6px">(+) Aportes / Resgates</td><td><input id="orcApRecProj" type="number" step="10" style="width:102px" onchange="atualizarReceitaOrc('MANUAL')"></td><td><input id="orcApRecReal" type="number" step="10" style="width:102px;background:#fffde7" onchange="atualizarReceitaOrc('MANUAL')"></td></tr>
           </tbody>
@@ -699,6 +659,47 @@ document.addEventListener('blur', function(ev) {
         </div>
       </div>
       <div class="bloco-inner">
+
+
+    <div id="gavetaWealthOrc" class="gaveta-painel">
+      <div class="kpi-row-a3" style="grid-template-columns:repeat(4, 1fr);margin-top:10px">
+        <div class="kpi-mini" style="border-left-color:#1565c0"><small>Custo de Vida Médio (Sem Aportes)</small><b id="a4KpiCustoMedio">R$ 0,00</b><span id="a4KpiCustoSub">Média histórica consolidada</span></div>
+        <div class="kpi-mini" style="border-left-color:#ef6c00"><small>Inflação Pessoal (MoM / Acum.)</small><b id="a4KpiInfPessoal">0,00%</b><span id="a4KpiInfMeta">vs. Meta Aba 3 (5,0% a.a.)</span></div>
+        <div class="kpi-mini" style="border-left-color:#00897b"><small>Aporte Seguro (Safe Cash Sweep)</small><b id="a4KpiAporteSeguro">R$ 0,00</b><span id="a4KpiSweepSub">Caixa livre após obrigações</span></div>
+        <div class="kpi-mini" style="border-left-color:#6a1b9a"><small>Impacto Régua 2038 (Aporte Real)</small><b id="a4KpiImpacto2038">0 meses</b><span id="a4KpiImpactoSub">vs. premissa Aba 6</span></div>
+      </div>
+
+      <div class="gbox" style="margin:10px 15px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+          <span style="color:#ffd54f;font-size:12px;font-weight:bold">📈 TRAJETÓRIA ORÇAMENTÁRIA (PASSADO REALIZADO → PROJEÇÃO FUTURA)</span>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <select id="selCurvaOrcModo" style="width:215px;font-size:11px;padding:3px" onchange="desenharCurvaOrcamento()">
+              <option value="FLUXO" selected>1. Receita × Consumo × Aporte</option>
+              <option value="INFLACAO">2. Inflação Pessoal vs. Meta Aba 3</option>
+              <option value="SAVINGS">3. Taxa de Poupança (Savings Rate %)</option>
+            </select>
+            <select id="selCurvaOrcGrupo" style="width:185px;font-size:11px;padding:3px" onchange="atualizarFiltroItensCurvaOrc();desenharCurvaOrcamento()">
+              <option value="TODOS">Todos os Grupos (Consumo)</option>
+            </select>
+            <select id="selCurvaOrcItem" style="width:185px;font-size:11px;padding:3px" onchange="desenharCurvaOrcamento()">
+              <option value="TODOS">Todas as Linhas do Grupo</option>
+            </select>
+          </div>
+        </div>
+        <div id="txtDiagCurvaOrc" style="font-size:11.5px;color:#cfd8dc;margin-bottom:8px;line-height:1.45"></div>
+        <canvas id="cvOrcEvolucao" width="1360" height="310" style="width:100%;height:310px;display:block;border-radius:8px"></canvas>
+      </div>
+
+      <div class="card" style="margin:0 15px 10px;border-left:5px solid #ef6c00">
+        <div class="card-title"><span>🚦 SEMÁFORO DE ADERÊNCIA ORÇAMENTÁRIA (BUDGET DRIFT — PLANEJADO × REALIZADO)</span><span style="font-size:11px;color:#546e7a">Governança por Grupo Histórico</span></div>
+        <div style="overflow-x:auto">
+          <table class="main">
+            <thead><tr><th style="text-align:left;padding-left:8px">Grupo</th><th>Meses</th><th>Média Projetada</th><th>Média Realizada</th><th>Desvio Médio R$</th><th>Budget Drift %</th><th>Semáforo</th></tr></thead>
+            <tbody id="tbodyBudgetDrift"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
     <div style="display:grid;grid-template-columns:1.22fr 1.22fr 0.76fr;gap:10px;align-items:start">
       <div id="colOrcEsquerda" style="display:flex;flex-direction:column;gap:10px"></div>
       <div id="colOrcCentro" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -1919,8 +1920,9 @@ function toggleGaveta(id, forcar) {
   if (!el) return;
   if (typeof forcar === "boolean") el.classList.toggle("aberta", forcar);
   else el.classList.toggle("aberta");
-  if (id === "gavetaWealthOrc" && el.classList.contains("aberta") && typeof renderAnaliticaOrcamento === "function") {
-    renderAnaliticaOrcamento();
+  if (id === "gavetaWealthOrc" && el.classList.contains("aberta")) {
+    if (typeof renderAnaliticaOrcamento === "function") renderAnaliticaOrcamento();
+    setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
   }
 }
 
@@ -6302,15 +6304,15 @@ function atualizarReceitaOrc(origem) {
   m.outProj = lerCampo("orcOutProj");
   m.outReal = lerCampo("orcOutReal");
 
-  if (origem === "SAL_PROJ") {
-    m.dizProj = +(m.salProj * 0.10).toFixed(2);
+  if (origem === "SAL_PROJ" || origem === "AUTO_PROJ") {
+    m.dizProj = +((m.salProj + m.outProj) * 0.10).toFixed(2);
     gravarCampo("orcDizProj", m.dizProj);
   } else {
     m.dizProj = lerCampo("orcDizProj");
   }
 
-  if (origem === "SAL_REAL") {
-    m.dizReal = +(m.salReal * 0.10).toFixed(2);
+  if (origem === "SAL_REAL" || origem === "AUTO_REAL") {
+    m.dizReal = +((m.salReal + m.outReal) * 0.10).toFixed(2);
     gravarCampo("orcDizReal", m.dizReal);
   } else {
     m.dizReal = lerCampo("orcDizReal");
