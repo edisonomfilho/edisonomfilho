@@ -373,7 +373,7 @@ document.addEventListener('blur', function(ev) {
     if (!opts.signal && typeof AbortController === "function") {
       const ctrl = new AbortController();
       const isPostIa = String(opts.method || "").toUpperCase() === "POST" && String(opts.body || "").includes("gemini_consulta");
-      const limiteMs = isPostIa ? 55000 : 25000;
+      const limiteMs = isPostIa ? 60000 : 50000;
       const timer = setTimeout(() => ctrl.abort(new Error("Tempo limite de rede excedido (" + (limiteMs / 1000) + "s).")), limiteMs);
       opts.signal = ctrl.signal;
       return _origFetch(resource, opts).finally(() => clearTimeout(timer));
@@ -447,7 +447,7 @@ document.addEventListener('blur', function(ev) {
   </div>
 </div>
 
-<header>EDISON WEALTH — TESTING (SOFON)</header>
+<header>EDISON WEALTH — SONNY 1.0</header>
 
 <div class="app-container">
   <nav class="tabs-nav" id="barraAbasNav">
@@ -2679,10 +2679,7 @@ window.addEventListener("beforeunload", function (e) {
 });
 
 function atualizarStatusDrive(estado, texto) {
-  if (document.title.includes("SONNY 1.0") && texto && !texto.includes("Sandbox") && !texto.includes("Bloqueado") && !texto.includes("Sincronizando")) {
-    texto = "🧪 Sandbox Local (Drive protegido)";
-  }
-  const el = document.getElementById("statusDriveBadge");
+    const el = document.getElementById("statusDriveBadge");
   if (!el) return;
   const estilos = {
     pendente: { bg: "#fff8e1", cor: "#e65100", borda: "#ffb74d", icone: "🟡" },
@@ -3793,7 +3790,7 @@ async function salvarNoDrive(silencioso = false) {
       atualizarStatusDrive("ok", "🧪 Sandbox Local (Drive protegido)");
       return;
     }
-    const resp = prompt("🧪 MODO TESTING (SOFON) — PROTEÇÃO DE PRODUÇÃO\n\nPara evitar que testes sobrescrevam os dados oficiais do Sonny 1.0 no Google Drive, o envio está bloqueado por padrão.\n\nDigite SYNC para autorizar a gravação no Drive oficial:");
+    const resp = prompt("🧪 MODO SONNY 1.0 — PROTEÇÃO DE PRODUÇÃO\n\nPara evitar que testes sobrescrevam os dados oficiais do Sonny 1.0 no Google Drive, o envio está bloqueado por padrão.\n\nDigite SYNC para autorizar a gravação no Drive oficial:");
     if (resp !== "SYNC") {
       atualizarStatusDrive("ok", "🧪 Sandbox Local (Drive protegido)");
       return;
